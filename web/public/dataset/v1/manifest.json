@@ -1,8 +1,8 @@
 {
   "dataset": "myfriendisai-aggregates",
   "version": "v1",
-  "generated_at": "2026-11-21T15:32:28Z",
-  "data_through": "2026-10",
+  "generated_at": "2026-12-01T15:56:11Z",
+  "data_through": "2026-11",
   "license": "CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "source": "https://myfriendisai.com/dataset/v1/",
@@ -17,36 +17,36 @@
     {
       "name": "README.md",
       "bytes": 12239,
-      "sha256": "2a290d2c941e3f6fd227af829b971d46c74c5cd245b1ba15e6481446a84ce5b4"
+      "sha256": "a687b3e1aa18a17511f19be1d9c90c2c71c2508a4562d942d84f99ce1340e73c"
     },
     {
       "name": "index.html",
       "bytes": 3922,
-      "sha256": "301b16da39322c82da3fb5bc23ff9a2cbb88ed4f16de2cc4b3b2576db6fce66f"
+      "sha256": "08d112d947967c5abada2b4dacc38629b91a0c96a963efae5337ee6d2f3078db"
     },
     {
       "name": "monthly_community_volumes.csv",
-      "bytes": 160307,
-      "sha256": "35d2968f9b07c93da8518a42a041e43936c90dd7dc3dfd719f69fb0a8c1db89d",
-      "rows": 1932
+      "bytes": 163815,
+      "sha256": "c7ea71a5131542de106f75813639fcfebaf1821198325894bdda07cf365371fb",
+      "rows": 1974
     },
     {
       "name": "monthly_community_volumes.json",
-      "bytes": 473118,
-      "sha256": "be1ee1a7ebe85de9ed8ce90c62f32259ff7d84dc906108e1f6aeaa954b710e88",
-      "rows": 1932
+      "bytes": 483421,
+      "sha256": "c46ac432a2ddc66699ad2968547ce21686303aaf7eea609da9f186ca6fb28a28",
+      "rows": 1974
     },
     {
       "name": "monthly_theme_counts.csv",
-      "bytes": 14033,
-      "sha256": "dcd6d2d46e6bc414abfa8b6d84a2b81661bf2fff4c72ea612934cfdc7a332738",
-      "rows": 256
+      "bytes": 14362,
+      "sha256": "7db1140e745db19adafbba6c877160a04482c99575d853395bc22f168f47642e",
+      "rows": 262
     },
     {
       "name": "monthly_theme_counts.json",
-      "bytes": 66004,
-      "sha256": "97ca7c020d3b3c7b610ad64cf9a55fe6f236ecc54efcdb856b9f78dc17613aa6",
-      "rows": 256
+      "bytes": 67545,
+      "sha256": "e09678e4f5131b735d5761a3827b90b466e7c3735f352e21b951a78e961122d2",
+      "rows": 262
     }
   ]
 }

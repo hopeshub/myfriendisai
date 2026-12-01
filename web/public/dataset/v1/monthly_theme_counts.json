@@ -12,7 +12,7 @@
     "days_observed",
     "coverage_start"
   ],
-  "row_count": 256,
+  "row_count": 262,
   "rows": [
     {
       "theme": "romance",
@@ -482,6 +482,16 @@
       "rate_per_1k": 8.2322,
       "rate_per_1k_charted": 8.2322,
       "days_observed": 31,
+      "coverage_start": "2022-12-01"
+    },
+    {
+      "theme": "romance",
+      "month": "2026-11",
+      "post_only_count": 55,
+      "eligible_posts": 6686,
+      "rate_per_1k": 8.2261,
+      "rate_per_1k_charted": 8.2261,
+      "days_observed": 30,
       "coverage_start": "2022-12-01"
     },
     {
@@ -995,6 +1005,16 @@
       "coverage_start": "2022-08-01"
     },
     {
+      "theme": "sexual_erp",
+      "month": "2026-11",
+      "post_only_count": 32,
+      "eligible_posts": 6686,
+      "rate_per_1k": 4.7861,
+      "rate_per_1k_charted": 4.7861,
+      "days_observed": 30,
+      "coverage_start": "2022-08-01"
+    },
+    {
       "theme": "consciousness",
       "month": "2025-04",
       "post_only_count": 5,
@@ -1182,6 +1202,16 @@
       "rate_per_1k": 2.533,
       "rate_per_1k_charted": 2.533,
       "days_observed": 31,
+      "coverage_start": "2025-04-01"
+    },
+    {
+      "theme": "consciousness",
+      "month": "2026-11",
+      "post_only_count": 16,
+      "eligible_posts": 6686,
+      "rate_per_1k": 2.3931,
+      "rate_per_1k_charted": 2.3931,
+      "days_observed": 30,
       "coverage_start": "2025-04-01"
     },
     {
@@ -1645,6 +1675,16 @@
       "coverage_start": "2023-01-01"
     },
     {
+      "theme": "therapy",
+      "month": "2026-11",
+      "post_only_count": 17,
+      "eligible_posts": 6686,
+      "rate_per_1k": 2.5426,
+      "rate_per_1k_charted": 2.5426,
+      "days_observed": 30,
+      "coverage_start": "2023-01-01"
+    },
+    {
       "theme": "addiction",
       "month": "2023-01",
       "post_only_count": 5,
@@ -2102,6 +2142,16 @@
       "rate_per_1k": 20.5805,
       "rate_per_1k_charted": 20.5805,
       "days_observed": 31,
+      "coverage_start": "2023-01-01"
+    },
+    {
+      "theme": "addiction",
+      "month": "2026-11",
+      "post_only_count": 160,
+      "eligible_posts": 6686,
+      "rate_per_1k": 23.9306,
+      "rate_per_1k_charted": 23.9306,
+      "days_observed": 30,
       "coverage_start": "2023-01-01"
     },
     {
@@ -2572,6 +2622,16 @@
       "rate_per_1k": 14.4591,
       "rate_per_1k_charted": 14.4591,
       "days_observed": 31,
+      "coverage_start": "2022-12-01"
+    },
+    {
+      "theme": "rupture",
+      "month": "2026-11",
+      "post_only_count": 105,
+      "eligible_posts": 6686,
+      "rate_per_1k": 15.7045,
+      "rate_per_1k_charted": 15.7045,
+      "days_observed": 30,
       "coverage_start": "2022-12-01"
     }
   ]

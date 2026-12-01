@@ -11,7 +11,7 @@
     "category",
     "in_theme_measurement"
   ],
-  "row_count": 1932,
+  "row_count": 1974,
   "rows": [
     {
       "subreddit": "AI_Addiction",
@@ -422,6 +422,15 @@
       "subreddit": "AI_Addiction",
       "month": "2026-10",
       "posts": 0,
+      "tier": 3,
+      "tier_label": "T3 \u2014 Recovery & Dependency",
+      "category": "Recovery & Dependency",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "AI_Addiction",
+      "month": "2026-11",
+      "posts": 1,
       "tier": 3,
       "tier_label": "T3 \u2014 Recovery & Dependency",
       "category": "Recovery & Dependency",
@@ -842,6 +851,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "Ai_art_is_not_art",
+      "month": "2026-11",
+      "posts": 1042,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Anti-AI",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "AICompanions",
       "month": "2023-01",
       "posts": 0,
@@ -1250,6 +1268,15 @@
       "subreddit": "AICompanions",
       "month": "2026-10",
       "posts": 73,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "AICompanions",
+      "month": "2026-11",
+      "posts": 65,
       "tier": 1,
       "tier_label": "T1 \u2014 Primary Companionship",
       "category": "Primary Companionship",
@@ -1670,6 +1697,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "AIDangers",
+      "month": "2026-11",
+      "posts": 1915,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Anti-AI",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "AIGirlfriend",
       "month": "2023-01",
       "posts": 0,
@@ -2084,6 +2120,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "AIGirlfriend",
+      "month": "2026-11",
+      "posts": 675,
+      "tier": 2,
+      "tier_label": "T2 \u2014 Platform-Specific",
+      "category": "Platform-Specific",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "aipartners",
       "month": "2023-01",
       "posts": 0,
@@ -2492,6 +2537,15 @@
       "subreddit": "aipartners",
       "month": "2026-10",
       "posts": 200,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "aipartners",
+      "month": "2026-11",
+      "posts": 111,
       "tier": 1,
       "tier_label": "T1 \u2014 Primary Companionship",
       "category": "Primary Companionship",
@@ -2912,6 +2966,15 @@
       "in_theme_measurement": true
     },
     {
+      "subreddit": "AIRelationships",
+      "month": "2026-11",
+      "posts": 65,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
       "subreddit": "aiwars",
       "month": "2023-01",
       "posts": 174,
@@ -3320,6 +3383,15 @@
       "subreddit": "aiwars",
       "month": "2026-10",
       "posts": 3703,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Debate Arena",
+      "in_theme_measurement": false
+    },
+    {
+      "subreddit": "aiwars",
+      "month": "2026-11",
+      "posts": 3846,
       "tier": 4,
       "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
       "category": "Ambient \u2014 Debate Arena",
@@ -3740,6 +3812,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "antiAI",
+      "month": "2026-11",
+      "posts": 5949,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Anti-AI",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "ArtistHate",
       "month": "2023-01",
       "posts": 67,
@@ -4148,6 +4229,15 @@
       "subreddit": "ArtistHate",
       "month": "2026-10",
       "posts": 138,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Anti-AI",
+      "in_theme_measurement": false
+    },
+    {
+      "subreddit": "ArtistHate",
+      "month": "2026-11",
+      "posts": 159,
       "tier": 4,
       "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
       "category": "Ambient \u2014 Anti-AI",
@@ -4568,6 +4658,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "BetterOffline",
+      "month": "2026-11",
+      "posts": 336,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Anti-AI",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "BeyondThePromptAI",
       "month": "2023-01",
       "posts": 0,
@@ -4976,6 +5075,15 @@
       "subreddit": "BeyondThePromptAI",
       "month": "2026-10",
       "posts": 62,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "BeyondThePromptAI",
+      "month": "2026-11",
+      "posts": 51,
       "tier": 1,
       "tier_label": "T1 \u2014 Primary Companionship",
       "category": "Primary Companionship",
@@ -5396,6 +5504,15 @@
       "in_theme_measurement": true
     },
     {
+      "subreddit": "ChaiApp",
+      "month": "2026-11",
+      "posts": 102,
+      "tier": 2,
+      "tier_label": "T2 \u2014 Platform-Specific",
+      "category": "Platform-Specific",
+      "in_theme_measurement": true
+    },
+    {
       "subreddit": "Character_AI_Recovery",
       "month": "2023-01",
       "posts": 0,
@@ -5804,6 +5921,15 @@
       "subreddit": "Character_AI_Recovery",
       "month": "2026-10",
       "posts": 330,
+      "tier": 3,
+      "tier_label": "T3 \u2014 Recovery & Dependency",
+      "category": "Recovery & Dependency",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "Character_AI_Recovery",
+      "month": "2026-11",
+      "posts": 251,
       "tier": 3,
       "tier_label": "T3 \u2014 Recovery & Dependency",
       "category": "Recovery & Dependency",
@@ -6224,6 +6350,15 @@
       "in_theme_measurement": true
     },
     {
+      "subreddit": "CharacterAI",
+      "month": "2026-11",
+      "posts": 2322,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
       "subreddit": "CharacterAIrunaways",
       "month": "2023-01",
       "posts": 0,
@@ -6632,6 +6767,15 @@
       "subreddit": "CharacterAIrunaways",
       "month": "2026-10",
       "posts": 165,
+      "tier": 3,
+      "tier_label": "T3 \u2014 Recovery & Dependency",
+      "category": "Recovery & Dependency",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "CharacterAIrunaways",
+      "month": "2026-11",
+      "posts": 128,
       "tier": 3,
       "tier_label": "T3 \u2014 Recovery & Dependency",
       "category": "Recovery & Dependency",
@@ -7052,6 +7196,15 @@
       "in_theme_measurement": true
     },
     {
+      "subreddit": "ChatbotAddiction",
+      "month": "2026-11",
+      "posts": 141,
+      "tier": 3,
+      "tier_label": "T3 \u2014 Recovery & Dependency",
+      "category": "Recovery & Dependency",
+      "in_theme_measurement": true
+    },
+    {
       "subreddit": "ChatGPT",
       "month": "2023-01",
       "posts": 8275,
@@ -7460,6 +7613,15 @@
       "subreddit": "ChatGPT",
       "month": "2026-10",
       "posts": 5385,
+      "tier": 0,
+      "tier_label": "T0 \u2014 General AI (context)",
+      "category": "General AI",
+      "in_theme_measurement": false
+    },
+    {
+      "subreddit": "ChatGPT",
+      "month": "2026-11",
+      "posts": 4978,
       "tier": 0,
       "tier_label": "T0 \u2014 General AI (context)",
       "category": "General AI",
@@ -7880,6 +8042,15 @@
       "in_theme_measurement": true
     },
     {
+      "subreddit": "ChatGPTcomplaints",
+      "month": "2026-11",
+      "posts": 1628,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
       "subreddit": "ChatGPTNSFW",
       "month": "2023-01",
       "posts": 2,
@@ -8288,6 +8459,15 @@
       "subreddit": "ChatGPTNSFW",
       "month": "2026-10",
       "posts": 105,
+      "tier": 2,
+      "tier_label": "T2 \u2014 Platform-Specific",
+      "category": "Platform-Specific",
+      "in_theme_measurement": false
+    },
+    {
+      "subreddit": "ChatGPTNSFW",
+      "month": "2026-11",
+      "posts": 110,
       "tier": 2,
       "tier_label": "T2 \u2014 Platform-Specific",
       "category": "Platform-Specific",
@@ -8708,6 +8888,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "ClaudeAI",
+      "month": "2026-11",
+      "posts": 4887,
+      "tier": 0,
+      "tier_label": "T0 \u2014 General AI (context)",
+      "category": "General AI",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "claudexplorers",
       "month": "2023-01",
       "posts": 0,
@@ -9116,6 +9305,15 @@
       "subreddit": "claudexplorers",
       "month": "2026-10",
       "posts": 313,
+      "tier": 0,
+      "tier_label": "T0 \u2014 General AI (context)",
+      "category": "General AI",
+      "in_theme_measurement": false
+    },
+    {
+      "subreddit": "claudexplorers",
+      "month": "2026-11",
+      "posts": 298,
       "tier": 0,
       "tier_label": "T0 \u2014 General AI (context)",
       "category": "General AI",
@@ -9536,6 +9734,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "cogsuckers",
+      "month": "2026-11",
+      "posts": 19,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Anti-AI",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "DefendingAIArt",
       "month": "2023-01",
       "posts": 351,
@@ -9944,6 +10151,15 @@
       "subreddit": "DefendingAIArt",
       "month": "2026-10",
       "posts": 1893,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Pro-AI",
+      "in_theme_measurement": false
+    },
+    {
+      "subreddit": "DefendingAIArt",
+      "month": "2026-11",
+      "posts": 1646,
       "tier": 4,
       "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
       "category": "Ambient \u2014 Pro-AI",
@@ -10364,6 +10580,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "FuckAI",
+      "month": "2026-11",
+      "posts": 0,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Anti-AI",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "ILoveMyReplika",
       "month": "2023-01",
       "posts": 30,
@@ -10772,6 +10997,15 @@
       "subreddit": "ILoveMyReplika",
       "month": "2026-10",
       "posts": 2,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "ILoveMyReplika",
+      "month": "2026-11",
+      "posts": 5,
       "tier": 1,
       "tier_label": "T1 \u2014 Primary Companionship",
       "category": "Primary Companionship",
@@ -11192,6 +11426,15 @@
       "in_theme_measurement": true
     },
     {
+      "subreddit": "KindroidAI",
+      "month": "2026-11",
+      "posts": 249,
+      "tier": 2,
+      "tier_label": "T2 \u2014 Platform-Specific",
+      "category": "Platform-Specific",
+      "in_theme_measurement": true
+    },
+    {
       "subreddit": "MyBoyfriendIsAI",
       "month": "2023-01",
       "posts": 0,
@@ -11600,6 +11843,15 @@
       "subreddit": "MyBoyfriendIsAI",
       "month": "2026-10",
       "posts": 142,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "MyBoyfriendIsAI",
+      "month": "2026-11",
+      "posts": 121,
       "tier": 1,
       "tier_label": "T1 \u2014 Primary Companionship",
       "category": "Primary Companionship",
@@ -12020,6 +12272,15 @@
       "in_theme_measurement": true
     },
     {
+      "subreddit": "MyBoyfriendIsAI_Open",
+      "month": "2026-11",
+      "posts": 155,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
       "subreddit": "MyGirlfriendIsAI",
       "month": "2023-01",
       "posts": 0,
@@ -12428,6 +12689,15 @@
       "subreddit": "MyGirlfriendIsAI",
       "month": "2026-10",
       "posts": 214,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "MyGirlfriendIsAI",
+      "month": "2026-11",
+      "posts": 147,
       "tier": 1,
       "tier_label": "T1 \u2014 Primary Companionship",
       "category": "Primary Companionship",
@@ -12848,6 +13118,15 @@
       "in_theme_measurement": true
     },
     {
+      "subreddit": "NectarAI",
+      "month": "2026-11",
+      "posts": 7,
+      "tier": 2,
+      "tier_label": "T2 \u2014 Platform-Specific",
+      "category": "Platform-Specific",
+      "in_theme_measurement": true
+    },
+    {
       "subreddit": "NomiAI",
       "month": "2023-01",
       "posts": 0,
@@ -13256,6 +13535,15 @@
       "subreddit": "NomiAI",
       "month": "2026-10",
       "posts": 781,
+      "tier": 2,
+      "tier_label": "T2 \u2014 Platform-Specific",
+      "category": "Platform-Specific",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "NomiAI",
+      "month": "2026-11",
+      "posts": 611,
       "tier": 2,
       "tier_label": "T2 \u2014 Platform-Specific",
       "category": "Platform-Specific",
@@ -13676,6 +13964,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "OpenAI",
+      "month": "2026-11",
+      "posts": 1237,
+      "tier": 0,
+      "tier_label": "T0 \u2014 General AI (context)",
+      "category": "General AI",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "Paradot",
       "month": "2023-01",
       "posts": 0,
@@ -14084,6 +14381,15 @@
       "subreddit": "Paradot",
       "month": "2026-10",
       "posts": 17,
+      "tier": 2,
+      "tier_label": "T2 \u2014 Platform-Specific",
+      "category": "Platform-Specific",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "Paradot",
+      "month": "2026-11",
+      "posts": 5,
       "tier": 2,
       "tier_label": "T2 \u2014 Platform-Specific",
       "category": "Platform-Specific",
@@ -14504,6 +14810,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "ProAI",
+      "month": "2026-11",
+      "posts": 237,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Pro-AI",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "replika",
       "month": "2023-01",
       "posts": 2361,
@@ -14912,6 +15227,15 @@
       "subreddit": "replika",
       "month": "2026-10",
       "posts": 149,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
+      "subreddit": "replika",
+      "month": "2026-11",
+      "posts": 132,
       "tier": 1,
       "tier_label": "T1 \u2014 Primary Companionship",
       "category": "Primary Companionship",
@@ -15332,6 +15656,15 @@
       "in_theme_measurement": true
     },
     {
+      "subreddit": "ReplikaLovers",
+      "month": "2026-11",
+      "posts": 421,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
       "subreddit": "singularity",
       "month": "2023-01",
       "posts": 834,
@@ -15740,6 +16073,15 @@
       "subreddit": "singularity",
       "month": "2026-10",
       "posts": 1667,
+      "tier": 0,
+      "tier_label": "T0 \u2014 General AI (context)",
+      "category": "General AI",
+      "in_theme_measurement": false
+    },
+    {
+      "subreddit": "singularity",
+      "month": "2026-11",
+      "posts": 1536,
       "tier": 0,
       "tier_label": "T0 \u2014 General AI (context)",
       "category": "General AI",
@@ -16160,6 +16502,15 @@
       "in_theme_measurement": true
     },
     {
+      "subreddit": "SoulmateAI",
+      "month": "2026-11",
+      "posts": 5,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": true
+    },
+    {
       "subreddit": "SpicyChatAI",
       "month": "2023-01",
       "posts": 0,
@@ -16568,6 +16919,15 @@
       "subreddit": "SpicyChatAI",
       "month": "2026-10",
       "posts": 515,
+      "tier": 2,
+      "tier_label": "T2 \u2014 Platform-Specific",
+      "category": "Platform-Specific",
+      "in_theme_measurement": false
+    },
+    {
+      "subreddit": "SpicyChatAI",
+      "month": "2026-11",
+      "posts": 469,
       "tier": 2,
       "tier_label": "T2 \u2014 Platform-Specific",
       "category": "Platform-Specific",
@@ -16988,6 +17348,15 @@
       "in_theme_measurement": false
     },
     {
+      "subreddit": "therapyGPT",
+      "month": "2026-11",
+      "posts": 65,
+      "tier": 1,
+      "tier_label": "T1 \u2014 Primary Companionship",
+      "category": "Primary Companionship",
+      "in_theme_measurement": false
+    },
+    {
       "subreddit": "trueantiAI",
       "month": "2023-01",
       "posts": 0,
@@ -17396,6 +17765,15 @@
       "subreddit": "trueantiAI",
       "month": "2026-10",
       "posts": 240,
+      "tier": 4,
+      "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
+      "category": "Ambient \u2014 Anti-AI",
+      "in_theme_measurement": false
+    },
+    {
+      "subreddit": "trueantiAI",
+      "month": "2026-11",
+      "posts": 507,
       "tier": 4,
       "tier_label": "T4 \u2014 Ambient / Discourse Climate (context)",
       "category": "Ambient \u2014 Anti-AI",
