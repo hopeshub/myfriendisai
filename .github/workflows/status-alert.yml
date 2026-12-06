@@ -9,6 +9,12 @@ name: Data staleness alert
 # This exists because the 2026-05-29 Reddit .json shutdown broke collection
 # for 12 days before anyone noticed — the Mac-local notifications never
 # reached a traveling owner.
+#
+# Every step after the first runs even when an earlier one failed
+# (`if: ${{ !cancelled() }}`); any failed step still fails the job, and so
+# still sends the email. Until 2026-12-05 a failing freshness check skipped
+# the later steps, so backup monitoring was blind Dec 3–5 while the backups
+# had also failed Nov 29–Dec 1.
 
 on:
   schedule:
@@ -92,6 +98,7 @@ jobs:
           fi
 
       - name: Warn on a rising shell share (never fails)
+        if: ${{ !cancelled() }}
         run: |
           set -uo pipefail
           status=$(curl -fsS --max-time 30 --retry 3 --retry-all-errors --retry-delay 30 https://myfriendisai.com/status.json) || exit 0
@@ -111,6 +118,7 @@ jobs:
           exit 0
 
       - name: Check off-site backup freshness
+        if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
           status=$(curl -fsS --max-time 30 --retry 3 --retry-all-errors --retry-delay 30 https://myfriendisai.com/status.json)
