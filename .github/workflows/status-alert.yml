@@ -31,9 +31,28 @@ jobs:
             exit 1
           fi
 
+          # Why the last push failed, e.g. "pre-deploy validation failed:
+          # next.js build — sh: next: command not found". Appended to the push
+          # and staleness errors below so the email names the cause; on
+          # 2026-12-02..05 it only said the data was stale. After a validation
+          # failure the Mac publishes status.json alone with push_succeeded
+          # false, this filled in and last_failed_run set (last_collection stays
+          # at the data actually deployed). The normal daily commit carries
+          # push_succeeded null, and its last_push_error is the PREVIOUS run's,
+          # already fixed by the push that published it, so it is not quoted.
+          push_ok=$(echo "$status" | jq -r '.push_succeeded')
+          push_err=$(echo "$status" | jq -r '.last_push_error // empty')
+          failed_run=$(echo "$status" | jq -r '.last_failed_run // empty')
+          why=""
+          if [ "$push_ok" = "false" ] && [ -n "$push_err" ]; then
+            echo "Last push error: ${push_err}${failed_run:+ (run at ${failed_run})}"
+            # "%" must be escaped inside a ::error:: workflow command.
+            why=" Last push error: ${push_err//\%/%25}${failed_run:+ (run at ${failed_run})}."
+          fi
+
           consec=$(echo "$status" | jq -r '.consecutive_push_failures // 0')
           if [ "$consec" -ge 2 ]; then
-            echo "::error::status.json reports ${consec} consecutive runs without a successful push. Check the collection Mac (logs/collect_daily.log, logs/failures.log)."
+            echo "::error::status.json reports ${consec} consecutive runs without a successful push.${why} Check the collection Mac (logs/collect_daily.log, logs/failures.log)."
             exit 1
           fi
 
@@ -50,7 +69,7 @@ jobs:
             coll_hours=$(( (now_epoch - $(date -u -d "$last_coll" +%s)) / 3600 ))
             echo "Last published collection: $last_coll (${coll_hours}h ago)"
             if [ "$coll_hours" -gt 36 ]; then
-              echo "::error::No collection has been published for ${coll_hours}h — at least one daily run was missed or failed. Check the collection Mac is on and awake (logs/collect_daily.log, logs/failures.log)."
+              echo "::error::No collection has been published for ${coll_hours}h — at least one daily run was missed or failed.${why} Check the collection Mac is on and awake (logs/collect_daily.log, logs/failures.log)."
               exit 1
             fi
           fi
@@ -68,7 +87,7 @@ jobs:
           age_hours=$(( (now_epoch - push_epoch) / 3600 ))
           echo "Last successful push: $last_push (${age_hours}h ago)"
           if [ "$age_hours" -gt 56 ]; then
-            echo "::error::Site data is stale — last successful push was ${age_hours}h ago. Check the collection Mac (logs/collect_daily.log, logs/failures.log)."
+            echo "::error::Site data is stale — last successful push was ${age_hours}h ago.${why} Check the collection Mac (logs/collect_daily.log, logs/failures.log)."
             exit 1
           fi
 

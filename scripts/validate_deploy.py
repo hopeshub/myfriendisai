@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Pre-deploy validation: checks data files and frontend build before pushing.
 
+Before building, web/node_modules is reinstalled with `npm ci` if it is missing
+or no longer matches web/package-lock.json. On failure the last line printed is
+"FAILED_CHECK: <check> — <reason>", which push_and_deploy.sh copies into
+status.json's last_push_error.
+
 Run manually or called by push_and_deploy.sh. Exits non-zero if any check fails.
 
 Usage:
@@ -9,17 +14,29 @@ Usage:
 
 import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 FAIL = False
+# "name — reason" for each failed check, in order. The first one becomes the
+# FAILED_CHECK line that push_and_deploy.sh puts in status.json's
+# last_push_error (and so in the alert email).
+FAILURES = []
 
 EXPECTED_THEMES = ["therapy", "consciousness", "addiction", "romance", "sexual_erp", "rupture"]
 
+NPM_CI_TIMEOUT = 900  # seconds; a cold install on a slow link can take minutes
+BUILD_TIMEOUT = 120
+SUMMARY_MAX = 200  # characters; status.json carries it as one short line
 
-def check(name, passed, detail=""):
+
+def check(name, passed, detail="", summary=None):
+    """Print one check. `summary` is the reason recorded for FAILED_CHECK when
+    it should be shorter than `detail` (e.g. without a log-file pointer)."""
     global FAIL
     status = "✓" if passed else "✗"
     msg = f"  {status} {name}"
@@ -28,6 +45,100 @@ def check(name, passed, detail=""):
     print(msg)
     if not passed:
         FAIL = True
+        reason = summary if summary is not None else detail
+        FAILURES.append(f"{name} — {reason}" if reason else name)
+
+
+def failure_summary(failures, limit=SUMMARY_MAX):
+    """One line naming the first failed check, plus how many others failed."""
+    more = f" (+{len(failures) - 1} more)" if len(failures) > 1 else ""
+    first = " ".join(failures[0].split())  # one line, whatever the detail held
+    if len(first) + len(more) > limit:
+        first = first[: limit - len(more) - 1].rstrip() + "…"
+    return first + more
+
+
+def subprocess_env():
+    """Environment for npm and next. launchd starts jobs with a bare PATH
+    (/usr/bin:/bin:/usr/sbin:/sbin). The shell wrappers prepend
+    /opt/homebrew/bin, but this script can also be run on its own, and npm
+    needs node on PATH as well as itself."""
+    env = dict(os.environ)
+    path = env.get("PATH", "")
+    if "/opt/homebrew/bin" not in path.split(os.pathsep):
+        env["PATH"] = "/opt/homebrew/bin" + (os.pathsep + path if path else "")
+    return env
+
+
+def deps_reinstall_reason(web):
+    """Why web/node_modules must be reinstalled before building, or None.
+
+    npm records the tree it installed in node_modules/.package-lock.json (the
+    "hidden lockfile"). Every package web/package-lock.json pins must be
+    installed at the pinned version, and nothing else may be installed.
+    Optional packages may be absent: platform builds such as
+    @next/swc-linux-x64-gnu are skipped on macOS. Versions are compared, not
+    mtimes, so a git checkout that rewrites the lock without changing it does
+    not force a reinstall, and a matching install made by hand counts."""
+    if not (web / "node_modules" / ".bin" / "next").exists():
+        return "web/node_modules/.bin/next is missing"
+    try:
+        wanted = json.loads((web / "package-lock.json").read_text())["packages"]
+    except (OSError, ValueError, KeyError):
+        # npm ci could not use it either; let the build decide.
+        print("  ! web/package-lock.json unreadable — skipping the dependency comparison")
+        return None
+    try:
+        installed = json.loads(
+            (web / "node_modules" / ".package-lock.json").read_text())["packages"]
+    except (OSError, ValueError, KeyError):
+        return "web/node_modules/.package-lock.json is missing or unreadable"
+
+    changed = []
+    for name, meta in wanted.items():
+        if not name or meta.get("link"):  # "" is the project itself
+            continue
+        have = installed.get(name)
+        if have is None:
+            if meta.get("optional") or meta.get("devOptional"):
+                continue
+            changed.append(name)
+        elif have.get("version") != meta.get("version"):
+            changed.append(name)
+    extra = [name for name in installed if name not in wanted]
+    if changed or extra:
+        names = changed + extra
+        example = ("node_modules/next" if "node_modules/next" in names
+                   else names[0]).replace("node_modules/", "")
+        return (f"web/package-lock.json differs from the installed tree "
+                f"({len(changed)} changed or missing, {len(extra)} extra; e.g. {example})")
+    return None
+
+
+def run_logged(cmd, cwd, env, timeout, log_path):
+    """Run cmd and append its combined output to log_path under a header.
+    Returns (returncode, output, reason); returncode is None if the command
+    could not run or timed out, and `reason` then says why."""
+    with log_path.open("a") as log:
+        log.write(f"$ (cd {cwd} && {' '.join(cmd)})\n")
+    reason = None
+    try:
+        r = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True, timeout=timeout)
+        rc, out = r.returncode, r.stdout or ""
+    except subprocess.TimeoutExpired as e:
+        partial = e.stdout or ""
+        if isinstance(partial, bytes):  # POSIX hands back raw bytes on timeout
+            partial = partial.decode("utf-8", errors="replace")
+        rc, out, reason = None, partial, f"{cmd[0]} {cmd[1]} timed out after {timeout}s"
+    except FileNotFoundError:
+        rc, out, reason = None, "", f"{cmd[0]}: command not found on PATH"
+    with log_path.open("a") as log:
+        log.write(out if out.endswith("\n") or not out else out + "\n")
+        if reason:
+            log.write(reason + "\n")
+        log.write(f"[exit {rc if rc is not None else '-'}]\n\n")
+    return rc, out, reason
 
 
 def build_failure_line(output):
@@ -226,32 +337,53 @@ def main():
 
     # ── 8. Frontend builds ──
     print("\n8. Frontend build")
-    import subprocess
-    result = subprocess.run(
-        ["npm", "run", "build"],
-        cwd=ROOT / "web",
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,  # one interleaved stream, in the order printed
-        text=True,
-        timeout=120,
-    )
-    build_output = result.stdout or ""
-    # Keep the whole build output: the summary line below is one line, and the
-    # real cause is often elsewhere. Previous run kept as .prev, like the
+    web = ROOT / "web"
+    env = subprocess_env()
+    # Keep the whole npm output: the summary lines below are one line each, and
+    # the real cause is often elsewhere. Previous run kept as .prev, like the
     # collection log.
     log_path = ROOT / "logs" / "validate_build.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     if log_path.exists():
         log_path.replace(log_path.with_name(log_path.name + ".prev"))
-    log_path.write_text(build_output)
-    check("next.js build", result.returncode == 0,
-          build_failure_line(build_output) + f" (full output: {log_path.relative_to(ROOT)})"
-          if result.returncode != 0 else "ok")
+    log_path.write_text("")
+    log_note = f"(full output: {log_path.relative_to(ROOT)})"
+
+    # Self-heal web/node_modules. On 2026-12-02..05 the push failed four days
+    # running because node_modules had been deleted from the checkout ("sh:
+    # next: command not found"), and a merge that changes package-lock.json
+    # leaves the installed tree stale the same way. npm ci installs exactly
+    # the lock (it deletes node_modules first), so it is safe to run unattended.
+    deps_ok = True
+    reinstall = deps_reinstall_reason(web)
+    if reinstall is None:
+        check("web dependencies", True, "installed tree matches package-lock.json")
+    else:
+        print(f"  … running npm ci: {reinstall}", flush=True)
+        rc, out, why = run_logged(["npm", "ci", "--no-audit", "--no-fund"],
+                                  web, env, NPM_CI_TIMEOUT, log_path)
+        deps_ok = rc == 0
+        line = why or build_failure_line(out)
+        check("web dependencies", deps_ok,
+              f"reinstalled with npm ci: {reinstall}" if deps_ok
+              else f"npm ci failed: {line} {log_note}",
+              summary=None if deps_ok else f"npm ci failed: {line}")
+
+    if deps_ok:
+        rc, out, why = run_logged(["npm", "run", "build"], web, env, BUILD_TIMEOUT, log_path)
+        line = why or build_failure_line(out)
+        check("next.js build", rc == 0,
+              "ok" if rc == 0 else f"{line} {log_note}",
+              summary=None if rc == 0 else line)
+    else:
+        print("  - next.js build — skipped (dependencies could not be installed)")
 
     # ── Summary ──
     print("\n" + "=" * 60)
     if FAIL:
         print("VALIDATION FAILED — do not deploy")
+        # Machine-readable one-liner for push_and_deploy.sh → status.json.
+        print(f"FAILED_CHECK: {failure_summary(FAILURES)}")
         return 1
     else:
         print("All checks passed")
