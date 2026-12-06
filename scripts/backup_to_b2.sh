@@ -26,13 +26,27 @@ CRED="$HOME/.config/myfriendisai-backup.env"
 DB="data/tracker.db"
 STAGING="data/tracker-staging.db"   # data/*.db is gitignored
 LOG="logs/backup_b2.log"
+# A dated copy of every run's log, kept LOG_KEEP_DAYS. backup_b2.log + .prev
+# hold only two runs, so the cause of the Nov 29–Dec 1 2026 failures was gone
+# by the time anyone looked. Appended (not overwritten) so a same-day re-run
+# keeps both.
+DATED_LOG="logs/backup_b2.$(date '+%Y-%m-%d').log"
+LOG_KEEP_DAYS=30
 
 mkdir -p logs
 [ -f "$LOG" ] && mv "$LOG" "$LOG.prev"
 exec >> "$LOG" 2>&1
 
-# Always remove the staging copy on exit — success, failure, or interrupt.
-trap 'rm -f "$STAGING" "$STAGING-shm" "$STAGING-wal" "$STAGING-journal"' EXIT
+# On exit — success, failure, or interrupt: remove the staging copy and save
+# this run's log under its date. bash keeps the script's exit status.
+on_exit() {
+    rm -f "$STAGING" "$STAGING-shm" "$STAGING-wal" "$STAGING-journal"
+    cat "$LOG" >> "$DATED_LOG" 2>/dev/null || true
+}
+trap on_exit EXIT
+
+find logs -maxdepth 1 -type f -name 'backup_b2.[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].log' \
+    -mtime +"$LOG_KEEP_DAYS" -delete 2>/dev/null || true
 
 fail() {
     echo "BACKUP_B2_ERR: $1"
