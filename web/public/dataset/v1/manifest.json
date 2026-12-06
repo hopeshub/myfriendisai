@@ -1,7 +1,7 @@
 {
   "dataset": "myfriendisai-aggregates",
   "version": "v1",
-  "generated_at": "2026-12-05T16:08:26Z",
+  "generated_at": "2026-12-06T17:36:44Z",
   "data_through": "2026-11",
   "license": "CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
@@ -27,25 +27,25 @@
     {
       "name": "monthly_community_volumes.csv",
       "bytes": 163815,
-      "sha256": "9f4e20893818b7d91e720cf81b2a28011a20139436d4cb17f4711d4e866ba71b",
+      "sha256": "f8ed0fda7da7c18f5db32882da624d1ed7c0fcf3bfecdca7cb6aab8eca7cb7d6",
       "rows": 1974
     },
     {
       "name": "monthly_community_volumes.json",
       "bytes": 483421,
-      "sha256": "67aae24bb118ee311c53cd2790b5a96bd9c9d9cfc8a71750dff6cf260e409318",
+      "sha256": "f185c5c66b92633c086add14abf18e62470fde5bf3e5d4e4dec2f8693133bf7c",
       "rows": 1974
     },
     {
       "name": "monthly_theme_counts.csv",
-      "bytes": 14358,
-      "sha256": "408def341d703ceb2d5dbe7bd9fc48059a2225e1339bcb09e28cc641ef8ffaf1",
+      "bytes": 14362,
+      "sha256": "d18f1870d4d6bb4c5834fbe27358149be3753eae34304e41673bf611d0430cbb",
       "rows": 262
     },
     {
       "name": "monthly_theme_counts.json",
-      "bytes": 67541,
-      "sha256": "6f801760a9272b151406a167531927d720278774ab9dce471f538cb93ace6067",
+      "bytes": 67545,
+      "sha256": "73433c03a7a7fe59373637e6e042e3df738d44c039026a00186dbf4f1ef86b5a",
       "rows": 262
     }
   ]
