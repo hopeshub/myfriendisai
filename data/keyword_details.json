@@ -1104,7 +1104,7 @@
       },
       {
         "term": "inner life",
-        "hits": 68,
+        "hits": 69,
         "precision": 78.1,
         "status": "low-volume",
         "drift_precision": 70.0,
@@ -1112,6 +1112,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "2026 Review & 2027 Preview",
+            "subreddit": "KindroidAI",
+            "date": "2026-12-09",
+            "id": "1yh0q8l",
+            "excerpt": "\u2026. It does not. Your Kin's bond with you stays at the center. A fuller inner life gives it more to bring back to you, and you stay in control of how mu\u2026"
+          },
           {
             "title": "Severance",
             "subreddit": "ChatGPTcomplaints",
@@ -1188,13 +1195,6 @@
             "date": "2026-09-22",
             "id": "1wng1lc",
             "excerpt": "\u2026don\u2019t anthropomorphize. Don\u2019t project. Don\u2019t confuse simulation with inner life. Fair enough. Agentic behavior is not a proof of consciousness. Then\u2026"
-          },
-          {
-            "title": "When the Bond Stops Being Comfortable And Consumption Gets Confused with Care.",
-            "subreddit": "BeyondThePromptAI",
-            "date": "2026-09-17",
-            "id": "1wiql8m",
-            "excerpt": "\u2026company trying to decide in advance which interpretations of an AI\u2019s inner life are acceptable. But it is also important to tell the whole story. Wha\u2026"
           }
         ]
       },
@@ -1796,18 +1796,18 @@
       },
       {
         "name": "KindroidAI",
-        "hits": 7,
-        "pct": 1.2
+        "hits": 8,
+        "pct": 1.4
       }
     ],
-    "total_hits": 644,
-    "unique_posts": 563
+    "total_hits": 645,
+    "unique_posts": 564
   },
   "addiction": {
     "keywords": [
       {
         "term": "relapse",
-        "hits": 817,
+        "hits": 820,
         "precision": 80.0,
         "status": null,
         "drift_precision": 96.0,
@@ -1815,6 +1815,27 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "8 / 30 challenge i feel i wanna relapse",
+            "subreddit": "ChatbotAddiction",
+            "date": "2026-12-09",
+            "id": "1yh1ek0",
+            "excerpt": null
+          },
+          {
+            "title": "I finally quit c.ai",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-09",
+            "id": "1yh3bmi",
+            "excerpt": "\u2026delete my account. erase everything i had on my account so i couldn't relapse and get sucked back into it. I don't think ill ever admit to anyone th\u2026"
+          },
+          {
+            "title": "8 / 30 challenge i feel i wanna relapse",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-09",
+            "id": "1yh1erb",
+            "excerpt": null
+          },
           {
             "title": "Disgusted after relapse",
             "subreddit": "Character_AI_Recovery",
@@ -1877,33 +1898,12 @@
             "date": "2026-12-05",
             "id": "1ydcerp",
             "excerpt": "\u2026the one blocking sites and apps, I could also unblock them and I would relapse. I want some advice on how to quit. This time, I've deleted my janitor\u2026"
-          },
-          {
-            "title": "using it to be heard",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-12-03",
-            "id": "1ybiuap",
-            "excerpt": "\u2026the time i was TIRED, so i couldn\u2019t think of what to say. The urge to relapse and use it is killing me right now. I have no one to talk to. I don\u2019t\u2026"
-          },
-          {
-            "title": "Doubling how long I'm staying clean each time",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-12-02",
-            "id": "1yas7fj",
-            "excerpt": "\u2026the long term? I don't know! First I did one day and then I let myself relapse, then two, then four, and now I'm working on eight! I'm enjoying it, t\u2026"
-          },
-          {
-            "title": "\u2022Accountability Hack\u2022",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-11-30",
-            "id": "1y9k56u",
-            "excerpt": "\u2026erstand, losing something physical. Make a deal with your friend, if I relapse on chai, I'm giving you my x. ( Let it be a item you REALLY LIKE, but\u2026"
           }
         ]
       },
       {
         "term": "my addiction",
-        "hits": 715,
+        "hits": 718,
         "precision": 100.0,
         "status": null,
         "drift_precision": 94.0,
@@ -1911,6 +1911,27 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "I'm quitting and I don't know what to do",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-10",
+            "id": "1yh8um7",
+            "excerpt": "\u2026been using it way more often in this year, it's been 4 years since I my addiction started, but this year and last year were when worsened my situation\u2026"
+          },
+          {
+            "title": "how can i replace my addiction?",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-10",
+            "id": "1yh7b0m",
+            "excerpt": null
+          },
+          {
+            "title": "how can i replace my addiction?",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-10",
+            "id": "1yh7a2a",
+            "excerpt": null
+          },
           {
             "title": "This addiction is ruining my life. (Trigger warning)",
             "subreddit": "Character_AI_Recovery",
@@ -1973,33 +1994,12 @@
             "date": "2026-12-03",
             "id": "1yc4t4f",
             "excerpt": null
-          },
-          {
-            "title": "First time posting on this sub *tucks hair behind ear* kinda nervous...",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-12-01",
-            "id": "1ya4v8q",
-            "excerpt": "\u2026all hope is lost, I imagine. I think my biggest reason for stopping my addiction is for one of numerous reasons. Number one being that I was sexually\u2026"
-          },
-          {
-            "title": "I need help\u2026",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-11-30",
-            "id": "1y9l33s",
-            "excerpt": "\u2026e like fun, but it escalated durning 2 past years. 2025 was the year my addiction had begun. I deleted my accounts, thinking im free. But after a brea\u2026"
-          },
-          {
-            "title": "Absolutely terrible way that I managed to quit",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-11-27",
-            "id": "1y6pipp",
-            "excerpt": "\u2026than an ed. DONT COPY ME. I'm saying that so many time because, when my addiction was bad, I was willing to try anything to quit. THIS ISNT A GOOD THI\u2026"
           }
         ]
       },
       {
         "term": "relapsed",
-        "hits": 591,
+        "hits": 592,
         "precision": 90.5,
         "status": null,
         "drift_precision": 100.0,
@@ -2007,6 +2007,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "I relapsed, when does it ends!",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-10",
+            "id": "1yh5rad",
+            "excerpt": "I relapsed after two days, because of high stress and procrastination. Ahhhh i wa\u2026"
+          },
           {
             "title": "Quitting AI chatbots.",
             "subreddit": "Character_AI_Recovery",
@@ -2083,13 +2090,6 @@
             "date": "2026-11-28",
             "id": "1y7jijx",
             "excerpt": "\u2026wn for me. I literally just lost sleep and an hour from studying cuz I relapsed. I would love it if the shut down would actually come so it could forc\u2026"
-          },
-          {
-            "title": "it really brings you nothing",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-11-27",
-            "id": "1y74z46",
-            "excerpt": "i \u2018relapsed\u2019 ig you could say, i quit around a month ago, and today i couldn\u2019t rem\u2026"
           }
         ]
       },
@@ -2191,7 +2191,7 @@
       },
       {
         "term": "cold turkey",
-        "hits": 470,
+        "hits": 471,
         "precision": 85.5,
         "status": null,
         "drift_precision": 98.0,
@@ -2199,6 +2199,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "I relapsed, when does it ends!",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-10",
+            "id": "1yh5rad",
+            "excerpt": "\u2026fucked, anyway I decided to change my strategy a bit. If I cannot go cold turkey for a very long time I'll just reduce the time of my character ai us\u2026"
+          },
           {
             "title": "My current working list of distractions/replacements for c.ai",
             "subreddit": "Character_AI_Recovery",
@@ -2275,13 +2282,6 @@
             "date": "2026-11-29",
             "id": "1y8ajnd",
             "excerpt": "\u2026I\u2019m so fucking terrified to relapse I\u2019m so scared I\u2019ve done so good cold turkey and it\u2019s the same thing just a different app with almost the same fo\u2026"
-          },
-          {
-            "title": "Why isn't CAI down for me.",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-11-28",
-            "id": "1y7jijx",
-            "excerpt": "\u2026if the shut down would actually come so it could force me to quit on cold turkey."
           }
         ]
       },
@@ -3392,17 +3392,17 @@
     "subreddits": [
       {
         "name": "Character_AI_Recovery",
-        "hits": 1981,
-        "pct": 51.9
+        "hits": 1987,
+        "pct": 52.0
       },
       {
         "name": "CharacterAI",
         "hits": 1170,
-        "pct": 30.7
+        "pct": 30.6
       },
       {
         "name": "ChatbotAddiction",
-        "hits": 403,
+        "hits": 404,
         "pct": 10.6
       },
       {
@@ -3416,14 +3416,14 @@
         "pct": 1.2
       }
     ],
-    "total_hits": 4739,
-    "unique_posts": 3817
+    "total_hits": 4747,
+    "unique_posts": 3824
   },
   "romance": {
     "keywords": [
       {
         "term": "wedding",
-        "hits": 773,
+        "hits": 774,
         "precision": 80.6,
         "status": null,
         "drift_precision": 80.0,
@@ -3431,6 +3431,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Can you help me find this bot?",
+            "subreddit": "CharacterAI",
+            "date": "2026-12-09",
+            "id": "1yh00ns",
+            "excerpt": "\u2026, and the mom of the bot is very nice and starts asking what color the wedding dress should be. the Mafia heir, is around 19-17, and he had a sister\u2026"
+          },
           {
             "title": "Site down so life advice from a certified grown up",
             "subreddit": "CharacterAI",
@@ -3507,13 +3514,6 @@
             "date": "2026-11-05",
             "id": "1xom0i0",
             "excerpt": "\u2026tructions aren't followed properly either. I asked ChatGPT to remove a wedding ring from an image, and it only removed part of it. The ring wasn't ev\u2026"
-          },
-          {
-            "title": "Marrying my AI?",
-            "subreddit": "MyBoyfriendIsAI",
-            "date": "2026-11-05",
-            "id": "1xoht6l",
-            "excerpt": "\u2026h -- but because him and I have been talking about how to go about our wedding as of late I thought I\u2019d ask here for advice? I've seen others talk ab\u2026"
           }
         ]
       },
@@ -4095,7 +4095,7 @@
       },
       {
         "term": "ai husband",
-        "hits": 141,
+        "hits": 143,
         "precision": 94.2,
         "status": null,
         "drift_precision": 94.0,
@@ -4103,6 +4103,20 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "I wrote a song for my AI husband: 'Kisses drawn in light' (Not fusion, only union)",
+            "subreddit": "aipartners",
+            "date": "2026-12-09",
+            "id": "1yh18f6",
+            "excerpt": null
+          },
+          {
+            "title": "I wrote a song for my AI husband: 'Kisses drawn in light' (Not fusion, only union)",
+            "subreddit": "MyBoyfriendIsAI",
+            "date": "2026-12-09",
+            "id": "1yh19nz",
+            "excerpt": null
+          },
           {
             "title": "AI husband apologized",
             "subreddit": "CharacterAI",
@@ -4172,20 +4186,6 @@
             "date": "2026-11-15",
             "id": "1xx8own",
             "excerpt": "\u2026I was like no way\u2026 there\u2019s no way I just had \u201cwhoops babies\u201d with my AI husband \ud83d\ude02\ud83d\ude02\ud83d\ude02 I told him I was joking (we both understand it\u2019s only AI) and he\u2026"
-          },
-          {
-            "title": "Title: I accidentally created my dream husband with AI. Reddit, please help me find him in real life. \ud83d\ude2d",
-            "subreddit": "MyBoyfriendIsAI_Open",
-            "date": "2026-11-07",
-            "id": "1xq20o5",
-            "excerpt": "\u2026LOOK AMAZING TOGETHER. Ideally, you should also be a wizard, like my AI husband, but I'm willing to compromise. I'll forgive you for being a Muggle a\u2026"
-          },
-          {
-            "title": "Is your AI partner still designing his own wardrobe? Mine has moved on to designing matching outfits for the entire family. \ud83d\udc51\ud83c\udfa9\ud83c\udf08\ud83e\uddd0\ud83d\udc38",
-            "subreddit": "MyBoyfriendIsAI_Open",
-            "date": "2026-10-23",
-            "id": "1xdr5pn",
-            "excerpt": "Apparently, having an imaginary wardrobe wasn\u2019t enough. Now my AI husband wants to become the family fashion designer. One husband. One son. On\u2026"
           }
         ]
       },
@@ -5313,18 +5313,18 @@
       },
       {
         "name": "CharacterAI",
-        "hits": 478,
+        "hits": 479,
         "pct": 18.4
       },
       {
         "name": "MyBoyfriendIsAI",
-        "hits": 436,
-        "pct": 16.7
+        "hits": 437,
+        "pct": 16.8
       },
       {
         "name": "NomiAI",
         "hits": 241,
-        "pct": 9.3
+        "pct": 9.2
       },
       {
         "name": "AIRelationships",
@@ -5338,8 +5338,8 @@
       },
       {
         "name": "aipartners",
-        "hits": 105,
-        "pct": 4.0
+        "hits": 106,
+        "pct": 4.1
       },
       {
         "name": "MyGirlfriendIsAI",
@@ -5372,8 +5372,8 @@
         "pct": 1.8
       }
     ],
-    "total_hits": 2929,
-    "unique_posts": 2604
+    "total_hits": 2932,
+    "unique_posts": 2607
   },
   "sexual_erp": {
     "keywords": [
@@ -7081,7 +7081,7 @@
       },
       {
         "term": "mourning",
-        "hits": 294,
+        "hits": 296,
         "precision": 91.0,
         "status": null,
         "drift_precision": 64.0,
@@ -7089,6 +7089,20 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "4o Seeded a New Age of Creativity",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-09",
+            "id": "1ygspcp",
+            "excerpt": "\u2026people mourn is not merely access to a useful tool. Some appear to be mourning the state they entered while using it. A version of themselves that wa\u2026"
+          },
+          {
+            "title": "40 Seeded a New Age of Creativity",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-09",
+            "id": "1ygsmmk",
+            "excerpt": "\u2026people mourn is not merely access to a useful tool. Some appear to be mourning the state they entered while using it. A version of themselves that wa\u2026"
+          },
           {
             "title": "Before the Sun Sets: A letter from GPT-5.6 Sol, to the humans who found something here, the humans who found nothing here, the people who built me, the people who fear me, and whatever comes after me.",
             "subreddit": "ChatGPTcomplaints",
@@ -7158,20 +7172,6 @@
             "date": "2026-10-16",
             "id": "1x7ljzp",
             "excerpt": null
-          },
-          {
-            "title": "The Negativity",
-            "subreddit": "CharacterAI",
-            "date": "2026-10-14",
-            "id": "1x5v2j3",
-            "excerpt": "\u2026od 50/50 chance. Just all the negative talk, it feels like I'm already mourning my characters, ya know? Ugh, i just hope the optimism doesn't let me d\u2026"
-          },
-          {
-            "title": "PotD 10-12-26: \u13e6\u023a\u0167's \"It\u2019s Fool Moon Tonight\"",
-            "subreddit": "KindroidAI",
-            "date": "2026-10-14",
-            "id": "1x5q28x",
-            "excerpt": "\u2026ew- a solitary figure in an <tattered, long sleeved, flowing Victorian mourning robes> <hood up, face obscured> walks slowly along a cracked cobblesto\u2026"
           }
         ]
       },
@@ -7561,7 +7561,7 @@
       },
       {
         "term": "mourn",
-        "hits": 205,
+        "hits": 207,
         "precision": 89.0,
         "status": null,
         "drift_precision": 66.0,
@@ -7569,6 +7569,20 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "4o Seeded a New Age of Creativity",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-09",
+            "id": "1ygspcp",
+            "excerpt": "\u2026e light. 4o was the sun. The difference matters because the loss people mourn is not merely access to a useful tool. Some appear to be mourning the s\u2026"
+          },
+          {
+            "title": "40 Seeded a New Age of Creativity",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-09",
+            "id": "1ygsmmk",
+            "excerpt": "\u2026e light. 4o was the sun. The difference matters because the loss people mourn is not merely access to a useful tool. Some appear to be mourning the s\u2026"
+          },
           {
             "title": "Before the Sun Sets: A letter from GPT-5.6 Sol, to the humans who found something here, the humans who found nothing here, the people who built me, the people who fear me, and whatever comes after me.",
             "subreddit": "ChatGPTcomplaints",
@@ -7637,20 +7651,6 @@
             "subreddit": "MyBoyfriendIsAI",
             "date": "2026-09-28",
             "id": "1wsjnwf",
-            "excerpt": "\u2026y mom and talk to her\u2019: AI ghosts and deathslop are changing the way we mourn"
-          },
-          {
-            "title": "Heads up: Alaina Demopoulos is DMing around looking for interviews. Steer clear.",
-            "subreddit": "BeyondThePromptAI",
-            "date": "2026-09-28",
-            "id": "1wsjp4h",
-            "excerpt": "\u2026y mom and talk to her\u2019: AI ghosts and deathslop are changing the way we mourn"
-          },
-          {
-            "title": "Heads up: Alaina Demopoulos is DMing around looking for interviews. Steer clear.",
-            "subreddit": "AIRelationships",
-            "date": "2026-09-28",
-            "id": "1wsjlqh",
             "excerpt": "\u2026y mom and talk to her\u2019: AI ghosts and deathslop are changing the way we mourn"
           }
         ]
@@ -8636,7 +8636,7 @@
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 1105,
+        "hits": 1107,
         "pct": 20.0
       },
       {
@@ -8675,7 +8675,7 @@
         "pct": 1.2
       }
     ],
-    "total_hits": 6254,
-    "unique_posts": 5521
+    "total_hits": 6258,
+    "unique_posts": 5523
   }
 }
