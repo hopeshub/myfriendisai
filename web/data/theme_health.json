@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-10",
+  "generated_at": "2026-12-11",
   "drift_last_updated": "2026-11-20",
   "themes": {
     "rupture": {
-      "total_post_tags": 5509,
-      "total_comment_tags": 3228,
+      "total_post_tags": 5513,
+      "total_comment_tags": 3230,
       "top_sub_post": {
         "subreddit": "CharacterAI",
         "n": 2441,
@@ -12,8 +12,8 @@
       },
       "top_sub_comment": {
         "subreddit": "ChatGPTcomplaints",
-        "n": 1715,
-        "pct": 53.1
+        "n": 1717,
+        "pct": 53.2
       },
       "top_day": {
         "date": "2026-02-13",
@@ -51,17 +51,17 @@
       ]
     },
     "addiction": {
-      "total_post_tags": 3824,
-      "total_comment_tags": 1602,
+      "total_post_tags": 3828,
+      "total_comment_tags": 1607,
       "top_sub_post": {
         "subreddit": "Character_AI_Recovery",
-        "n": 1987,
+        "n": 1991,
         "pct": 52.0
       },
       "top_sub_comment": {
         "subreddit": "Character_AI_Recovery",
-        "n": 701,
-        "pct": 43.8
+        "n": 705,
+        "pct": 43.9
       },
       "top_day": {
         "date": "2026-06-08",
@@ -98,7 +98,7 @@
     },
     "romance": {
       "total_post_tags": 2607,
-      "total_comment_tags": 1356,
+      "total_comment_tags": 1358,
       "top_sub_post": {
         "subreddit": "replika",
         "n": 521,
@@ -144,12 +144,12 @@
       ]
     },
     "sexual_erp": {
-      "total_post_tags": 5383,
+      "total_post_tags": 5384,
       "total_comment_tags": 1312,
       "top_sub_post": {
         "subreddit": "replika",
         "n": 3168,
-        "pct": 58.9
+        "pct": 58.8
       },
       "top_sub_comment": {
         "subreddit": "ChatGPTcomplaints",
@@ -189,7 +189,7 @@
     },
     "consciousness": {
       "total_post_tags": 564,
-      "total_comment_tags": 598,
+      "total_comment_tags": 601,
       "top_sub_post": {
         "subreddit": "BeyondThePromptAI",
         "n": 186,
@@ -198,7 +198,7 @@
       "top_sub_comment": {
         "subreddit": "ChatGPTcomplaints",
         "n": 221,
-        "pct": 37.0
+        "pct": 36.8
       },
       "top_day": {
         "date": "2026-02-01",
@@ -236,12 +236,12 @@
       ]
     },
     "therapy": {
-      "total_post_tags": 1550,
+      "total_post_tags": 1553,
       "total_comment_tags": 672,
       "top_sub_post": {
         "subreddit": "CharacterAI",
         "n": 486,
-        "pct": 31.4
+        "pct": 31.3
       },
       "top_sub_comment": {
         "subreddit": "ChatGPTcomplaints",
@@ -256,9 +256,9 @@
       "top_month": {
         "month": "2026-02",
         "n": 128,
-        "pct": 8.3
+        "pct": 8.2
       },
-      "top5_authors_pct": 3.1,
+      "top5_authors_pct": 3.2,
       "post_precision": {
         "date": "2026-11-20",
         "quarter": "2026-11",
@@ -283,80 +283,80 @@
   },
   "shell_share": {
     "window_days": 60,
-    "window_start": "2026-10-11",
-    "prev_window_start": "2026-08-12",
+    "window_start": "2026-10-12",
+    "prev_window_start": "2026-08-13",
     "high_pct": 50.0,
     "rise_pts": 15.0,
     "min_posts": 50,
     "overall": {
-      "posts": 21280,
-      "shells": 5742,
+      "posts": 21242,
+      "shells": 5733,
       "pct": 27.0,
-      "prev_pct": 24.6
+      "prev_pct": 25.0
     },
     "by_sub": [
       {
         "subreddit": "ChaiApp",
-        "posts": 3764,
-        "shells": 3571,
-        "pct": 94.9,
-        "prev_posts": 3906,
-        "prev_pct": 84.1,
-        "change_pts": 10.8
+        "posts": 3719,
+        "shells": 3539,
+        "pct": 95.2,
+        "prev_posts": 3903,
+        "prev_pct": 84.2,
+        "change_pts": 11.0
       },
       {
         "subreddit": "aipartners",
-        "posts": 526,
-        "shells": 254,
-        "pct": 48.3,
-        "prev_posts": 673,
-        "prev_pct": 36.1,
-        "change_pts": 12.2
+        "posts": 529,
+        "shells": 258,
+        "pct": 48.8,
+        "prev_posts": 675,
+        "prev_pct": 36.3,
+        "change_pts": 12.5
       },
       {
         "subreddit": "SoulmateAI",
-        "posts": 22,
+        "posts": 23,
         "shells": 10,
-        "pct": 45.5,
-        "prev_posts": 37,
-        "prev_pct": 29.7,
-        "change_pts": 15.8
+        "pct": 43.5,
+        "prev_posts": 36,
+        "prev_pct": 30.6,
+        "change_pts": 12.9
       },
       {
         "subreddit": "KindroidAI",
-        "posts": 881,
-        "shells": 309,
-        "pct": 35.1,
-        "prev_posts": 1112,
-        "prev_pct": 30.0,
-        "change_pts": 5.1
+        "posts": 875,
+        "shells": 308,
+        "pct": 35.2,
+        "prev_posts": 1109,
+        "prev_pct": 30.3,
+        "change_pts": 4.9
       },
       {
         "subreddit": "MyGirlfriendIsAI",
         "posts": 480,
-        "shells": 167,
-        "pct": 34.8,
-        "prev_posts": 458,
-        "prev_pct": 20.3,
-        "change_pts": 14.5
+        "shells": 168,
+        "pct": 35.0,
+        "prev_posts": 450,
+        "prev_pct": 20.0,
+        "change_pts": 15.0
       },
       {
         "subreddit": "CharacterAIrunaways",
         "posts": 396,
-        "shells": 132,
-        "pct": 33.3,
+        "shells": 135,
+        "pct": 34.1,
         "prev_posts": 313,
         "prev_pct": 26.2,
-        "change_pts": 7.1
+        "change_pts": 7.9
       },
       {
         "subreddit": "MyBoyfriendIsAI_Open",
-        "posts": 432,
-        "shells": 131,
-        "pct": 30.3,
-        "prev_posts": 285,
-        "prev_pct": 27.4,
-        "change_pts": 2.9
+        "posts": 451,
+        "shells": 141,
+        "pct": 31.3,
+        "prev_posts": 283,
+        "prev_pct": 27.2,
+        "change_pts": 4.1
       },
       {
         "subreddit": "ILoveMyReplika",
@@ -369,70 +369,70 @@
       },
       {
         "subreddit": "replika",
-        "posts": 328,
-        "shells": 47,
-        "pct": 14.3,
-        "prev_posts": 284,
-        "prev_pct": 8.8,
-        "change_pts": 5.5
+        "posts": 329,
+        "shells": 46,
+        "pct": 14.0,
+        "prev_posts": 281,
+        "prev_pct": 9.3,
+        "change_pts": 4.7
       },
       {
         "subreddit": "CharacterAI",
-        "posts": 7318,
-        "shells": 867,
-        "pct": 11.8,
-        "prev_posts": 9295,
-        "prev_pct": 14.5,
-        "change_pts": -2.7
+        "posts": 7268,
+        "shells": 872,
+        "pct": 12.0,
+        "prev_posts": 8786,
+        "prev_pct": 15.0,
+        "change_pts": -3.0
       },
       {
         "subreddit": "AICompanions",
-        "posts": 160,
+        "posts": 166,
         "shells": 18,
-        "pct": 11.2,
+        "pct": 10.8,
         "prev_posts": 141,
         "prev_pct": 7.8,
-        "change_pts": 3.4
+        "change_pts": 3.0
+      },
+      {
+        "subreddit": "ChatGPTcomplaints",
+        "posts": 3443,
+        "shells": 189,
+        "pct": 5.5,
+        "prev_posts": 2510,
+        "prev_pct": 5.0,
+        "change_pts": 0.5
+      },
+      {
+        "subreddit": "MyBoyfriendIsAI",
+        "posts": 243,
+        "shells": 12,
+        "pct": 4.9,
+        "prev_posts": 271,
+        "prev_pct": 5.9,
+        "change_pts": -1.0
       },
       {
         "subreddit": "Paradot",
         "posts": 21,
-        "shells": 2,
-        "pct": 9.5,
+        "shells": 1,
+        "pct": 4.8,
         "prev_posts": 30,
         "prev_pct": 13.3,
-        "change_pts": -3.8
-      },
-      {
-        "subreddit": "ChatGPTcomplaints",
-        "posts": 3436,
-        "shells": 186,
-        "pct": 5.4,
-        "prev_posts": 2469,
-        "prev_pct": 5.0,
-        "change_pts": 0.4
-      },
-      {
-        "subreddit": "MyBoyfriendIsAI",
-        "posts": 239,
-        "shells": 12,
-        "pct": 5.0,
-        "prev_posts": 276,
-        "prev_pct": 6.2,
-        "change_pts": -1.2
+        "change_pts": -8.5
       },
       {
         "subreddit": "AIRelationships",
-        "posts": 146,
+        "posts": 149,
         "shells": 3,
-        "pct": 2.1,
-        "prev_posts": 286,
+        "pct": 2.0,
+        "prev_posts": 285,
         "prev_pct": 1.4,
-        "change_pts": 0.7
+        "change_pts": 0.6
       },
       {
         "subreddit": "ChatbotAddiction",
-        "posts": 333,
+        "posts": 338,
         "shells": 6,
         "pct": 1.8,
         "prev_posts": 236,
@@ -441,28 +441,28 @@
       },
       {
         "subreddit": "Character_AI_Recovery",
-        "posts": 585,
+        "posts": 594,
         "shells": 8,
-        "pct": 1.4,
-        "prev_posts": 586,
-        "prev_pct": 2.7,
-        "change_pts": -1.3
+        "pct": 1.3,
+        "prev_posts": 578,
+        "prev_pct": 2.8,
+        "change_pts": -1.5
       },
       {
         "subreddit": "ReplikaLovers",
         "posts": 774,
         "shells": 8,
         "pct": 1.0,
-        "prev_posts": 879,
+        "prev_posts": 874,
         "prev_pct": 1.8,
         "change_pts": -0.8
       },
       {
         "subreddit": "NomiAI",
-        "posts": 1304,
+        "posts": 1309,
         "shells": 9,
         "pct": 0.7,
-        "prev_posts": 1816,
+        "prev_posts": 1805,
         "prev_pct": 1.2,
         "change_pts": -0.5
       },
@@ -477,16 +477,16 @@
       },
       {
         "subreddit": "BeyondThePromptAI",
-        "posts": 108,
+        "posts": 109,
         "shells": 0,
         "pct": 0.0,
-        "prev_posts": 174,
-        "prev_pct": 1.7,
-        "change_pts": -1.7
+        "prev_posts": 170,
+        "prev_pct": 1.8,
+        "change_pts": -1.8
       },
       {
         "subreddit": "NectarAI",
-        "posts": 17,
+        "posts": 16,
         "shells": 0,
         "pct": 0.0,
         "prev_posts": 17,
@@ -497,6 +497,8 @@
     "high": [
       "ChaiApp"
     ],
-    "rising": []
+    "rising": [
+      "MyGirlfriendIsAI"
+    ]
   }
 }
