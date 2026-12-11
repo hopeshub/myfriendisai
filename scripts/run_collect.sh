@@ -268,6 +268,7 @@ EOPY
 
 # ── Step 2: Push & deploy ──
 push_succeeded=false
+push_exit=0
 # Provisional status for THIS run's commit (see write_status).
 write_status pending
 if [ $collect_exit -ne 0 ]; then
@@ -278,12 +279,25 @@ else
         echo "=== Push & deploy succeeded ===" >> "$LOG_FILE"
         push_succeeded=true
     else
-        echo "=== Push & deploy FAILED (exit code: $?) — data is safe, will retry next run ===" >> "$LOG_FILE"
+        push_exit=$?
+        echo "=== Push & deploy FAILED (exit code: $push_exit) — data is safe, will retry next run ===" >> "$LOG_FILE"
     fi
 fi
 
 # ── Step 3: Final health status (push result; committed by the next run) ──
 write_status "$push_succeeded"
+
+# ── Step 3b: Publish the failure reason after a validation failure ──
+# push_and_deploy.sh exit 1 = validation failed and nothing was committed, so
+# "committed by the next run" never happens while the failure lasts and the
+# alert cannot say what broke. Publish status.json alone (see
+# push_and_deploy.sh --status-only). Skipped for a git push failure (exit 2):
+# the push is the broken part, and the next successful push carries the error.
+if [ $collect_exit -eq 0 ] && [ "$push_exit" -eq 1 ]; then
+    echo "" >> "$LOG_FILE"
+    "$PROJECT_DIR/scripts/push_and_deploy.sh" --status-only >> "$LOG_FILE" 2>&1 \
+        || echo "=== Status-only publish failed (exit $?) ===" >> "$LOG_FILE"
+fi
 
 # ── Step 4: Notify on failure ──
 if [ $collect_exit -ne 0 ] || [ "$push_succeeded" = false ]; then
@@ -291,7 +305,9 @@ if [ $collect_exit -ne 0 ] || [ "$push_succeeded" = false ]; then
     if [ $collect_exit -ne 0 ]; then
         failure_msg="Collection failed (exit $collect_exit)"
     else
-        failure_msg="Push/deploy failed"
+        # Quotes and backslashes stripped: the message goes into AppleScript.
+        push_reason=$(grep "^PUSH_ERR:" "$LOG_FILE" | tail -1 | sed 's/^PUSH_ERR: //' | tr -d '"\\' || true)
+        failure_msg="Push/deploy failed${push_reason:+: $push_reason}"
     fi
 
     # macOS notification
