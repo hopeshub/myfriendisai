@@ -5466,6 +5466,20 @@
       "count_7d_avg": 8.43,
       "count_post_only": 6,
       "count_post_only_7d_avg": 6.43
+    },
+    {
+      "date": "2026-12-12",
+      "count": 2,
+      "count_7d_avg": 7.86,
+      "count_post_only": 2,
+      "count_post_only_7d_avg": 6.0
+    },
+    {
+      "date": "2026-12-13",
+      "count": 4,
+      "count_7d_avg": 6.57,
+      "count_post_only": 3,
+      "count_post_only_7d_avg": 4.86
     }
   ],
   "consciousness": [
@@ -16946,10 +16960,17 @@
     },
     {
       "date": "2026-12-11",
-      "count": 2,
-      "count_7d_avg": 2.57,
+      "count": 4,
+      "count_7d_avg": 2.86,
       "count_post_only": 2,
       "count_post_only_7d_avg": 1.0
+    },
+    {
+      "date": "2026-12-12",
+      "count": 4,
+      "count_7d_avg": 3.43,
+      "count_post_only": 2,
+      "count_post_only_7d_avg": 1.29
     }
   ],
   "rupture": [
@@ -24039,52 +24060,59 @@
     },
     {
       "date": "2026-12-06",
-      "count": 5,
-      "count_7d_avg": 7.29,
+      "count": 6,
+      "count_7d_avg": 7.43,
       "count_post_only": 3,
       "count_post_only_7d_avg": 3.43
     },
     {
       "date": "2026-12-07",
       "count": 5,
-      "count_7d_avg": 7.29,
+      "count_7d_avg": 7.43,
       "count_post_only": 0,
       "count_post_only_7d_avg": 3.14
     },
     {
       "date": "2026-12-08",
       "count": 6,
-      "count_7d_avg": 7.14,
+      "count_7d_avg": 7.29,
       "count_post_only": 1,
       "count_post_only_7d_avg": 2.57
     },
     {
       "date": "2026-12-09",
       "count": 5,
-      "count_7d_avg": 6.14,
+      "count_7d_avg": 6.29,
       "count_post_only": 4,
       "count_post_only_7d_avg": 2.29
     },
     {
       "date": "2026-12-10",
       "count": 3,
-      "count_7d_avg": 5.43,
+      "count_7d_avg": 5.57,
       "count_post_only": 2,
       "count_post_only_7d_avg": 2.29
     },
     {
       "date": "2026-12-11",
-      "count": 3,
-      "count_7d_avg": 5.43,
+      "count": 4,
+      "count_7d_avg": 5.71,
       "count_post_only": 2,
       "count_post_only_7d_avg": 2.43
     },
     {
       "date": "2026-12-12",
-      "count": 4,
+      "count": 5,
+      "count_7d_avg": 4.86,
+      "count_post_only": 4,
+      "count_post_only_7d_avg": 2.29
+    },
+    {
+      "date": "2026-12-13",
+      "count": 3,
       "count_7d_avg": 4.43,
       "count_post_only": 3,
-      "count_post_only_7d_avg": 2.14
+      "count_post_only_7d_avg": 2.29
     }
   ],
   "sexual_erp": [
@@ -33120,58 +33148,65 @@
     },
     {
       "date": "2026-12-05",
-      "count": 1,
-      "count_7d_avg": 2.14,
+      "count": 2,
+      "count_7d_avg": 2.29,
       "count_post_only": 0,
       "count_post_only_7d_avg": 0.71
     },
     {
       "date": "2026-12-06",
-      "count": 5,
-      "count_7d_avg": 2.43,
+      "count": 7,
+      "count_7d_avg": 2.86,
       "count_post_only": 2,
       "count_post_only_7d_avg": 0.86
     },
     {
       "date": "2026-12-07",
       "count": 1,
-      "count_7d_avg": 2.29,
+      "count_7d_avg": 2.71,
       "count_post_only": 0,
       "count_post_only_7d_avg": 0.71
     },
     {
       "date": "2026-12-08",
       "count": 3,
-      "count_7d_avg": 2.0,
+      "count_7d_avg": 2.43,
       "count_post_only": 1,
       "count_post_only_7d_avg": 0.71
     },
     {
       "date": "2026-12-09",
       "count": 1,
-      "count_7d_avg": 1.86,
+      "count_7d_avg": 2.29,
       "count_post_only": 0,
       "count_post_only_7d_avg": 0.71
     },
     {
       "date": "2026-12-10",
       "count": 1,
-      "count_7d_avg": 1.71,
+      "count_7d_avg": 2.14,
       "count_post_only": 0,
       "count_post_only_7d_avg": 0.43
     },
     {
       "date": "2026-12-11",
       "count": 1,
-      "count_7d_avg": 1.86,
+      "count_7d_avg": 2.29,
       "count_post_only": 1,
       "count_post_only_7d_avg": 0.57
     },
     {
       "date": "2026-12-12",
+      "count": 4,
+      "count_7d_avg": 2.57,
+      "count_post_only": 3,
+      "count_post_only_7d_avg": 1.0
+    },
+    {
+      "date": "2026-12-13",
       "count": 1,
-      "count_7d_avg": 1.86,
-      "count_post_only": 1,
+      "count_7d_avg": 1.71,
+      "count_post_only": 0,
       "count_post_only_7d_avg": 0.71
     }
   ],
@@ -38148,8 +38183,8 @@
     },
     {
       "date": "2026-12-12",
-      "count": 1,
-      "count_7d_avg": 1.86,
+      "count": 2,
+      "count_7d_avg": 2.0,
       "count_post_only": 1,
       "count_post_only_7d_avg": 0.71
     }
@@ -51157,11 +51192,15 @@
     },
     {
       "date": "2026-12-11",
-      "count": 149
+      "count": 152
     },
     {
       "date": "2026-12-12",
-      "count": 59
+      "count": 122
+    },
+    {
+      "date": "2026-12-13",
+      "count": 39
     }
   ],
   "_coverage_start": {
