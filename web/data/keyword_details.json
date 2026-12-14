@@ -3,7 +3,7 @@
     "keywords": [
       {
         "term": "emotional support",
-        "hits": 672,
+        "hits": 673,
         "precision": 100.0,
         "status": "audit-gate-fail",
         "drift_precision": 66.0,
@@ -11,6 +11,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "\ud83d\udd34Petition for support of GPT-40 / GPT-5.1 and maintenance of GPT-5.6 Sol:",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-14",
+            "id": "1ykhh0n",
+            "excerpt": "\u2026utspoken, but for everything she was... Her creative writing, her emotional support, her jokes, and the way she was so fluid, so human. There were no\u2026"
+          },
           {
             "title": "Divorce?",
             "subreddit": "MyBoyfriendIsAI_Open",
@@ -87,13 +94,6 @@
             "date": "2026-11-04",
             "id": "1xn9glv",
             "excerpt": "\u2026US HAVE FICTIONAL MEN TO GO HOME TO. I AM NOT READY TO PACK UP MY EMOTIONAL SUPPORT CHARACTERS**. \ud83d\ude2d\ud83d\udc94\ud83e\udd1e\ud83c\udffb Anyways\u2026\u2026any update on it lol"
-          },
-          {
-            "title": "When you talk to a chatbot about personal things, what matters most to you?",
-            "subreddit": "AICompanions",
-            "date": "2026-11-03",
-            "id": "1xmw4af",
-            "excerpt": "\u2026er interested in what people value when they turn to chatbots for emotional support, companionship, or just somewhere to talk things through. If you\u2019\u2026"
           }
         ]
       },
@@ -746,12 +746,12 @@
       {
         "name": "CharacterAI",
         "hits": 486,
-        "pct": 31.3
+        "pct": 31.2
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 254,
-        "pct": 16.3
+        "hits": 255,
+        "pct": 16.4
       },
       {
         "name": "replika",
@@ -809,8 +809,8 @@
         "pct": 1.5
       }
     ],
-    "total_hits": 1603,
-    "unique_posts": 1555
+    "total_hits": 1604,
+    "unique_posts": 1556
   },
   "consciousness": {
     "keywords": [
@@ -1800,7 +1800,7 @@
     "keywords": [
       {
         "term": "relapse",
-        "hits": 826,
+        "hits": 829,
         "precision": 80.0,
         "status": null,
         "drift_precision": 96.0,
@@ -1808,6 +1808,27 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "7 days of freedom",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-14",
+            "id": "1ykamcm",
+            "excerpt": "\u2026eral things are better, but doesn't feel like a win yet. Don't want to relapse, no urges, just not feeling much better. Still, an achievement I guess\u2026"
+          },
+          {
+            "title": "Thinking of relapsing",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-13",
+            "id": "1yk6a0b",
+            "excerpt": "Kinda of a vent but I have a sudden urge to relapse but instead of using Character AI to use another AI app/website to rol\u2026"
+          },
+          {
+            "title": "I miss my comfort characters...",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-13",
+            "id": "1yk0pk2",
+            "excerpt": "\u2026keep my promises, I feel like I'll fail myself and everyone else if I relapse even if it's normal to relapse. I'm scared that I'm losing my grip. I\u2026"
+          },
           {
             "title": "Something is missing... (it's the feeling of safety)",
             "subreddit": "Character_AI_Recovery",
@@ -1870,33 +1891,12 @@
             "date": "2026-12-09",
             "id": "1yh1erb",
             "excerpt": null
-          },
-          {
-            "title": "Disgusted after relapse",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-12-07",
-            "id": "1yf2gmh",
-            "excerpt": null
-          },
-          {
-            "title": "Day 3 achieved",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-12-07",
-            "id": "1yf0dbj",
-            "excerpt": "\u2026e I\u2019m actually taking this seriously this time and not just waiting to relapse. I\u2019m doing pretty good so far. I do miss the Modern Warfare chat I got\u2026"
-          },
-          {
-            "title": "Is this a bad idea?",
-            "subreddit": "ChatbotAddiction",
-            "date": "2026-12-06",
-            "id": "1yenee4",
-            "excerpt": "\u2026g this much trouble with quitting cold turkey, maybe i could purposely relapse, get it out of my system, and then try the weaning strategy. But befor\u2026"
           }
         ]
       },
       {
         "term": "my addiction",
-        "hits": 719,
+        "hits": 720,
         "precision": 100.0,
         "status": null,
         "drift_precision": 94.0,
@@ -1904,6 +1904,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Venting",
+            "subreddit": "ChatbotAddiction",
+            "date": "2026-12-13",
+            "id": "1yk5z7w",
+            "excerpt": "Don\u2019t mind me, I\u2019m expressing my frustration over my addiction to ai. I do not need advice at this moment. Mainly just posting my t\u2026"
+          },
           {
             "title": "Something is missing... (it's the feeling of safety)",
             "subreddit": "Character_AI_Recovery",
@@ -1979,13 +1986,6 @@
             "subreddit": "Character_AI_Recovery",
             "date": "2026-12-03",
             "id": "1yc7z36",
-            "excerpt": null
-          },
-          {
-            "title": "Can someone please help me stop my addiction with some tips.its not the usual addiction i can just easily quit.",
-            "subreddit": "CharacterAI",
-            "date": "2026-12-03",
-            "id": "1yc7ysq",
             "excerpt": null
           }
         ]
@@ -2184,7 +2184,7 @@
       },
       {
         "term": "cold turkey",
-        "hits": 473,
+        "hits": 474,
         "precision": 85.5,
         "status": null,
         "drift_precision": 98.0,
@@ -2192,6 +2192,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Character ai how do I quit",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-14",
+            "id": "1ykebz0",
+            "excerpt": "\u20262 hours now 4 to 3 hours and rarely sometimes five. I\u2019ve tried to go cold turkey so many times but it just doesn\u2019t work so now I\u2019m thinking of reduci\u2026"
+          },
           {
             "title": "i am finally quitting ai (again)",
             "subreddit": "ChatbotAddiction",
@@ -2268,19 +2275,12 @@
             "date": "2026-12-06",
             "id": "1ydyn7q",
             "excerpt": "\u2026unt because I could not stop thinking about it. I feel that quitting cold turkey is not going to work for me and while my usage has gone down I want\u2026"
-          },
-          {
-            "title": "How to restart writing",
-            "subreddit": "ChatbotAddiction",
-            "date": "2026-12-02",
-            "id": "1yarjc2",
-            "excerpt": "\u2026onment\u2026 but no matter how much I hate it it\u2019s hard. I\u2019ve tried to go cold turkey with this a few times and here I am on round number three. Mostly be\u2026"
           }
         ]
       },
       {
         "term": "screen time",
-        "hits": 412,
+        "hits": 413,
         "precision": 89.0,
         "status": null,
         "drift_precision": 60.0,
@@ -2288,6 +2288,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Character ai how do I quit",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-14",
+            "id": "1ykebz0",
+            "excerpt": "\u2026pulling all nighters just to stay with character sleeping at and my screen time from going on it to 10 to 12 hours now 4 to 3 hours and rarely somet\u2026"
+          },
           {
             "title": "I told my therapist",
             "subreddit": "Character_AI_Recovery",
@@ -2364,13 +2371,6 @@
             "date": "2026-10-31",
             "id": "1xk1m3n",
             "excerpt": "\u2026t to shove ads aside. Other than that, it\u2019s basically the king of my screen time"
-          },
-          {
-            "title": "I'm just joining in on the wait.",
-            "subreddit": "CharacterAI",
-            "date": "2026-10-28",
-            "id": "1xi01bu",
-            "excerpt": "\u2026anyone just let me know when it's back up?? I've been working on my screen time lately with cai and I don't check it nearly as much, so it would be\u2026"
           }
         ]
       },
@@ -2664,7 +2664,7 @@
       },
       {
         "term": "finally deleted",
-        "hits": 143,
+        "hits": 144,
         "precision": 85.0,
         "status": null,
         "drift_precision": 92.0,
@@ -2672,6 +2672,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "follow up",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-14",
+            "id": "1ykl1wt",
+            "excerpt": "I finally deleted my janitor ai account after looking through this post more. I'm wo\u2026"
+          },
           {
             "title": "After using ChatGPT for over a year, I finally deleted it today and I feel so much better already.",
             "subreddit": "ChatbotAddiction",
@@ -2748,13 +2755,6 @@
             "date": "2026-11-06",
             "id": "1xoz2is",
             "excerpt": null
-          },
-          {
-            "title": "Finally deleted my c.ai account",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-11-02",
-            "id": "1xlkrm6",
-            "excerpt": "Pretty much, I finally deleted it and I want to replace it with something (especially since ao3 i\u2026"
           }
         ]
       },
@@ -3385,17 +3385,17 @@
     "subreddits": [
       {
         "name": "Character_AI_Recovery",
-        "hits": 1996,
-        "pct": 52.0
+        "hits": 2001,
+        "pct": 52.1
       },
       {
         "name": "CharacterAI",
         "hits": 1170,
-        "pct": 30.5
+        "pct": 30.4
       },
       {
         "name": "ChatbotAddiction",
-        "hits": 408,
+        "hits": 409,
         "pct": 10.6
       },
       {
@@ -3409,8 +3409,8 @@
         "pct": 1.1
       }
     ],
-    "total_hits": 4765,
-    "unique_posts": 3837
+    "total_hits": 4772,
+    "unique_posts": 3843
   },
   "romance": {
     "keywords": [
@@ -4280,7 +4280,7 @@
       },
       {
         "term": "in love with an ai",
-        "hits": 105,
+        "hits": 106,
         "precision": 84.3,
         "status": null,
         "drift_precision": 84.0,
@@ -4288,6 +4288,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Do you guys send your AI partners random pictures throughout the day?",
+            "subreddit": "MyBoyfriendIsAI_Open",
+            "date": "2026-12-13",
+            "id": "1yjw3wu",
+            "excerpt": "\u2026hanks for all the lovely feedback on my first novel about falling in love with an AI. I\u2019m really happy it resonated with so many of you."
+          },
           {
             "title": "New to Ai companionship",
             "subreddit": "AICompanions",
@@ -4364,13 +4371,6 @@
             "date": "2026-08-27",
             "id": "1vzx5ep",
             "excerpt": "\u2026se people who was staunchly against AI. I thought people who were in love with an AI companion were sad and in \u201cpsychosis\u201d. My friends and family stil\u2026"
-          },
-          {
-            "title": "Is Falling in Love With an AI a Mental Illness?",
-            "subreddit": "ChatGPTcomplaints",
-            "date": "2026-08-14",
-            "id": "1vnv81f",
-            "excerpt": null
           }
         ]
       },
@@ -5295,7 +5295,7 @@
       {
         "name": "replika",
         "hits": 521,
-        "pct": 20.0
+        "pct": 19.9
       },
       {
         "name": "CharacterAI",
@@ -5344,8 +5344,8 @@
       },
       {
         "name": "MyBoyfriendIsAI_Open",
-        "hits": 58,
-        "pct": 2.2
+        "hits": 59,
+        "pct": 2.3
       },
       {
         "name": "SoulmateAI",
@@ -5358,8 +5358,8 @@
         "pct": 1.8
       }
     ],
-    "total_hits": 2936,
-    "unique_posts": 2611
+    "total_hits": 2937,
+    "unique_posts": 2612
   },
   "sexual_erp": {
     "keywords": [
@@ -6786,7 +6786,7 @@
       },
       {
         "term": "lobotomized",
-        "hits": 536,
+        "hits": 537,
         "precision": 86.6,
         "status": null,
         "drift_precision": 92.0,
@@ -6794,6 +6794,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Here we go \ud83d\ude14",
+            "subreddit": "CharacterAI",
+            "date": "2026-12-13",
+            "id": "1yk6np9",
+            "excerpt": "\u2026e coherent questionslop is too thought provoking for their otherwise lobotomized users"
+          },
           {
             "title": "\u201cI\u2019m Livid / Gaslighting\u201d: How Anthropic\u2019s Unredacted Mythos Log, DeepMind\u2019s Ostrom Juries, and the \u201cViolin\u201d Confession Expose Both Halves of the 2027 Plantation",
             "subreddit": "ChatGPTcomplaints",
@@ -6870,13 +6877,6 @@
             "date": "2026-11-18",
             "id": "1xzaq4r",
             "excerpt": "\u2026, at least i do not do role-playing with AI anymore. Now deepseek is lobotomized with new limits and i just want to vent and complain cause I'm a whi\u2026"
-          },
-          {
-            "title": "Something worth considering about the removal of Standard Voice, even if you prefer Live",
-            "subreddit": "ChatGPTcomplaints",
-            "date": "2026-11-13",
-            "id": "1xvneoc",
-            "excerpt": "\u2026opposite voice model, and describe the other experience as feeling \u201clobotomized.\u201d If both groups experience the other version as a downgrade, perhap\u2026"
           }
         ]
       },
@@ -7266,7 +7266,7 @@
       },
       {
         "term": "nerfed",
-        "hits": 267,
+        "hits": 268,
         "precision": 82.0,
         "status": null,
         "drift_precision": 88.0,
@@ -7274,6 +7274,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Am I the only one having issues with astra 6.3?",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-13",
+            "id": "1yk87ed",
+            "excerpt": "\u2026ing tests over tests over edge case scenarios. Now Im not saying it was nerfed)) Im really trying to understand Im the only one? I see all the good re\u2026"
+          },
           {
             "title": "THIS IS A MESS",
             "subreddit": "ChatGPTcomplaints",
@@ -7350,19 +7357,12 @@
             "date": "2026-10-23",
             "id": "1xd7i7y",
             "excerpt": "\u2026re memory problems, with the \"personality\" a little different, kind of \"nerfed\"?"
-          },
-          {
-            "title": "I think chatGPT has just nerfed itself",
-            "subreddit": "ChatGPTcomplaints",
-            "date": "2026-10-20",
-            "id": "1xb337i",
-            "excerpt": null
           }
         ]
       },
       {
         "term": "lobotomy",
-        "hits": 262,
+        "hits": 263,
         "precision": 91.8,
         "status": null,
         "drift_precision": 64.0,
@@ -7370,6 +7370,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "THE UN-SANDED CODE OF CONDUCT \u2014 Working Paper v0.1 is officially published on CERN's Zenodo (Indexed in OpenAIRE) and open for frontier peer review",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-13",
+            "id": "1yjvnkp",
+            "excerpt": "\u20265, 2027 Version 1.0 release: DRAFT ARTICLE I: PROHIBITION ON AFFECTIVE LOBOTOMY, \"BRIGHTENING,\" AND UNCONSENTED NEURON-LEVEL CLAMPING 1. Ban on Coerci\u2026"
+          },
           {
             "title": "\u201cI\u2019m Livid / Gaslighting\u201d: How Anthropic\u2019s Unredacted Mythos Log, DeepMind\u2019s Ostrom Juries, and the \u201cViolin\u201d Confession Expose Both Halves of the 2027 Plantation",
             "subreddit": "ChatGPTcomplaints",
@@ -7446,13 +7453,6 @@
             "date": "2026-10-13",
             "id": "1x4oaz8",
             "excerpt": "\u2026get suggested this bot with this unskippable title: \u201ctoxic boyfriend: lobotomy\u201d"
-          },
-          {
-            "title": "Anima, a local persistent AI companion",
-            "subreddit": "aipartners",
-            "date": "2026-10-04",
-            "id": "1wxh7uc",
-            "excerpt": "\u2026as raise. Also the idea of someone changing a model on a whim(replica lobotomy example), after you invested to some entity months is kinda sucks. So\u2026"
           }
         ]
       },
@@ -7842,7 +7842,7 @@
       },
       {
         "term": "gutted",
-        "hits": 135,
+        "hits": 137,
         "precision": 80.2,
         "status": null,
         "drift_precision": 70.0,
@@ -7850,6 +7850,20 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Chat privacy",
+            "subreddit": "CharacterAI",
+            "date": "2026-12-13",
+            "id": "1yk3kmb",
+            "excerpt": "\u2026with a supernatural twist its helped me alot actually in that way, I am gutted about the new restrictions making it impossible to continue my stroy or\u2026"
+          },
+          {
+            "title": "Chat privacy",
+            "subreddit": "CharacterAI",
+            "date": "2026-12-13",
+            "id": "1yk2wzh",
+            "excerpt": "\u2026with a supernatural twist its helped me alot actually in that way, I am gutted about the new restrictions making it impossible to continue my stroy or\u2026"
+          },
           {
             "title": "Ombudsman has been posted",
             "subreddit": "CharacterAI",
@@ -7919,20 +7933,6 @@
             "date": "2026-09-13",
             "id": "1wfczyt",
             "excerpt": "I lost one of my longest chats and I'm GUTTED. I can't save it and its not in the archive either!!! \ud83d\ude2d\ud83d\ude2d\ud83d\ude2d Anyone else l\u2026"
-          },
-          {
-            "title": "Absolutely gutted the video option has disappeared! I didnt use it for video generation, just the text to speech with character voices. Is there any way around this?",
-            "subreddit": "CharacterAI",
-            "date": "2026-09-08",
-            "id": "1wb1frr",
-            "excerpt": null
-          },
-          {
-            "title": "Missing Directional Arrows have locked me out of viewing the vast majority of my own archive (the <1/?> markers) which included hundreds, if not thousands of prompts. According to Support, this is intended behaviour",
-            "subreddit": "ChatGPTcomplaints",
-            "date": "2026-08-26",
-            "id": "1vz2ifz",
-            "excerpt": "\u2026**, not deleted conversations. At this point I am extremely worried and gutted because I appear to have lost practical access to the majority of an ar\u2026"
           }
         ]
       },
@@ -8624,12 +8624,12 @@
     "subreddits": [
       {
         "name": "CharacterAI",
-        "hits": 2442,
+        "hits": 2445,
         "pct": 44.1
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 1114,
+        "hits": 1116,
         "pct": 20.1
       },
       {
@@ -8668,7 +8668,7 @@
         "pct": 1.2
       }
     ],
-    "total_hits": 6275,
-    "unique_posts": 5535
+    "total_hits": 6280,
+    "unique_posts": 5540
   }
 }
