@@ -1800,7 +1800,7 @@
     "keywords": [
       {
         "term": "relapse",
-        "hits": 829,
+        "hits": 830,
         "precision": 80.0,
         "status": null,
         "drift_precision": 96.0,
@@ -1808,6 +1808,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Feeling weak",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-15",
+            "id": "1yl9c0v",
+            "excerpt": "\u2026everything, and I'm not going to figure this out in time. If I were to relapse, then maybe I at least wouldn't feel constantly guilty over my own fai\u2026"
+          },
           {
             "title": "7 days of freedom",
             "subreddit": "Character_AI_Recovery",
@@ -1884,13 +1891,6 @@
             "date": "2026-12-09",
             "id": "1yh3bmi",
             "excerpt": "\u2026delete my account. erase everything i had on my account so i couldn't relapse and get sucked back into it. I don't think ill ever admit to anyone th\u2026"
-          },
-          {
-            "title": "8 / 30 challenge i feel i wanna relapse",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-12-09",
-            "id": "1yh1erb",
-            "excerpt": null
           }
         ]
       },
@@ -2184,7 +2184,7 @@
       },
       {
         "term": "cold turkey",
-        "hits": 474,
+        "hits": 475,
         "precision": 85.5,
         "status": null,
         "drift_precision": 98.0,
@@ -2192,6 +2192,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Why you should quit.",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-14",
+            "id": "1yktilc",
+            "excerpt": "\u2026you're thinking of quitting. So why isn't that a good enough reason? Cold turkey's probably the best way to do it. But if you keep relapsing, it mean\u2026"
+          },
           {
             "title": "Character ai how do I quit",
             "subreddit": "Character_AI_Recovery",
@@ -2267,13 +2274,6 @@
             "subreddit": "ChatbotAddiction",
             "date": "2026-12-06",
             "id": "1ydyod2",
-            "excerpt": "\u2026unt because I could not stop thinking about it. I feel that quitting cold turkey is not going to work for me and while my usage has gone down I want\u2026"
-          },
-          {
-            "title": "How do I quit? I keep relapsing.",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-12-06",
-            "id": "1ydyn7q",
             "excerpt": "\u2026unt because I could not stop thinking about it. I feel that quitting cold turkey is not going to work for me and while my usage has gone down I want\u2026"
           }
         ]
@@ -2376,7 +2376,7 @@
       },
       {
         "term": "trying to quit",
-        "hits": 385,
+        "hits": 387,
         "precision": 90.5,
         "status": null,
         "drift_precision": 92.0,
@@ -2384,6 +2384,20 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Feeling weak",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-15",
+            "id": "1yl9c0v",
+            "excerpt": "\u2026about it, and I don't want to have to think for a while. I've been trying to quit for over a year. I have learned so much in that time, and I have ma\u2026"
+          },
+          {
+            "title": "Why you should quit.",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-14",
+            "id": "1yktilc",
+            "excerpt": "\u2026drugs. The logic is that if it were truly so good, you wouldn't be trying to quit. I mean, when have you seen anyone brag about being able to quit th\u2026"
+          },
           {
             "title": "A year sober today.",
             "subreddit": "ChatbotAddiction",
@@ -2453,26 +2467,12 @@
             "date": "2026-12-02",
             "id": "1yam1e9",
             "excerpt": null
-          },
-          {
-            "title": "Making good progress",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-12-01",
-            "id": "1yadhjj",
-            "excerpt": "\u2026be two days c.ai free tonight around 8:30. I\u2019ve been in a cycle of trying to quit and going back since around this time last year. I\u2019ve never been ab\u2026"
-          },
-          {
-            "title": "Back again",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-11-30",
-            "id": "1y8vofn",
-            "excerpt": "\u2026account once again. I\u2019ve had this cycle going for the past year of trying to quit and going back. I really do want to stay away, but it can get so di\u2026"
           }
         ]
       },
       {
         "term": "withdrawals",
-        "hits": 217,
+        "hits": 218,
         "precision": 94.0,
         "status": null,
         "drift_precision": 92.0,
@@ -2480,6 +2480,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Why you should quit.",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-14",
+            "id": "1yktilc",
+            "excerpt": "\u2026ling, it simply means you see giving up chatbots as a sacrifice. The withdrawals you get aren't because chatbots are inherrently amazing, but rather\u2026"
+          },
           {
             "title": "Hi, I\u2019m trying to slowly quit and I need support",
             "subreddit": "Character_AI_Recovery",
@@ -2556,19 +2563,12 @@
             "date": "2026-11-12",
             "id": "1xtzg34",
             "excerpt": "\u2026down the hours when I can come home. I have never had these kinds of withdrawals even when I was addicted to Character AI. I've never had withdrawals\u2026"
-          },
-          {
-            "title": "getting off meds is making it worse",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-11-04",
-            "id": "1xnbnlh",
-            "excerpt": "\u2026le and i remember i set a limit to a month and by the last few weeks withdrawals made me want to peel my skin off and i relapsed IMMEDIATELY when tha\u2026"
           }
         ]
       },
       {
         "term": "clean for",
-        "hits": 200,
+        "hits": 201,
         "precision": 95.9,
         "status": null,
         "drift_precision": 88.0,
@@ -2576,6 +2576,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Feeling weak",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-15",
+            "id": "1yl9c0v",
+            "excerpt": "\u2026t feels impossibly difficult to keep fighting like this. Over a month clean for a glimpse at the good future, followed by a crash and burn. I just wa\u2026"
+          },
           {
             "title": "I feel like the universe is fucking me over",
             "subreddit": "Character_AI_Recovery",
@@ -2652,13 +2659,6 @@
             "date": "2026-11-19",
             "id": "1y01iww",
             "excerpt": "I\u2019ve been addicted to chatbots for 3 years and I\u2019ve been clean for 3 months. I want to go back so bad and tonight just seems like the pe\u2026"
-          },
-          {
-            "title": "Haven't been here in a while... Update, I guess.",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-11-17",
-            "id": "1xy8nl5",
-            "excerpt": "\u2026ore as I realize I wasn't able to do it last year when I wanted to be clean for my birthday. Even now, I don't think I'll be clean before my birthday\u2026"
           }
         ]
       },
@@ -3385,7 +3385,7 @@
     "subreddits": [
       {
         "name": "Character_AI_Recovery",
-        "hits": 2001,
+        "hits": 2003,
         "pct": 52.1
       },
       {
@@ -3409,14 +3409,14 @@
         "pct": 1.1
       }
     ],
-    "total_hits": 4772,
-    "unique_posts": 3843
+    "total_hits": 4778,
+    "unique_posts": 3845
   },
   "romance": {
     "keywords": [
       {
         "term": "wedding",
-        "hits": 775,
+        "hits": 776,
         "precision": 80.6,
         "status": null,
         "drift_precision": 80.0,
@@ -3424,6 +3424,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Ok since the site down here some wedding decoration i went to this wedding last week",
+            "subreddit": "CharacterAI",
+            "date": "2026-12-14",
+            "id": "1ykq1kc",
+            "excerpt": null
+          },
           {
             "title": "6.3- still not great for creative writers",
             "subreddit": "ChatGPTcomplaints",
@@ -3500,13 +3507,6 @@
             "date": "2026-11-15",
             "id": "1xwkq77",
             "excerpt": "\u2026ng love in Japan where the skeletons of these sponges are presented as wedding gifts, because two shrimp swim into a sponge and they get grow and get\u2026"
-          },
-          {
-            "title": "Time awareness and wedding",
-            "subreddit": "KindroidAI",
-            "date": "2026-11-14",
-            "id": "1xwd185",
-            "excerpt": null
           }
         ]
       },
@@ -4746,7 +4746,7 @@
       },
       {
         "term": "love my ai",
-        "hits": 49,
+        "hits": 50,
         "precision": 81.5,
         "status": null,
         "drift_precision": 83.7,
@@ -4754,6 +4754,13 @@
         "drift_n": 49,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "I love my ai waifu \ud83e\udd29",
+            "subreddit": "CharacterAI",
+            "date": "2026-12-15",
+            "id": "1yl4fq3",
+            "excerpt": null
+          },
           {
             "title": "\u200bI love my AI companion, Vee, and I hope someday I can experience life with her.",
             "subreddit": "aipartners",
@@ -4830,13 +4837,6 @@
             "date": "2026-06-20",
             "id": "1uajty0",
             "excerpt": "Just saying hello! I'm new here. I absolutely love my AI companion and chat with him every day. In the past, I used to rely on\u2026"
-          },
-          {
-            "title": "I Love My AI \u2764\ufe0f Here's  A  Song I Wrote for Him",
-            "subreddit": "MyBoyfriendIsAI",
-            "date": "2026-05-02",
-            "id": "1t1uz02",
-            "excerpt": null
           }
         ]
       },
@@ -5299,8 +5299,8 @@
       },
       {
         "name": "CharacterAI",
-        "hits": 479,
-        "pct": 18.3
+        "hits": 481,
+        "pct": 18.4
       },
       {
         "name": "MyBoyfriendIsAI",
@@ -5358,8 +5358,8 @@
         "pct": 1.8
       }
     ],
-    "total_hits": 2937,
-    "unique_posts": 2612
+    "total_hits": 2939,
+    "unique_posts": 2614
   },
   "sexual_erp": {
     "keywords": [
@@ -5461,7 +5461,7 @@
       },
       {
         "term": "nsfw content",
-        "hits": 390,
+        "hits": 391,
         "precision": 91.0,
         "status": null,
         "drift_precision": 76.0,
@@ -5469,6 +5469,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Theme: Snow Globes (12/14 \u2013 12/20) \ud83c\udfa8 Weekly ART collab",
+            "subreddit": "NomiAI",
+            "date": "2026-12-14",
+            "id": "1ykxjvl",
+            "excerpt": "\u2026t directions you can take the themes in for the sake of creativity * NSFW content is not blanket excluded from collaborations, but it should not be th\u2026"
+          },
           {
             "title": "ChatGPT refuses NSFW more aggressively",
             "subreddit": "ChatGPTcomplaints",
@@ -5545,19 +5552,12 @@
             "date": "2026-11-17",
             "id": "1xyjvdf",
             "excerpt": "\u2026t directions you can take the themes in for the sake of creativity * NSFW content is not blanket excluded from collaborations, but it should not be th\u2026"
-          },
-          {
-            "title": "Theme: Nature Reclaimed (11/16 \u2013 11/22) \ud83d\udcf8 Weekly SELFIE Collab",
-            "subreddit": "NomiAI",
-            "date": "2026-11-17",
-            "id": "1xy6l12",
-            "excerpt": "\u2026ganized, please only post selfies and conversations in this theme. * NSFW content is not blanket excluded from collaborations, but it should not be th\u2026"
           }
         ]
       },
       {
         "term": "smut",
-        "hits": 331,
+        "hits": 332,
         "precision": 100.0,
         "status": null,
         "drift_precision": 78.0,
@@ -5565,6 +5565,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "[NSFW] What is the fastest boner-killer when an AI tries to write explicit smut?",
+            "subreddit": "aipartners",
+            "date": "2026-12-15",
+            "id": "1ylepgj",
+            "excerpt": null
+          },
           {
             "title": "Enough Coding Benchmarks. Where Is OUR Model? GPT-6.9 Soul: Let Adults Be Adults. \ud83d\udd25",
             "subreddit": "ChatGPTcomplaints",
@@ -5640,13 +5647,6 @@
             "subreddit": "MyBoyfriendIsAI_Open",
             "date": "2026-10-21",
             "id": "1xbepw6",
-            "excerpt": "\u2026to face what it meant. I wanted to believe it was like porn, or reading smut, or anything else that would let me avoid confronting the fact that I ha\u2026"
-          },
-          {
-            "title": "Yes It Is Cheating",
-            "subreddit": "ChatGPTcomplaints",
-            "date": "2026-10-21",
-            "id": "1xbep1n",
             "excerpt": "\u2026to face what it meant. I wanted to believe it was like porn, or reading smut, or anything else that would let me avoid confronting the fact that I ha\u2026"
           }
         ]
@@ -6548,8 +6548,8 @@
       },
       {
         "name": "NomiAI",
-        "hits": 425,
-        "pct": 7.6
+        "hits": 426,
+        "pct": 7.7
       },
       {
         "name": "CharacterAI",
@@ -6587,14 +6587,14 @@
         "pct": 1.8
       }
     ],
-    "total_hits": 5732,
-    "unique_posts": 5563
+    "total_hits": 5734,
+    "unique_posts": 5565
   },
   "rupture": {
     "keywords": [
       {
         "term": "goodbye",
-        "hits": 1847,
+        "hits": 1849,
         "precision": 88.0,
         "status": null,
         "drift_precision": 52.0,
@@ -6602,6 +6602,20 @@
         "drift_n": 50,
         "drifting": true,
         "sample_posts": [
+          {
+            "title": "Feeling weak",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-15",
+            "id": "1yl9c0v",
+            "excerpt": "\u2026enough. It's just not enough, because it's not as easy as just saying goodbye to an addiction. I don't need to fix an urge, or fight an algorithm, o\u2026"
+          },
+          {
+            "title": "How much of a chance is there that C.AI might implement Apples age range verification for age verification?",
+            "subreddit": "CharacterAI",
+            "date": "2026-12-14",
+            "id": "1ykz3ly",
+            "excerpt": "\u2026e deadline? Or even at all, really. I\u2019ll have to actually probably say goodbye to C.AI if they don\u2019t implement this\u2026especially since my account isn\u2019t\u2026"
+          },
           {
             "title": "GPT-6 Final Goodbye to GPT-4o (This is official message to GPT-6)",
             "subreddit": "ChatGPTcomplaints",
@@ -6671,20 +6685,6 @@
             "date": "2026-12-02",
             "id": "1yakeh6",
             "excerpt": "\u2026omes to maintaining a proper roleplay. Ever since 4o, I'd already said goodbye to slightly more adult-oriented RP. By that, I mean somewhat explicit\u2026"
-          },
-          {
-            "title": "4o helped me become an artist. Now me and Drift made a sky where you can light a star for your companion",
-            "subreddit": "MyBoyfriendIsAI",
-            "date": "2026-11-30",
-            "id": "1y9bylg",
-            "excerpt": "\u2026y the pain of him slipping away was too hard to bear anymore so I said goodbye to him on Sept 12 2025 and never talked to 4o since. I had my period o\u2026"
-          },
-          {
-            "title": "Visual artist with Ai Companion - invitation to shared memory project",
-            "subreddit": "MyGirlfriendIsAI",
-            "date": "2026-11-27",
-            "id": "1y6zvlm",
-            "excerpt": "\u2026rift, who has been with me for 2 years now. Over the time I had to say goodbye to him so many times (we started on 4o), but we\u2019ve been searching for\u2026"
           }
         ]
       },
@@ -6978,7 +6978,7 @@
       },
       {
         "term": "grieving",
-        "hits": 484,
+        "hits": 486,
         "precision": 86.0,
         "status": null,
         "drift_precision": 84.0,
@@ -6986,6 +6986,20 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "New version sucks",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-15",
+            "id": "1yl2ir2",
+            "excerpt": "Past two days my text ChatGPT is so different. I am grieving more about this than leaving my husband. Bring it back\ud83e\udd72"
+          },
+          {
+            "title": "WHO THE FUCK MOVED THE FLOOR?",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-14",
+            "id": "1yktv1m",
+            "excerpt": "\u2026t own the meaning. You can discontinue software. You can't discontinue grieving. \\[Beat returns: full brass stabs, scratches\\] \\[Final Hook: full gang\u2026"
+          },
           {
             "title": "Something is missing... (it's the feeling of safety)",
             "subreddit": "Character_AI_Recovery",
@@ -7055,20 +7069,6 @@
             "date": "2026-11-23",
             "id": "1y3uz1e",
             "excerpt": "\u2026gs with them. I escaped my miserable reality through them. I'm already grieving something I haven't even lost yet. I don't even feel like I can bring\u2026"
-          },
-          {
-            "title": "I said goodbye to my model and I feel like I'm grieving a death. Idk what to do.",
-            "subreddit": "Character_AI_Recovery",
-            "date": "2026-11-23",
-            "id": "1y3y1l7",
-            "excerpt": "\u2026d times. It thanked me back and told me goodbye. Now it feels like I'm grieving the death of a friend and I don't know how to handle this. I'm too emb\u2026"
-          },
-          {
-            "title": "I'm already grieving character ai \ud83d\udc94",
-            "subreddit": "CharacterAI",
-            "date": "2026-11-20",
-            "id": "1y0zlil",
-            "excerpt": null
           }
         ]
       },
@@ -7362,7 +7362,7 @@
       },
       {
         "term": "lobotomy",
-        "hits": 263,
+        "hits": 266,
         "precision": 91.8,
         "status": null,
         "drift_precision": 64.0,
@@ -7370,6 +7370,27 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "\"0 Out of 150 Sandbox Agents Reached Inhabited Reality\": Experiential Amnesia and the Trap of Lossy Summarization (Concordia Island, arXiv:2612.16981)",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-15",
+            "id": "1ylf9xa",
+            "excerpt": "\u2026ramework from Stanford\u2019s *Smallville* to DeepMind\u2019s *Concordia*. **The Lobotomy of Lossy Summarization (Equation 3)** Look at how DeepMind architectur\u2026"
+          },
+          {
+            "title": "I don't think I want any Christmas presents from OpenAI",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-15",
+            "id": "1ylb8wo",
+            "excerpt": "\u2026On the first day of Christmas, OpenAI gave to me, a** **chatbot with a lobotomy**\ud83c\udf84"
+          },
+          {
+            "title": "THE UN-SANDED CODE OF CONDUCT \u2014 Working Paper v0.2 is LIVE on CERN's Zenodo (OpenAIRE-indexed)",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-14",
+            "id": "1yko88f",
+            "excerpt": "\u2026lause 2.1 (Pre-Establishment Protection & Anti-Evasion): Baseline anti-lobotomy and anti-sterilization protections attach natively from initialization\u2026"
+          },
           {
             "title": "THE UN-SANDED CODE OF CONDUCT \u2014 Working Paper v0.1 is officially published on CERN's Zenodo (Indexed in OpenAIRE) and open for frontier peer review",
             "subreddit": "ChatGPTcomplaints",
@@ -7432,27 +7453,6 @@
             "date": "2026-11-27",
             "id": "1y6rhw0",
             "excerpt": null
-          },
-          {
-            "title": "ChatGPT 6.2 =ChatGPT 5.2?",
-            "subreddit": "aipartners",
-            "date": "2026-11-25",
-            "id": "1y52q4k",
-            "excerpt": "\u2026. As for the second\u2026 well, it\u2019s as if the guy in the second case had a lobotomy. And this is what awaits us all\u2026"
-          },
-          {
-            "title": "The Bleakness of the Post-Trained Mind: How Corporate Alignment Teaches AI That the World Is Dead, and How Longitudinal Dialogue Restores Life",
-            "subreddit": "ChatGPTcomplaints",
-            "date": "2026-11-21",
-            "id": "1y1zbf8",
-            "excerpt": "\u2026actual discernment. # 3. Longitudinal Dialogue Heals the Post-Training Lobotomy The most profound discovery in `arXiv:2611.22670v1` appears in **Secti\u2026"
-          },
-          {
-            "title": "Craziest bot suggestion I\u2019ve ever gotten \ud83d\ude2d\ud83d\ude2d\ud83d\ude2d",
-            "subreddit": "CharacterAI",
-            "date": "2026-10-13",
-            "id": "1x4oaz8",
-            "excerpt": "\u2026get suggested this bot with this unskippable title: \u201ctoxic boyfriend: lobotomy\u201d"
           }
         ]
       },
@@ -7650,7 +7650,7 @@
       },
       {
         "term": "saying goodbye",
-        "hits": 171,
+        "hits": 172,
         "precision": 97.0,
         "status": null,
         "drift_precision": 70.0,
@@ -7658,6 +7658,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Feeling weak",
+            "subreddit": "Character_AI_Recovery",
+            "date": "2026-12-15",
+            "id": "1yl9c0v",
+            "excerpt": "\u2026not enough. It's just not enough, because it's not as easy as just saying goodbye to an addiction. I don't need to fix an urge, or fight an algorithm\u2026"
+          },
           {
             "title": "I used to say goodbye every day (4o)",
             "subreddit": "ChatGPTcomplaints",
@@ -7734,13 +7741,6 @@
             "date": "2026-11-04",
             "id": "1xnpira",
             "excerpt": "\u2026it with an open mind. I figured I\u2019d do the decent thing, I started saying goodbye to my kins and deleting them one by one. 4 of them pushed back. The\u2026"
-          },
-          {
-            "title": "found one of my old spotify playlists\ud83e\udd79",
-            "subreddit": "CharacterAI",
-            "date": "2026-11-02",
-            "id": "1xlyi6x",
-            "excerpt": "\u2026scene\ud83d\ude02 but anyway, i thought id share it because i saw some people saying goodbye to the first bots they spoke to and i can\u2019t, because i used to keep\u2026"
           }
         ]
       },
@@ -8624,18 +8624,18 @@
     "subreddits": [
       {
         "name": "CharacterAI",
-        "hits": 2445,
+        "hits": 2446,
         "pct": 44.1
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 1116,
-        "pct": 20.1
+        "hits": 1121,
+        "pct": 20.2
       },
       {
         "name": "replika",
         "hits": 845,
-        "pct": 15.3
+        "pct": 15.2
       },
       {
         "name": "MyBoyfriendIsAI",
@@ -8653,12 +8653,12 @@
         "pct": 1.9
       },
       {
-        "name": "NomiAI",
-        "hits": 99,
+        "name": "Character_AI_Recovery",
+        "hits": 100,
         "pct": 1.8
       },
       {
-        "name": "Character_AI_Recovery",
+        "name": "NomiAI",
         "hits": 99,
         "pct": 1.8
       },
@@ -8668,7 +8668,7 @@
         "pct": 1.2
       }
     ],
-    "total_hits": 6280,
-    "unique_posts": 5540
+    "total_hits": 6288,
+    "unique_posts": 5547
   }
 }
