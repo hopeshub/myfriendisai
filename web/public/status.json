@@ -1,29 +1,29 @@
 {
-  "last_collection": "2026-12-16T19:53:42Z",
-  "posts_collected": 1258,
+  "last_collection": "2026-12-17T19:33:16Z",
+  "posts_collected": 1241,
   "subreddits_ok": 42,
   "subreddits_total": 42,
   "collection_succeeded": true,
   "push_succeeded": null,
-  "last_successful_push": "2026-12-15T19:12:39Z",
+  "last_successful_push": "2026-12-16T19:53:50Z",
   "consecutive_push_failures": 0,
   "last_push_error": null,
   "last_successful_backup": "2026-12-11T22:02:11Z",
-  "run_duration_seconds": 21220,
-  "arctic_throttle_events": 605,
-  "posts_inserted": 2433,
-  "comments_collected": 41803,
-  "shells_checked": 1209,
-  "shells_recovered": 2,
-  "shell_refresh_requests": 18,
+  "run_duration_seconds": 19990,
+  "arctic_throttle_events": 550,
+  "posts_inserted": 2584,
+  "comments_collected": 32997,
+  "shells_checked": 0,
+  "shells_recovered": 0,
+  "shell_refresh_requests": 6,
   "consecutive_zero_comment_runs": 0,
   "drift_backlog_files": 184,
-  "drift_backlog_days": 2,
-  "shell_share_60d_pct": 26.9,
+  "drift_backlog_days": 3,
+  "shell_share_60d_pct": 26.8,
   "shell_share_max_sub": {
     "subreddit": "ChaiApp",
-    "pct": 95.5,
-    "posts": 3507
+    "pct": 95.4,
+    "posts": 3463
   },
   "shell_share_subs_over_50": [
     "ChaiApp",
@@ -32,8 +32,8 @@
   "shell_share_subs_rising": [
     {
       "subreddit": "MyGirlfriendIsAI",
-      "pct": 36.7,
-      "prev_pct": 19.6
+      "pct": 36.9,
+      "prev_pct": 19.8
     }
   ]
 }
