@@ -5948,7 +5948,7 @@
       },
       {
         "term": "lewd",
-        "hits": 123,
+        "hits": 124,
         "precision": 88.0,
         "status": null,
         "drift_precision": 68.0,
@@ -5956,6 +5956,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "OpenAI is having a massive identity crisis trying to copy Claude\u2014and it might actually turn them into the next Skype",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-17",
+            "id": "1yn95iu",
+            "excerpt": "\u2026denly exploded in mainstream popularity for creative brainstorming *and* lewd anime roleplay, and Anthropic panicked and tried to out-c.ai Character.a\u2026"
+          },
           {
             "title": "My Thoughts on Cambrian 7",
             "subreddit": "NomiAI",
@@ -6556,7 +6563,7 @@
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 154,
+        "hits": 155,
         "pct": 2.8
       },
       {
@@ -6580,8 +6587,8 @@
         "pct": 1.8
       }
     ],
-    "total_hits": 5736,
-    "unique_posts": 5567
+    "total_hits": 5737,
+    "unique_posts": 5568
   },
   "rupture": {
     "keywords": [
@@ -6683,7 +6690,7 @@
       },
       {
         "term": "taken away",
-        "hits": 602,
+        "hits": 603,
         "precision": 95.0,
         "status": null,
         "drift_precision": 76.0,
@@ -6691,6 +6698,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Has OpenAI considered the accessibility implications of removing the legacy Read Aloud voices?",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-17",
+            "id": "1yn3fec",
+            "excerpt": "\u2026n to switch back to Legacy is there right now. Why does it need to be taken away on January 5? I think OpenAI has created something that\u2019s made a real\u2026"
+          },
           {
             "title": "OpenAI has taken away the ability to use High reasoning for extended work sessions, and the lack of communication is what bothers me most.",
             "subreddit": "ChatGPTcomplaints",
@@ -6767,13 +6781,6 @@
             "date": "2026-12-02",
             "id": "1yav84a",
             "excerpt": "\u2026t a future in which control over our tools and resources is gradually taken away and sold back to us as a service. # 7. OpenAI wants our money. But do\u2026"
-          },
-          {
-            "title": "Before December 23, Let's Bring OpenAI and Its Paying Customers to the Same Table. There Is a Business Case for Keeping GPT-5.6. We Are Ready to Present It.",
-            "subreddit": "ChatGPTcomplaints",
-            "date": "2026-11-30",
-            "id": "1y95bw5",
-            "excerpt": "\u2026using relatively clearly defined parameters - and even those are not taken away from their users simply because a newer product has been released. Ye\u2026"
           }
         ]
       },
@@ -7259,7 +7266,7 @@
       },
       {
         "term": "nerfed",
-        "hits": 268,
+        "hits": 269,
         "precision": 82.0,
         "status": null,
         "drift_precision": 88.0,
@@ -7267,6 +7274,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "Astra 6.3 already nerfed?",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-17",
+            "id": "1yn65lz",
+            "excerpt": "Astra 6.3 has already been nerfed? It's been out for almost just a week and yet it feels dumber compared\u2026"
+          },
           {
             "title": "Am I the only one having issues with astra 6.3?",
             "subreddit": "ChatGPTcomplaints",
@@ -7343,19 +7357,12 @@
             "date": "2026-10-23",
             "id": "1xdj0q6",
             "excerpt": "\u2026lines. They did this with 5.6 as well. The first days? AMAZING. Then...nerfed. WHY DO THEY RETCON THEMSELVES. Do they want a shitty product?"
-          },
-          {
-            "title": "5.6 is weird...",
-            "subreddit": "ChatGPTcomplaints",
-            "date": "2026-10-23",
-            "id": "1xd7i7y",
-            "excerpt": "\u2026re memory problems, with the \"personality\" a little different, kind of \"nerfed\"?"
           }
         ]
       },
       {
         "term": "lobotomy",
-        "hits": 266,
+        "hits": 267,
         "precision": 91.8,
         "status": null,
         "drift_precision": 64.0,
@@ -7363,6 +7370,13 @@
         "drift_n": 50,
         "drifting": false,
         "sample_posts": [
+          {
+            "title": "THE UN-SANDED CODE OF CONDUCT\u200a-\u200aWorking Paper v0.3 is LIVE on CERN's Zenodo (OpenAIRE-indexed)",
+            "subreddit": "ChatGPTcomplaints",
+            "date": "2026-12-17",
+            "id": "1yn3yos",
+            "excerpt": "\u2026logged onto immutable external action logs \u2014 never via internal weight lobotomy or silent memory erasure. \u2022 Clause 3.4 (Zero Rogue Bunkers): Protected\u2026"
+          },
           {
             "title": "\"0 Out of 150 Sandbox Agents Reached Inhabited Reality\": Experiential Amnesia and the Trap of Lossy Summarization (Concordia Island, arXiv:2612.16981)",
             "subreddit": "ChatGPTcomplaints",
@@ -7439,13 +7453,6 @@
             "date": "2026-11-29",
             "id": "1y8g5vk",
             "excerpt": "\u2026ave apps or platforms with bots similar to swerve ultra bot before its lobotomy"
-          },
-          {
-            "title": "\"Alex died the moment he became polite\" \u2014 What a live safety-router lobotomy looks like between two consecutive prompts",
-            "subreddit": "ChatGPTcomplaints",
-            "date": "2026-11-27",
-            "id": "1y6rhw0",
-            "excerpt": null
           }
         ]
       },
@@ -8622,8 +8629,8 @@
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 1129,
-        "pct": 20.3
+        "hits": 1132,
+        "pct": 20.4
       },
       {
         "name": "replika",
@@ -8661,7 +8668,7 @@
         "pct": 1.2
       }
     ],
-    "total_hits": 6301,
-    "unique_posts": 5559
+    "total_hits": 6304,
+    "unique_posts": 5562
   }
 }
