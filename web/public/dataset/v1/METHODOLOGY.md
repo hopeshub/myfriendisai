@@ -772,7 +772,7 @@ the numbers above are how much.
 | 2026-05-12 → 05-26 | Reddit public `.json`, daily | |
 | 2026-05-27 → 06-07 | Reddit `.json`, then nothing | Reddit disabled unauthenticated `.json` access globally on 2026-05-30, with no announcement; every endpoint began returning 403. The window was recovered from the archive on 2026-06-09/10. |
 | 2026-06-08 → 08-26 | **Arctic Shift archive, daily** ("arctic-first") | 72-hour window per run. |
-| from 2026-08-27 | **Arctic Shift archive, daily** | 7-day window per run, so an archive outage shorter than a week heals itself on the next good run. |
+| from 2026-08-27 | **Arctic Shift archive, daily** | 7-day window per run, so an archive outage shorter than a week heals itself on the next good run. Since 2026-12-21 a run also re-requests any longer gap from the last 90 days (added when the archive stopped ingesting on 2026-12-17). |
 
 **Reddit API access was never granted.** Reddit retired self-serve app creation
 in early 2026; an application was filed in June 2026 through the required
