@@ -2,7 +2,8 @@
 
 import json
 import sqlite3
-from datetime import date, datetime, timedelta, timezone
+import time
+from datetime import date, datetime, time as dtime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -683,6 +684,99 @@ def create_arctic_snapshot_rows(
             _conn.close()
 
 
+def find_corpus_gaps(
+    conn: sqlite3.Connection,
+    table: str = "posts",
+    now: Optional[int] = None,
+    lookback_days: int = 90,
+    min_gap_seconds: int = 3 * 3600,
+) -> "list[tuple[int, int]]":
+    """Stretches of the recent corpus with no rows from ANY community.
+
+    Returns (start, end) epochs, oldest first; the last one runs to `now` when
+    the newest row is already old. All communities together have never gone
+    quiet for more than 90 minutes (checked over the 90 days to 2026-12-21, for
+    posts and comments), so a 3-hour silence is an archive outage, not a slow
+    night. Works to the second rather than by calendar day, so a gap that
+    crosses midnight is found too.
+    """
+    if table not in ("posts", "comments"):
+        raise ValueError(f"unexpected table: {table}")
+    now = int(time.time()) if now is None else now
+    times = [r[0] for r in conn.execute(
+        f"SELECT created_utc FROM {table} "
+        "WHERE created_utc >= ? AND created_utc <= ? ORDER BY created_utc",
+        (now - lookback_days * 86400, now),
+    )]
+    if not times:
+        return []
+    times.append(now)
+    return [(a, b) for a, b in zip(times, times[1:]) if b - a > min_gap_seconds]
+
+
+def reconcile_outage_snapshots(
+    conn: sqlite3.Connection,
+    today: Optional[date] = None,
+    lookback_days: int = 90,
+) -> dict:
+    """Store "not observed", not zero, for days the archive gave us nothing.
+
+    create_arctic_snapshot_rows() counts our own posts, so while Arctic Shift is
+    down it records 0 posts for every community. Published, those zeros drag
+    down the site's 7-day posts/day figure (from 2026-12-18 on; a week of outage
+    would have read 0 for every community). A UTC day with no post from any
+    community was not observed: its counts become NULL, and so do contributor
+    figures whose 7-day window includes such a day.
+
+    Runs both ways: once the archive refills a day, its rows are recomputed.
+    Only touches data_source='arctic_shift' rows. Run it after post and comment
+    collection and after the day's contributor metrics.
+    """
+    today = today or datetime.now(timezone.utc).date()
+    first = today - timedelta(days=lookback_days)
+    epoch = lambda d: int(datetime.combine(d, dtime.min, tzinfo=timezone.utc).timestamp())
+    seen = {r[0] for r in conn.execute(
+        "SELECT DISTINCT date(created_utc, 'unixepoch') FROM posts "
+        "WHERE created_utc >= ? AND created_utc < ?",
+        (epoch(first), epoch(today + timedelta(days=1))),
+    )}
+    days = [first + timedelta(days=i) for i in range(lookback_days + 1)]
+    empty = {d for d in days if d.isoformat() not in seen}
+    arctic = "snapshot_date = ? AND data_source = 'arctic_shift'"
+
+    blanked = refilled = 0
+    for d in days:
+        key = (d.isoformat(),)
+        if d in empty:
+            blanked += conn.execute(
+                "UPDATE subreddit_snapshots SET posts_today = NULL, unique_authors = NULL "
+                f"WHERE {arctic} AND posts_today IS NOT NULL", key).rowcount
+        else:
+            subs = [r[0] for r in conn.execute(
+                f"SELECT subreddit FROM subreddit_snapshots WHERE {arctic} "
+                "AND posts_today IS NULL", key)]
+            if subs:
+                # Nothing in these rows but NULLs: rebuild them from the posts table.
+                conn.executemany(
+                    f"DELETE FROM subreddit_snapshots WHERE {arctic} AND subreddit = ?",
+                    [(d.isoformat(), s) for s in subs])
+                refilled += create_arctic_snapshot_rows(d, subs, conn=conn)
+                if (today - d).days >= 6:
+                    update_arctic_comment_averages(d, conn=conn)
+
+        if any(d - timedelta(days=i) in empty for i in range(7)):
+            conn.execute(
+                "UPDATE subreddit_snapshots SET unique_post_authors_7d = NULL, "
+                "unique_comment_authors_7d = NULL, unique_contributors_7d = NULL "
+                f"WHERE {arctic}", key)
+        elif conn.execute(
+                f"SELECT 1 FROM subreddit_snapshots WHERE {arctic} "
+                "AND unique_contributors_7d IS NULL LIMIT 1", key).fetchone():
+            update_contributor_metrics_for_date(d, conn=conn)
+    conn.commit()
+    return {"unobserved_days": len(empty), "rows_blanked": blanked, "rows_refilled": refilled}
+
+
 def update_arctic_comment_averages(
     snapshot_date: date,
     conn: Optional[sqlite3.Connection] = None,
@@ -777,7 +871,8 @@ def export_subreddits_json(
     Per-column latest-non-NULL: arctic-mode rows legitimately lack subscribers,
     active_users, and score/comment averages (Reddit-only observables), so each
     of those columns falls back to its most recent observed value instead of
-    going blank the day Reddit access breaks.
+    going blank the day Reddit access breaks. The 7-day contributor counts do
+    the same, because reconcile_outage_snapshots() blanks them in an outage.
 
     posts_today is recounted from the posts table over MEASURABLE posts
     (2026-09-08, see measurable_post_where()) for the snapshot's UTC day, the
@@ -810,8 +905,16 @@ def export_subreddits_json(
                    (SELECT avg_score_per_post FROM subreddit_snapshots
                     WHERE subreddit = s.subreddit AND avg_score_per_post IS NOT NULL
                     ORDER BY snapshot_date DESC LIMIT 1) AS avg_score_per_post,
-                   s.unique_authors, s.unique_post_authors_7d,
-                   s.unique_comment_authors_7d, s.unique_contributors_7d,
+                   s.unique_authors,
+                   (SELECT unique_post_authors_7d FROM subreddit_snapshots
+                    WHERE subreddit = s.subreddit AND unique_post_authors_7d IS NOT NULL
+                    ORDER BY snapshot_date DESC LIMIT 1) AS unique_post_authors_7d,
+                   (SELECT unique_comment_authors_7d FROM subreddit_snapshots
+                    WHERE subreddit = s.subreddit AND unique_comment_authors_7d IS NOT NULL
+                    ORDER BY snapshot_date DESC LIMIT 1) AS unique_comment_authors_7d,
+                   (SELECT unique_contributors_7d FROM subreddit_snapshots
+                    WHERE subreddit = s.subreddit AND unique_contributors_7d IS NOT NULL
+                    ORDER BY snapshot_date DESC LIMIT 1) AS unique_contributors_7d,
                    c.category, c.tier, c.display_name
             FROM subreddit_snapshots s
             INNER JOIN subreddit_config c ON c.subreddit = s.subreddit AND c.is_active = 1

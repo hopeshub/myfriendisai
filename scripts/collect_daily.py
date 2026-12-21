@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.config import load_communities, load_keywords, load_keyword_communities, keyword_fingerprint
 from src.reddit_client import RedditClient
 from src.db.schema import initialize as init_db
-from src.db.operations import export_snapshots_json, export_subreddits_json, export_site_meta_json, export_community_activity_json, sync_subreddit_config, update_contributor_metrics_for_date
+from src.db.operations import export_snapshots_json, export_subreddits_json, export_site_meta_json, export_community_activity_json, sync_subreddit_config, update_contributor_metrics_for_date, find_corpus_gaps, reconcile_outage_snapshots
 from src.collector import collect_subreddit
 from src.db.operations import export_keyword_trends_json, export_theme_health_json
 from src.keyword_matching import build_patterns, match_text
@@ -42,8 +42,16 @@ logger = logging.getLogger(__name__)
 # permanent hole — previously anything missed after ~3 days was unrecoverable
 # without a manual backfill. 7 days is also the documented safe Arctic Shift
 # chunk size (deeper windows trip pagination errors), so it is the widest
-# window that still needs no per-sub chunking.
+# window that still needs no per-sub chunking. Longer outages are handled by
+# _arctic_windows, which adds the missing stretch in chunks of this size.
 ARCTIC_WINDOW_HOURS = 7 * 24
+# Re-fetched either side of a gap: some subs' last rows before an outage were
+# still working through the archive when it stopped.
+ARCTIC_GAP_OVERLAP_HOURS = 6
+# Subreddits in a row that exhaust their retries with nothing fetched before a
+# step stops calling the archive. Each one costs ~4 min of backoff, so a dead
+# archive otherwise takes ~5 h per run (twice, with run_collect.sh's retry).
+ARCTIC_DEAD_AFTER = 3
 
 # Shell refresh (arctic mode only). Arctic archives a post within hours of
 # creation, often while it is still queued for moderation, so its record — and
@@ -122,6 +130,46 @@ def _step_collect_posts(communities, client, conn):
     }
 
 
+def _arctic_windows(conn, table, now):
+    """Creation-time windows to fetch this run, oldest first.
+
+    Always the trailing ARCTIC_WINDOW_HOURS. Plus any older stretch of the
+    corpus with nothing in it: on 2026-12-17 Arctic Shift stopped ingesting for
+    longer than the window, and a fixed 7 days would have moved past the start
+    of the hole before the archive came back. A gap keeps being requested until
+    the archive fills it (one near-empty request per sub per chunk) or it is
+    older than find_corpus_gaps' lookback.
+    """
+    chunk = ARCTIC_WINDOW_HOURS * 3600
+    overlap = ARCTIC_GAP_OVERLAP_HOURS * 3600
+    recent = now - chunk
+    windows = []
+    for gap_start, gap_end in find_corpus_gaps(conn, table, now=now):
+        start, end = gap_start - overlap, min(gap_end + overlap, recent)
+        while start < end:
+            windows.append((start, min(start + chunk, end)))
+            start += chunk
+    if windows:
+        logger.warning("  Archive gap older than the %dh window: also fetching %s %s",
+                       ARCTIC_WINDOW_HOURS, table, ", ".join(
+                           "%s to %s UTC" % tuple(
+                               time.strftime("%Y-%m-%d %H:%M", time.gmtime(t)) for t in w)
+                           for w in windows))
+    return windows + [(recent, now)]
+
+
+def _fetch_windows(fetch, subreddit, windows):
+    """Run one of backfill_arctic's fetchers over several windows."""
+    rows, truncated = [], False
+    for after_epoch, before_epoch in windows:
+        got, cut = fetch(subreddit, after_epoch, before_epoch)
+        rows.extend(got)
+        truncated = truncated or cut
+        if cut and not got:
+            break  # archive not answering; don't spend the backoff again
+    return rows, truncated
+
+
 def _step_collect_posts_arctic(communities, conn):
     """Arctic-mode Step 1: pull recent posts from Arctic Shift.
 
@@ -139,15 +187,23 @@ def _step_collect_posts_arctic(communities, conn):
     # post created 30h ago may not be archived yet, and a bad archive day should
     # be recoverable by the next good one. The overlap on consecutive days is
     # absorbed by INSERT OR IGNORE. See ARCTIC_WINDOW_HOURS.
-    after_epoch = before_epoch - ARCTIC_WINDOW_HOURS * 3600
+    windows = _arctic_windows(conn, "posts", before_epoch)
 
+    dead = 0
     ok = 0
     errors = []
     total_inserted = 0
     for community in communities:
         subreddit = community["subreddit"]
+        if dead >= ARCTIC_DEAD_AFTER:
+            errors.append({"subreddit": subreddit, "status": "arctic_down",
+                           "error": "skipped; archive not answering"})
+            continue
         try:
-            raw, truncated = fetch_posts(subreddit, after_epoch, before_epoch)
+            raw, truncated = _fetch_windows(fetch_posts, subreddit, windows)
+            dead = dead + 1 if truncated and not raw else 0
+            if dead == ARCTIC_DEAD_AFTER:
+                logger.error("  Arctic Shift is not answering (%d subs in a row) — skipping the rest", dead)
             parsed = [parse_arctic_post(p) for p in raw]
             # Force canonical casing — Arctic Shift returns e.g. "antiai", which
             # case-sensitive IN(...) filters downstream would silently drop.
@@ -207,8 +263,9 @@ def _step_collect_comments_arctic(communities, conn):
     from scripts.collect_comments import EXCLUDED_SUBREDDITS
 
     before_epoch = int(time.time())
-    after_epoch = before_epoch - ARCTIC_WINDOW_HOURS * 3600
+    windows = _arctic_windows(conn, "comments", before_epoch)
 
+    dead = 0
     eligible = [c for c in communities if c["subreddit"] not in EXCLUDED_SUBREDDITS]
     ok = 0
     errors = []
@@ -216,8 +273,14 @@ def _step_collect_comments_arctic(communities, conn):
     total_orphans = 0
     for community in eligible:
         subreddit = community["subreddit"]
+        if dead >= ARCTIC_DEAD_AFTER:
+            errors.append({"subreddit": subreddit, "error": "skipped; archive not answering"})
+            continue
         try:
-            raw, truncated = fetch_comments(subreddit, after_epoch, before_epoch)
+            raw, truncated = _fetch_windows(fetch_comments, subreddit, windows)
+            dead = dead + 1 if truncated and not raw else 0
+            if dead == ARCTIC_DEAD_AFTER:
+                logger.error("  Arctic Shift is not answering (%d subs in a row) — skipping the rest", dead)
             parsed = [parse_arctic_comment(c) for c in filter_comments(raw)]
             inserted, orphans = insert_comments_for_known_posts(parsed, subreddit, conn)
             total_inserted += inserted
@@ -432,6 +495,11 @@ def _step_compute_contributors(conn):
     """
     from datetime import date as date_cls
     rows_updated = update_contributor_metrics_for_date(date_cls.today(), conn=conn)
+    outage = reconcile_outage_snapshots(conn)
+    if any(outage.values()):
+        logger.warning("  Archive outage: %d day(s) in the last 90 with no data; "
+                       "%d snapshot rows blanked, %d refilled",
+                       outage["unobserved_days"], outage["rows_blanked"], outage["rows_refilled"])
     return {"rows_updated": rows_updated}
 
 
