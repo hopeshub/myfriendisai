@@ -55,12 +55,12 @@ jobs:
             fi
           fi
 
-          # Comments come from a 7-day arctic window, so one empty run heals
-          # itself; two in a row means the archive's comment endpoint is down
-          # long enough to start losing data. Absent field = pre-2026-10-24 file.
+          # One empty run is a blip; two in a row means the archive is down or
+          # has stopped ingesting. Nothing is lost yet: the collector goes back
+          # for gaps up to 90 days old. Absent field = pre-2026-10-24 file.
           zero_c=$(echo "$status" | jq -r '.consecutive_zero_comment_runs // 0')
           if [ "$zero_c" -ge 2 ]; then
-            echo "::error::${zero_c} consecutive runs collected zero comments — Arctic Shift's comment endpoint may be down. Comments older than the 7-day window will be lost. Check logs/collect_daily.log."
+            echo "::error::${zero_c} consecutive runs collected zero comments — Arctic Shift may be down or not ingesting (see https://github.com/ArthurHeitmann/arctic_shift/issues). The collector re-fetches the missing stretch once the archive has it. Check logs/collect_daily.log."
             exit 1
           fi
 
