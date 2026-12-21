@@ -3,7 +3,7 @@
 # Backblaze B2 via restic.
 #
 # Self-contained — no external drive involved. Steps:
-#   1. WAL-safe staging copy of the DB on the internal disk
+#   1. staging clone of the DB (APFS copy-on-write, so it takes no extra space)
 #   2. integrity check on that copy
 #   3. restic backup of the copy + CLAUDE.md + docs/archive/ to the B2 repo
 #   4. prune old B2 snapshots (keep 7 daily / 5 weekly / 12 monthly)
@@ -13,8 +13,8 @@
 # ~/.config/myfriendisai-backup.env (chmod 600, never committed).
 #
 # Scheduled daily via launchd (com.myfriendisai.backup-b2). Safe to run
-# while the collection pipeline is active — sqlite3 .backup is WAL-safe
-# and restic locks its own repo.
+# while the collection pipeline is active — the clone is taken under the DB's
+# write lock, and restic locks its own repo.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -72,53 +72,41 @@ source "$CRED"
 [ -n "${RESTIC_REPOSITORY:-}" ] || fail "RESTIC_REPOSITORY not set (bad credentials file)"
 [ -f "$DB" ] || fail "database not found: $DB"
 
-# 0. Disk-space precheck. Staging writes a full copy of the DB, and restic
-#    needs scratch space for temp pack files on top of that. Checking up front
-#    turns a silent mid-run "no space left on device" (which cost 18 days of
-#    backups in Aug 2026) into an obvious, actionable failure before any
-#    25 GB copy is attempted.
-#
-#    Fallback (2026-08-08): the DB has outgrown the internal disk — a same-
-#    volume staging copy needs 2x the DB size free and that headroom no longer
-#    exists, so the internal path fails every day until the DB-slimming
-#    migration (CLAUDE.md §6) lands. When internal space is short AND the T9
-#    external drive is mounted, stage there instead. This is a fallback, not
-#    the primary path: the original "no external drive" design intent stands,
-#    and if T9 is absent we still fail loudly rather than silently skipping.
+# 0. Disk-space precheck. The staging copy is an APFS clone: it shares the
+#    live DB's blocks, so it needs no space of its own beyond what the collector
+#    rewrites while it exists. What restic needs is scratch room for temp packs.
+#    Until 2026-12-21 staging was a full copy, which needed the DB's size free
+#    as well (~9 GiB) and failed whenever the disk ran short (18 days in
+#    Jul-Aug 2026, 11 in Sep, and again in Nov and Dec). On a volume that is
+#    not APFS, `cp -c` silently makes a full copy, so ask for the full amount.
 SCRATCH_GIB=3
-T9_STAGING_DIR="/Volumes/T9/myfriendisai-safety"
 db_bytes=$(stat -f%z "$DB")
-need_bytes=$(( db_bytes + SCRATCH_GIB * 1024 * 1024 * 1024 ))
+need_bytes=$(( SCRATCH_GIB * 1024 * 1024 * 1024 ))
+mount_point=$(df -P "$DB" | awk 'NR==2 {print $NF}')
+if ! mount | grep -F " on $mount_point (apfs" >/dev/null; then
+    need_bytes=$(( need_bytes + db_bytes ))
+fi
 free_bytes=$(( $(df -k . | awk 'NR==2 {print $4}') * 1024 ))
 if [ "$free_bytes" -lt "$need_bytes" ]; then
-    # Internal disk can't hold the staging copy — try the T9 fallback.
-    # restic temp packs still use the internal disk, so require SCRATCH_GIB
-    # free there and DB-size + margin free on T9.
-    t9_free_bytes=$(( $(df -k "$T9_STAGING_DIR" 2>/dev/null | awk 'NR==2 {print $4}' || echo 0) * 1024 ))
-    # Probe with a real write: macOS privacy controls (TCC) can mount T9 yet
-    # deny this process access ("Operation not permitted"), which -d/-w miss.
-    t9_writable=0
-    if touch "$T9_STAGING_DIR/.write-probe" 2>/dev/null; then
-        rm -f "$T9_STAGING_DIR/.write-probe"; t9_writable=1
-    fi
-    if [ -d "$T9_STAGING_DIR" ] && [ "$t9_writable" -eq 1 ] \
-        && [ "$t9_free_bytes" -gt $(( db_bytes + 2 * 1024 * 1024 * 1024 )) ] \
-        && [ "$free_bytes" -gt $(( SCRATCH_GIB * 1024 * 1024 * 1024 )) ]; then
-        STAGING="$T9_STAGING_DIR/tracker-staging.db"
-        echo "[$(date)] Internal disk short (need $(( need_bytes / 1024**3 )) GiB, have $(( free_bytes / 1024**3 )) GiB) — staging on T9 instead"
-    else
-        fail "insufficient disk: need $(( need_bytes / 1024**3 )) GiB (DB $(( db_bytes / 1024**3 )) GiB + ${SCRATCH_GIB} GiB restic scratch), have $(( free_bytes / 1024**3 )) GiB free, and T9 fallback unavailable (absent, full, or not writable — check System Settings > Privacy & Security for removable-volume access)"
-    fi
-else
-    echo "[$(date)] Disk precheck OK — need $(( need_bytes / 1024**3 )) GiB, have $(( free_bytes / 1024**3 )) GiB free"
+    fail "insufficient disk: need $(( need_bytes / 1024**3 )) GiB, have $(( free_bytes / 1024**3 )) GiB free"
 fi
+echo "[$(date)] Disk precheck OK — need $(( need_bytes / 1024**3 )) GiB, have $(( free_bytes / 1024**3 )) GiB free"
 
-# 1. WAL-safe staging copy on the internal disk. sqlite3 .backup produces a
-#    consistent snapshot even while the collector is writing to the live DB.
-echo "[$(date)] WAL-safe staging copy -> $STAGING"
-rm -f "$STAGING" "$STAGING-shm" "$STAGING-wal" "$STAGING-journal"
-sqlite3 "$DB" ".backup '$STAGING'" || fail "sqlite3 .backup failed"
-[ -f "$STAGING" ] || fail "staging copy was not created"
+# 1. Staging clone. BEGIN IMMEDIATE holds the write lock for the instant the
+#    clones take, so nobody can commit or restart the WAL in between; the DB file
+#    plus its WAL is then a complete, consistent database (a checkpoint may
+#    still run, but the WAL clone holds every page it could be moving). The
+#    .cloned marker is there because sqlite3 does not report a failed .shell.
+echo "[$(date)] Staging clone -> $STAGING"
+rm -f "$STAGING" "$STAGING-shm" "$STAGING-wal" "$STAGING-journal" "$STAGING.cloned"
+sqlite3 -cmd ".timeout 60000" "$DB" "BEGIN IMMEDIATE;" \
+    ".shell cp -c '$DB' '$STAGING' && { [ ! -s '$DB-wal' ] || cp -c '$DB-wal' '$STAGING-wal'; } && touch '$STAGING.cloned'" \
+    "ROLLBACK;" || fail "could not lock the database for the staging clone"
+[ -f "$STAGING.cloned" ] || fail "staging clone failed"
+rm -f "$STAGING.cloned"
+# Fold the WAL into the clone, since restic is given the main file only.
+sqlite3 "$STAGING" "PRAGMA wal_checkpoint(TRUNCATE);" >/dev/null || fail "staging checkpoint failed"
+[ ! -s "$STAGING-wal" ] || fail "staging WAL was not folded in"
 
 # 2. Integrity-check the copy before trusting it.
 echo "[$(date)] Verifying staging copy (quick_check) ..."
