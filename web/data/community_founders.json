@@ -1,0 +1,121 @@
+{
+  "CharacterAI": {
+    "first_post": "2022-08-26",
+    "hundredth_poster": "2022-10-13",
+    "of_first_100_from": {
+      "replika": 46
+    },
+    "of_first_100_from_anywhere": 46,
+    "posters": 158416,
+    "later_share_from_anywhere": 0.011
+  },
+  "SoulmateAI": {
+    "first_post": "2023-02-11",
+    "hundredth_poster": "2023-03-22",
+    "of_first_100_from": {
+      "replika": 50
+    },
+    "of_first_100_from_anywhere": 52,
+    "posters": 1206,
+    "later_share_from_anywhere": 0.385
+  },
+  "Paradot": {
+    "first_post": "2023-02-20",
+    "hundredth_poster": "2023-03-09",
+    "of_first_100_from": {
+      "replika": 56
+    },
+    "of_first_100_from_anywhere": 61,
+    "posters": 1023,
+    "later_share_from_anywhere": 0.427
+  },
+  "NomiAI": {
+    "first_post": "2023-05-22",
+    "hundredth_poster": "2023-07-17",
+    "of_first_100_from": {
+      "replika": 50,
+      "Paradot": 28
+    },
+    "of_first_100_from_anywhere": 61,
+    "posters": 4514,
+    "later_share_from_anywhere": 0.147
+  },
+  "KindroidAI": {
+    "first_post": "2023-06-13",
+    "hundredth_poster": "2023-09-20",
+    "of_first_100_from": {
+      "replika": 37,
+      "SoulmateAI": 25
+    },
+    "of_first_100_from_anywhere": 53,
+    "posters": 4948,
+    "later_share_from_anywhere": 0.208
+  },
+  "MyBoyfriendIsAI": {
+    "first_post": "2024-08-01",
+    "hundredth_poster": "2025-03-17",
+    "of_first_100_from": {},
+    "of_first_100_from_anywhere": 23,
+    "posters": 1445,
+    "later_share_from_anywhere": 0.161
+  },
+  "CharacterAIrunaways": {
+    "first_post": "2024-09-17",
+    "hundredth_poster": "2024-09-28",
+    "of_first_100_from": {
+      "CharacterAI": 75
+    },
+    "of_first_100_from_anywhere": 75,
+    "posters": 2361,
+    "later_share_from_anywhere": 0.352
+  },
+  "Character_AI_Recovery": {
+    "first_post": "2023-12-22",
+    "hundredth_poster": "2025-01-15",
+    "of_first_100_from": {
+      "CharacterAI": 24
+    },
+    "of_first_100_from_anywhere": 29,
+    "posters": 2437,
+    "later_share_from_anywhere": 0.204
+  },
+  "ChatbotAddiction": {
+    "first_post": "2023-11-09",
+    "hundredth_poster": "2025-08-22",
+    "of_first_100_from": {
+      "CharacterAI": 21,
+      "Character_AI_Recovery": 21
+    },
+    "of_first_100_from_anywhere": 45,
+    "posters": 1052,
+    "later_share_from_anywhere": 0.254
+  },
+  "BeyondThePromptAI": {
+    "first_post": "2025-04-26",
+    "hundredth_poster": "2025-07-22",
+    "of_first_100_from": {},
+    "of_first_100_from_anywhere": 27,
+    "posters": 517,
+    "later_share_from_anywhere": 0.42
+  },
+  "MyBoyfriendIsAI_Open": {
+    "first_post": "2025-08-25",
+    "hundredth_poster": "2026-05-22",
+    "of_first_100_from": {},
+    "of_first_100_from_anywhere": 54,
+    "posters": 544,
+    "later_share_from_anywhere": 0.365
+  },
+  "ChatGPTcomplaints": {
+    "first_post": "2025-10-01",
+    "hundredth_poster": "2025-10-14",
+    "of_first_100_from": {},
+    "of_first_100_from_anywhere": 21,
+    "posters": 9206,
+    "later_share_from_anywhere": 0.057
+  },
+  "replika": {
+    "first_post": "2017-03-15",
+    "posters": 28484
+  }
+}
