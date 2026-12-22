@@ -17,10 +17,11 @@ import { introParagraph, measure, textColor, themeKey } from "./styles";
 
 // ── Homepage ─────────────────────────────────────────────────────────────────
 // A front page: what is changing now comes first, then the record behind it.
-// Now, that is the two communities for quitting, which keep growing while the
-// largest community empties. Then all six lines, how the communities keep
-// being replaced, the four times a company changed or closed an AI, and what
-// the count can't hear.
+// The story it leads with: people are counting days clean from AI chatbots,
+// in the words of drug recovery; what they are quitting is roleplay, not a
+// partner; and it has outgrown the one app it began around. Then all six
+// lines, how the communities keep being replaced, the four times a company
+// changed or closed an AI, and what the count can't hear.
 //
 // Every figure in the prose covers a fixed period, so a daily update can't
 // make it wrong. scripts/homepage_figures.py holds the query behind each one;
@@ -147,52 +148,51 @@ export default function Home() {
           className="font-display text-[30px] sm:text-[36px] font-semibold text-[#F8FAFC]"
           style={{ lineHeight: 1.18, maxWidth: measure, marginTop: 10 }}
         >
-          The communities for quitting AI chatbots keep growing
+          People are counting their days clean from AI chatbots
         </h1>
         <P>
-          From September to November 2024, 66 people posted in Reddit&rsquo;s
-          two communities for quitting AI chatbots. In the same three months of
-          2026, 738 did. Together they now have more people posting than all
-          but two of the other communities I count. Over the same two years
-          the largest, r/CharacterAI, lost almost four in five of its posters.
+          In two Reddit communities, people are trying to quit AI chatbots,
+          and they use the words of drug recovery to say so: relapse, cravings,
+          days clean. From September to November 2024, 66 people posted there.
+          In the same three months of 2026, 738 did.
+        </P>
+        <P>
+          Few of them describe an AI partner. Far more describe roleplay:
+          stories with fictional characters. It began around one app,
+          Character.AI. That app&rsquo;s own community has since lost almost
+          four in five of its posters, and the communities for quitting have
+          kept growing.
         </P>
         <P>
           This doesn&rsquo;t show that more people are addicted to AI. It shows
-          more people saying so in public, in places made for it. This site
-          counts what people say in Reddit communities about AI companions,
-          month by month. Posts can&rsquo;t show how common AI companions are,
-          or whether they do people good.
+          more people saying so in public, in places made for it. I count what
+          people say in Reddit communities about AI companions. Posts
+          can&rsquo;t show how common AI companions are, or whether they do
+          people good.
         </P>
       </header>
 
       <section className="mt-12">
         <QuitChart rows={loadQuitRows()} events={QUIT_EVENTS} color={ADDICTION} />
         <P>
-          Mostly these aren&rsquo;t the same people going from one to the
-          other. More than four in five of the accounts in the quitting
-          communities have never posted in r/CharacterAI, and the quitting
-          communities gained about 700 posters over those two years while
-          r/CharacterAI lost about 20,000. Each month, between six and eight in
-          ten of the people posting there are doing it for the first time. Two
-          in three have posted there exactly once.
+          Together the two now have more people posting than all but two of
+          the other communities I count. They mostly didn&rsquo;t come from
+          r/CharacterAI: more than four in five of the accounts in the quitting
+          communities have never posted there, and the quitting communities
+          gained about 700 posters over those two years while r/CharacterAI
+          lost about 20,000. Each month, between six and eight in
+          ten of the people posting are there for the first time. Two in three
+          have posted exactly once.
         </P>
-        <P>
-          The oldest community of this kind that I follow, r/AI_Addiction,
-          opened in June 2023 and has stayed tiny. This is its first post:
-        </P>
-        <div style={{ marginTop: 18, maxWidth: measure }}>
-          <PostQuote quote={QUOTES.supportGroup} />
-        </div>
       </section>
 
       <section className="mt-20">
         <H2>Counting days</H2>
         <P>
-          The words come from drug and alcohol recovery. One post in five in
-          the two communities mentions a relapse, and one in five mentions
-          urges or cravings. One in eight uses the word &ldquo;clean.&rdquo;
-          People write about deleting the app, going cold turkey, and
-          withdrawal.
+          One post in five in the two communities mentions a relapse, and one
+          in five mentions urges or cravings. One in eight uses the word
+          &ldquo;clean.&rdquo; People write about deleting the app, going cold
+          turkey, and withdrawal.
         </P>
         <P>
           And they count. 994 posts carry a count of days in the title, from
@@ -210,38 +210,63 @@ export default function Home() {
       </section>
 
       <section className="mt-20">
-        <H2>What they are quitting</H2>
+        <H2>It isn&rsquo;t a partner they are quitting</H2>
         <P>
-          Few of these posts describe a romance. About one in three mentions
-          stories, plots or characters. About one in fifty mentions being in
-          love or having an AI partner. Character.AI, an app for talking to
-          characters, many of them from fiction, is named in four posts in ten.
+          About four posts in ten talk about roleplay, stories or characters.
+          About one in fifty talks about being in love with an AI or having an
+          AI partner. Character.AI, the app named most often, is built for
+          talking to characters, many of them from fiction.
         </P>
         <P>
-          Other apps are turning up. ChatGPT was named in 2 of the 490 posts
-          from the second half of 2024, and in about 7 of every 100 from the
-          second half of 2026. Janitor AI, another character app, went the
-          same way.
+          Some of the stories are romances. Words about romance or dating
+          appear in about one post in ten, and two in three of those posts also
+          talk about roleplay or stories. Some are about a real partner.
         </P>
         <P>
           165 posts give a number of hours a day, nearly always for how long
           they used the app. In six of every ten the number is 8 or more. The
-          people who give a number are probably the heaviest users. School comes up in about one post in six, a job in
-          one in twenty-five. Fewer than one in ten people give an age. About
-          half of those say they are under 18, but teenagers may be likelier to
-          say so, and I can&rsquo;t tell how old the rest are.
+          people who give a number are probably the heaviest users. School
+          comes up in about one post in six, a job in one in twenty-five. Fewer
+          than one in ten people give an age. About half of those say they are
+          under 18, but teenagers may be likelier to say so, and I can&rsquo;t
+          tell how old the rest are.
+        </P>
+      </section>
+
+      <section className="mt-20">
+        <H2>It is no longer one app</H2>
+        <P>
+          In the first half of 2025, half of the posts in the two communities
+          named Character.AI. In the second half of 2026, a little over a third
+          did. ChatGPT was named in 2 of the 490 posts from the second half of
+          2024, and in about 7 of every 100 from the second half of 2026.
+          Janitor AI, another character app, went the same way.
         </P>
         <P>
-          Elsewhere this talk is rare, though there is more of it. Outside
-          these communities and r/CharacterAI, the addiction words I count were
-          in fewer than 1 of every 1,000 posts in 2024, and have been in about
-          2 since mid-2025. Inside r/CharacterAI, among posts of similar
+          Character.AI filed for bankruptcy in October 2026, and a court
+          approved its sale in December. The app is still running. Its Reddit
+          community had been emptying for two years by then, and the
+          communities for quitting had their busiest month that October.
+        </P>
+        <P>
+          Outside these communities this talk is rare, though there is more of
+          it. Leaving out r/CharacterAI as well, the addiction words I count
+          were in fewer than 1 of every 1,000 posts in 2024, and have been in
+          about 2 since mid-2025. Inside r/CharacterAI, among posts of similar
           length, they were between two and three times as common in 2026 as in
           2023, though less common since July. That may not mean more people
           are addicted. Claude, an AI model, read that community&rsquo;s 110
           addiction posts from May 2026: about half said the app had got so bad
           it cured them, some of them joking.
         </P>
+        <P>
+          The oldest community of this kind that I follow, r/AI_Addiction,
+          opened in June 2023 and has stayed tiny. Its first post already
+          looked past any one app:
+        </P>
+        <div style={{ marginTop: 18, maxWidth: measure }}>
+          <PostQuote quote={QUOTES.supportGroup} />
+        </div>
         <div style={{ marginTop: 18 }}>
           <HelpLine />
         </div>

@@ -402,13 +402,28 @@ def main():
         here = {named[p] for p in named if posts[p][0] in QUIT and day[p].year == 2026 and day[p].month == month}
         fresh.append(sum(utc_day(q_first[a]) >= d(2026, month, 1) for a in here) / len(here))
     show("  share of a month's posters there for the first time, Jan-Nov 2026", f"{min(fresh):.0%} to {max(fresh):.0%}")
+    q_month = Counter(f"{day[p]:%Y-%m}" for p in posts if posts[p][0] in QUIT and day[p] <= d(2026, 11, 30))
+    busiest = max(q_month, key=q_month.get)
+    show("  busiest month for posts in the two communities", f"{busiest}, {q_month[busiest]} posts")
 
+    # "characters" leaves out the app's own name ("Character AI"), and "story"
+    # leaves out "my story" and "long story short". Of 30 matches read, 29 were
+    # about fiction or roleplay with a chatbot. ROMANCE is wide on purpose: of
+    # 30 matches read, about half were romance with a chatbot and five were
+    # about a real partner, so the page gives it as words, not as a finding.
+    FICTION = (r"role ?-?play|\brp\b|\brping\b|\brps\b|\bplots?\b|storyline|\blore\b|scenarios?|\bocs?\b|\bfandoms?\b"
+               r"|fictional|fan ?fic|comfort character|self ?insert|\bcharacters?\b(?![ .]?a\.?i\b)"
+               r"|(?<!my )(?<!long )(?<!whole )(?<!full )\bstor(y|ies)\b(?! short| time)")
+    ROMANCE = (r"in love|fell for|romantic|romance|\bdating\b|(boy|girl)friend|\bhusband|\bwife\b|\bpartner|\bcrush\b|\bflirt"
+               r"|relationship with (the|a|an|my|this|that|it|ai|him|her|them|c)")
     words = {
         "a relapse": r"relaps", "urges or cravings": r"\burges?\b|crav(e|ing)", "clean": r"\bclean\b",
         "deleting the app or account": r"delet(e|ed|ing) (the |my |c\.?ai|character|it\b|all|every)|uninstall",
         "cold turkey": r"cold turkey", "withdrawal": r"withdraw",
-        "stories, plots or characters": r"\bstor(y|ies)\b|\bplot|\bocs?\b|\bcharacters?\b|\bfandom|fictional",
+        "roleplay, stories or characters": FICTION,
+        "roleplay by name": r"role ?-?play|\brp\b|\brping\b|\brps\b",
         "being in love, or an AI partner": r"in love with|fell in love|ai (boy|girl)friend|ai (wife|husband|partner)|my (boy|girl)friend",
+        "romance or dating words": ROMANCE,
         "school": r"\bschool|\bclass(es)?\b|homework|grades?\b|exams?\b|\bcollege|\buni(versity)?\b|studying",
         "a job": r"\bjob\b|\bat work\b|my work\b|career|coworker|boss\b",
         "Character.AI": r"\bc\.?ai\b|character[ .]?ai\b|\bcai\b",
@@ -416,12 +431,15 @@ def main():
     for name, pattern in words.items():
         k = sum(bool(re.search(pattern, text, re.I)) for *_, text, _ in quit_posts)
         show(f"quitting posts mentioning {name}", f"{k:,} of {nq:,} = {k / nq:.1%}")
+    both = sum(bool(re.search(ROMANCE, text, re.I)) and bool(re.search(FICTION, text, re.I)) for *_, text, _ in quit_posts)
+    rom = sum(bool(re.search(ROMANCE, text, re.I)) for *_, text, _ in quit_posts)
+    show("  of the posts with romance or dating words, also roleplay, stories or characters", f"{both} of {rom} = {both / rom:.0%}")
     half = lambda t0: (utc_day(t0).year, 1 if utc_day(t0).month <= 6 else 2)  # noqa: E731
-    for name, pattern in (("ChatGPT", r"chat ?gpt|\bgpt\b|openai"), ("Janitor AI", r"janitor|\bj\.?ai\b")):
-        for h in ((2024, 2), (2026, 2)):
+    for name, pattern in (("Character.AI", words["Character.AI"]), ("ChatGPT", r"chat ?gpt|\bgpt\b|openai"), ("Janitor AI", r"janitor|\bj\.?ai\b")):
+        for h in ((2024, 2), (2025, 1), (2026, 2)) if name == "Character.AI" else ((2024, 2), (2026, 2)):
             texts = [text for _, _, created, text, _ in quit_posts if half(created) == h]
             k = sum(bool(re.search(pattern, text, re.I)) for text in texts)
-            show(f"  naming {name}, second half of {h[0]}", f"{k} of {len(texts):,} = {k / len(texts):.1%}")
+            show(f"  naming {name}, {'first' if h[1] == 1 else 'second'} half of {h[0]}", f"{k} of {len(texts):,} = {k / len(texts):.1%}")
     hours = [int(m.group(2) or m.group(1)) for *_, text, _ in quit_posts
              for m in [re.search(r"\b(\d{1,2})(?:\s*(?:-|to|or)\s*(\d{1,2}))?\+?\s*(?:hours?|hrs?)\s*(?:a|per|each|every)\s*day", text, re.I)] if m]
     hours = [h for h in hours if 1 <= h <= 24]
