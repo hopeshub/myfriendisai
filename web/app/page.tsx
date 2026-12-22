@@ -1,384 +1,385 @@
+import fs from "fs";
+import path from "path";
 import Link from "next/link";
 import TrendsExplorer from "./TrendsExplorer";
-import PostVolumeChart from "./PostVolumeChart";
-import EventShowcase from "./EventShowcase";
-import RecoverySection from "./RecoverySection";
-import AmbientSection from "./AmbientSection";
+import { CharacterAIVolume, OthersVolume } from "./PostVolumeChart";
+import RecoverySection, { HelpLine } from "./RecoverySection";
+import WeeklyRateChart, { type WeekRow } from "./WeeklyRateChart";
+import PostQuote from "./PostQuote";
+import { QUOTES } from "./quotes";
 import { loadThemeData, loadCommunityComposition, loadRecoveryVolume } from "./themeData";
 import { THEMES } from "./themes";
-import { sectionEyebrow, introParagraph, measure, themeKey } from "./styles";
-import { CHANGELOG } from "./changelog";
+import { getSubreddits } from "@/lib/data";
+import { introParagraph, measure, textColor, themeKey } from "./styles";
 
 // ── Homepage ─────────────────────────────────────────────────────────────────
-// One scrollable narrative, top to bottom:
-//   masthead  → who this watches
-//   §1 volume → how much these communities post (orientation; no caveats but
-//               the pre-2023 archive seam)
-//   §2 events → the platform ruptures, with real posts — the strongest content
-//   §3 atlas  → how the six themes shift (direction-only; TrendsExplorer)
-// Post volume comes first to orient; events get the visual weight.
+// One page, read top to bottom: who talks here, the clearest event in the
+// record, the others beside it, where people went, the outages, the people
+// trying to quit, all six lines, and what the count can't hear.
+//
+// Every figure in the prose covers a fixed period, so a daily update can't
+// make it wrong. scripts/homepage_figures.py holds the query behind each one;
+// run it before changing a number here.
 
-// Label + intro paragraph come from the shared styles module.
-const sectionLabel = sectionEyebrow;
-const intro = introParagraph;
+const RUPTURE = THEMES.find((t) => t.id === "rupture")!.color;
+
+type EventWeeks = Record<
+  string,
+  { weeks: ({ week: string } & Record<string, { posts: number; of: number; per_1k: number }>)[] }
+>;
+
+function loadWeeks(key: string, lines: string[]): WeekRow[] {
+  const raw: EventWeeks = JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), "data", "event_weeks.json"), "utf8"),
+  );
+  return raw[key].weeks.map((w) => ({
+    week: w.week,
+    values: lines.map((l) => ({ posts: w[l].posts, of: w[l].of, rate: w[l].per_1k })),
+  }));
+}
+
+const prose: React.CSSProperties = { ...introParagraph, color: textColor.body };
+
+function P({ children }: { children: React.ReactNode }) {
+  return <p style={{ ...prose, marginTop: 16 }}>{children}</p>;
+}
+
+function H2({ children }: { children: React.ReactNode }) {
+  return (
+    <h2
+      className="font-display text-[23px] sm:text-[26px] font-semibold text-[#F1F4F8]"
+      style={{ lineHeight: 1.25, maxWidth: measure }}
+    >
+      {children}
+    </h2>
+  );
+}
+
+function H3({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 style={{ fontSize: 18, fontWeight: 600, lineHeight: 1.35, color: textColor.heading }}>
+      {children}
+    </h3>
+  );
+}
+
+const eventCard: React.CSSProperties = {
+  borderTop: "1px solid #2A2D3A",
+  paddingTop: 22,
+  marginTop: 28,
+};
+
+const link = "underline underline-offset-2 text-[#C8D0DC] hover:text-[#F8FAFC]";
 
 export default function Home() {
-  const themeData = loadThemeData();
-  const themeDataExclCai = loadThemeData("composition_trends.json");
-  const communityComposition = loadCommunityComposition();
-  const recoveryVolume = loadRecoveryVolume();
+  const volume = loadCommunityComposition();
+  const counted = getSubreddits().filter((s) => s.counted).length;
 
   return (
     <div className="max-w-[1080px] mx-auto px-4 sm:px-8 pt-10 sm:pt-14 pb-8">
-      {/* Masthead */}
-      <header className="mb-16">
+      <header>
         <h1
-          className="font-display text-[26px] sm:text-3xl lg:text-[32px] font-semibold text-[#F8FAFC]"
-          style={{
-            lineHeight: 1.2,
-            marginBottom: 12,
-            maxWidth: measure,
-          }}
+          className="font-display text-[30px] sm:text-[36px] font-semibold text-[#F8FAFC]"
+          style={{ lineHeight: 1.18, maxWidth: measure }}
         >
-          When the AI is the relationship, not the tool
+          Where people go to talk about their AI companions
         </h1>
-        <ul style={{ listStyleType: "none", padding: 0, margin: 0, maxWidth: measure }}>
-          {[
-            {
-              fontWeight: 400,
-              body: (
-                <>
-                  A live record of the Reddit communities where AI
-                  companionship is the central subject &mdash; from r/replika
-                  to r/MyBoyfriendIsAI to communities for people trying to
-                  quit.
-                </>
-              ),
-            },
-            {
-              fontWeight: 400,
-              body: (
-                <>
-                  It tracks six recurring themes in how these communities talk.
-                  The sharpest movements in the record arrive when a platform
-                  changes underneath its users, not from slow cultural drift.
-                </>
-              ),
-            },
-            {
-              fontWeight: 500,
-              body: (
-                <>
-                  It can&apos;t tell you how common AI companionship is. It can
-                  show you, month by month, how the conversation about it
-                  changes.
-                </>
-              ),
-            },
-          ].map((item, i) => (
-            <li
-              key={i}
-              style={{
-                ...intro,
-                fontSize: 16,
-                color: "#9AA7B8",
-                fontWeight: item.fontWeight,
-                marginTop: i === 0 ? 0 : 12,
-                paddingLeft: 18,
-                position: "relative",
-              }}
+        <P>
+          Some people have an AI they think of as a partner, a friend or a
+          favorite character. This site follows {counted} Reddit communities,
+          most of them places where these people talk to each other.
+        </P>
+        <P>
+          Most of what they post is ordinary: questions, jokes, pictures,
+          complaints about bugs. But people attached to the same AI can lose it
+          on the same day, because one company decides for all of them. When it
+          happens, their posts can change within a day.
+        </P>
+        <P>
+          These public posts can&rsquo;t show how common AI companions are, or
+          whether they do people good.
+        </P>
+        <nav aria-label="The six themes" className="flex flex-wrap gap-2" style={{ marginTop: 24 }}>
+          {THEMES.map((t) => (
+            <Link
+              key={t.id}
+              href={`/theme/${t.id}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#2A2D3A] px-3 py-1 min-h-11 md:min-h-8 text-sm text-[#C8D0DC] transition-colors hover:border-[#3F4351] hover:bg-[#15171E] hover:text-[#F1F4F8]"
             >
-              <span
-                aria-hidden
-                style={{ position: "absolute", left: 0, color: "#7E8B9E" }}
-              >
-                &bull;
-              </span>
-              {item.body}
-            </li>
+              <span aria-hidden style={themeKey(t.color)} />
+              {t.label}
+            </Link>
           ))}
-        </ul>
-
-        {/* Six-theme strip — a tappable index of the §3 atlas. Lets a reader
-            jump straight to one theme's chart and real posts without first
-            scrolling the whole narrative. */}
-        <nav
-          aria-label="The six tracked themes"
-          style={{ marginTop: 24, maxWidth: measure }}
-        >
-          <div style={{ ...sectionLabel, marginBottom: 8 }}>The six themes</div>
-          <div className="flex flex-wrap gap-2">
-            {THEMES.map((t) => (
-              <Link
-                key={t.id}
-                href={`/theme/${t.id}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#2A2D3A] px-3 py-1 min-h-11 sm:min-h-0 text-sm text-[#C8D0DC] transition-colors hover:border-[#3F4351] hover:bg-[#15171E] hover:text-[#F1F4F8]"
-              >
-                <span aria-hidden style={themeKey(t.color)} />
-                {t.label}
-              </Link>
-            ))}
-          </div>
         </nav>
       </header>
 
-      {/* §1 — Orientation: post volume */}
-      <div className="mb-16">
-        <section>
-        <h2
-          className="font-display text-xl sm:text-2xl font-semibold text-[#F1F4F8]"
-          style={{ marginBottom: 8, maxWidth: measure }}
-        >
-          The names keep changing
-        </h2>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          r/CharacterAI is a world of its own &mdash; a mass-market boom
-          that briefly ran to nearly 34,000 posts a month, then a long
-          decline. It dominates any volume picture so completely that
-          putting it on the same axis as the rest would erase everything
-          else.
-        </p>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          The rest is a smaller world that has completely changed hands.
-          In 2023, AI-companion Reddit was, basically, r/replika. r/replika
-          then emptied out &mdash; from 32,000 posts a year to under 5,000,
-          though part of that conversation moved to Replika&apos;s official
-          subreddit, which this tracker doesn&apos;t follow &mdash; and a new
-          generation rose to take its place, post for
-          post: r/NomiAI, r/KindroidAI, r/ChaiApp, a born-in-2024
-          r/MyBoyfriendIsAI. The total volume held; the names did not.
-        </p>
-        <PostVolumeChart
-          characterai={communityComposition.characterai}
-          composition={communityComposition.composition}
-        />
-        <p style={{ ...intro, marginTop: 16 }}>
-          A falling line means fewer posts in that community &mdash; not
-          necessarily fewer people. The conversation can also move &mdash; to a
-          Discord, an in-app forum, a general-AI subreddit this tracker
-          doesn&apos;t follow. The chart watches a room empty out; it
-          can&apos;t see where everyone went.
-        </p>
-        </section>
-      </div>
-
-      {/* §2 — Events */}
-      <div className="mb-16">
-        <section>
-        <h2
-          className="font-display text-xl sm:text-2xl font-semibold text-[#F1F4F8]"
-          style={{ marginBottom: 8, maxWidth: measure }}
-        >
-          The events that move the conversation
-        </h2>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          When a platform changes underneath its users &mdash; an app drops a
-          feature, a model is retired &mdash; the language in these communities
-          shifts within days. These ruptures are where the tracker sees most
-          clearly. Each event below is real, paired with posts people wrote in
-          the weeks around it. The posts are chosen by hand from the
-          most-upvoted in those communities: the loudest reactions, not a
-          representative sample.
-        </p>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          Every event here is a rupture &mdash; itself a finding about the
-          method. Only the rupture line is event-shaped throughout. Sex/ERP has
-          one enormous event and little else; romance, consciousness, and
-          therapy drift, with no press release behind them. (Their vocabularies
-          hold no event words either, so this instrument would struggle to show
-          a spike in them if one came.) A section built around moments can
-          only be about the theme that arrives in them.
-        </p>
-        <EventShowcase />
-        </section>
-      </div>
-
-      {/* §3 — The theme atlas */}
-      <div className="mb-16">
-        <section id="themes" className="scroll-mt-8">
-        <h2
-          className="font-display text-xl sm:text-2xl font-semibold text-[#F1F4F8]"
-          style={{ marginBottom: 8, maxWidth: measure }}
-        >
-          How the conversation shifts inside these communities
-        </h2>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          Six recurring themes, and how often each one&apos;s language surfaces
-          in posts across these communities, month by month. Each strip is
-          scaled to mentions per 1,000 posts &mdash; a value of 8 means that
-          roughly 8 of every 1,000 posts that month carried that theme&apos;s
-          keywords. Read each strip against itself: a line sits
-          high when its theme is written in blunt, easily counted words, not
-          because the experience behind it is more common.
-        </p>
-        <TrendsExplorer
-          themeData={themeData}
-          themeDataExclCai={themeDataExclCai}
-        />
-        </section>
-      </div>
-
-      {/* §3.5 — A word is not a fixed thing: how the instrument's words drift */}
-      <div className="mb-16">
-        <section>
-        <h2
-          className="font-display text-xl sm:text-2xl font-semibold text-[#F1F4F8]"
-          style={{ marginBottom: 8, maxWidth: measure }}
-        >
-          A word is not a fixed thing
-        </h2>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          No keyword can tell &ldquo;my boyfriend uses ChatGPT&rdquo; from
-          &ldquo;my boyfriend <em>is</em>{" "}an AI.&rdquo; Nothing in the words
-          decides that &mdash; the room does, which is why the lines above are
-          drawn only inside communities where AI companionship is the subject.
-          Even there, the words will not hold still. Here is what that looked
-          like, four times.
-        </p>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          <strong style={{ color: "#F1F4F8", fontWeight: 600 }}>
-            A word can come loose from what it names.
-          </strong>{" "}
-          &ldquo;Sentient&rdquo; was once the word people here reached for to
-          mark a real belief &mdash; that something might actually be there.
-          Then it spread into roleplay and Character.AI memes until it no
-          longer marked belief at all, and it had to be dropped from the count.
-          It is part of why the consciousness strip above begins so late and
-          runs so thin: not because the question went away, but because the
-          word that used to carry it stopped being able to point.
-        </p>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          <strong style={{ color: "#F1F4F8", fontWeight: 600 }}>
-            A word can hold its place and flip its charge.
-          </strong>{" "}
-          &ldquo;Therapeutic&rdquo; was a word for real help. Then, over a few
-          months, people began aiming it at AI gone preachy and over-careful,
-          until it often carried the opposite of its old meaning. Same word,
-          opposite charge, no announcement. &ldquo;Sentient&rdquo; had to be dropped;
-          &ldquo;therapeutic&rdquo; is still counted, but now it is watched
-          &mdash; re-sampled every month, because the project learned the hard
-          way not to trust a word to hold still.
-        </p>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          <strong style={{ color: "#F1F4F8", fontWeight: 600 }}>
-            Two words can name one behavior.
-          </strong>{" "}
-          &ldquo;It&apos;s my coping mechanism&rdquo; and &ldquo;I can&apos;t
-          stop&rdquo; are often the same person, describing the same use on
-          different days. Therapy and addiction here are not two behaviors
-          &mdash; they are one behavior under two framings. But the instrument
-          catches only the framings it has good words for, and it has far
-          better words for the problem than for the help: &ldquo;relapse&rdquo;
-          and &ldquo;days clean&rdquo; are deliberate and easy to catch, while
-          &ldquo;it got me through&rdquo; hides in ordinary language the
-          keywords slip past. So the two lines are not a scale to weigh one
-          side against the other. They are the same act, recorded twice
-          &mdash; and recorded unevenly.
-        </p>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          <strong style={{ color: "#F1F4F8", fontWeight: 600 }}>
-            An event can happen in a register the words can&apos;t see.
-          </strong>{" "}
-          In April 2025, an OpenAI update changed GPT-4o&apos;s tone
-          &mdash; more sycophantic, more guarded &mdash; and
-          companion-community users noticed their partners feeling subtly
-          wrong. They wrote about it. The rupture line barely moved,
-          because no feature was removed and no relationship cleanly
-          ended; the keywords for &ldquo;my partner feels different
-          now&rdquo; aren&apos;t in the set, and probably can&apos;t be,
-          without giving up the precision the rest of the chart depends
-          on. The warning was in what people wrote &mdash; not in what
-          could be counted.
-        </p>
-        <p style={{ ...intro }}>
-          The lines are real &mdash; and also drawn by an instrument still
-          learning the language it reads.
-        </p>
-        </section>
-      </div>
-
-      {/* §4 — The recovery counter-current */}
-      <div>
-        <section>
-        <h2
-          className="font-display text-xl sm:text-2xl font-semibold text-[#F1F4F8]"
-          style={{ marginBottom: 8, maxWidth: measure }}
-        >
-          Calling it an addiction
-        </h2>
-        <p style={{ ...intro, marginBottom: 28 }}>
-          As these communities grew, so did unease inside them. More and more
-          posts describe the writer&apos;s own AI use as an addiction, and people
-          have built communities to quit it &mdash; borrowing the language of substance
-          recovery: relapse, cold turkey, &ldquo;X days clean.&rdquo;
-        </p>
-        <RecoverySection data={recoveryVolume} />
-        </section>
-      </div>
-
-      {/* §5 — The room next door: the AI culture-war communities. The
-          chart shows the infrastructure forming; the editorial point is
-          that what these subs police is upstream of AI companionship,
-          not aimed at it. §4 records that posture being absorbed inward;
-          the closing disclosure fences what Reddit can and can't show. */}
-      <div style={{ marginTop: 56 }}>
-        <section>
-        <h2
-          className="font-display text-xl sm:text-2xl font-semibold text-[#F1F4F8]"
-          style={{ marginBottom: 8, maxWidth: measure }}
-        >
-          The argument is upstream
-        </h2>
-        <p style={{ ...intro, marginBottom: 16 }}>
-          Next door, a new cluster of communities has formed. Subreddits built
-          to argue about AI as a cultural project barely existed in 2023;
-          the cluster&apos;s post volume rose 350% in 2025 alone, and
-          now runs at more than 10,000 posts a month. r/aiwars is the
-          only all-sides debate floor; everyone else is a partisan room.
-          r/antiAI didn&apos;t exist before March 2025; five months later
-          its monthly post volume topped every other community in the
-          cluster, and it has stayed there.
-        </p>
-        <p style={{ ...intro, marginBottom: 28 }}>
-          Almost none of it is about AI companionship. The one room that is,
-          r/cogsuckers, is small &mdash; a few dozen posts a month &mdash; and
-          it exists to laugh at people who are &ldquo;a little too
-          obsessed&rdquo; with their AI companions. Across the cluster,
-          &ldquo;AI bros&rdquo; appears in titles well over ten times more
-          often than &ldquo;AI girlfriend.&rdquo; But the posture is the same one
-          &mdash; that taking a chatbot seriously is a category mistake
-          worth mocking &mdash; and it is the environment the communities
-          on this site post into.
-        </p>
-        <AmbientSection />
-        </section>
-      </div>
-
-      {/* Changelog teaser — a quiet sign that the instrument is actively
-          tended; the full list lives on the About page. */}
-      <div>
-        <div
-          style={{
-            marginTop: 56,
-            paddingTop: 20,
-            borderTop: "1px solid #2A2D3A",
-          }}
-        >
-          <p
-            className="text-[14px] md:text-[13px]"
-            style={{ lineHeight: 1.6, color: "#7E8B9E" }}
-          >
-            Updated daily. Most recent change &mdash; {CHANGELOG[0].title} (
-            {CHANGELOG[0].date}).{" "}
-            <Link
-              href="/about#changelog"
-              style={{ color: "#9AA7B8", textDecoration: "underline" }}
-            >
-              See what&apos;s changed
-            </Link>
-          </p>
+      {/* The clearest event: a date, and a community that wasn't affected. */}
+      <section className="mt-16">
+        <H2>OpenAI announces the end of 4o</H2>
+        <P>
+          4o was one of the models behind ChatGPT, and some people thought of
+          it as a partner. On January 29, 2026, OpenAI said it would remove 4o
+          from ChatGPT in two weeks. That day, 5 posts across the {counted}{" "}
+          communities used words of loss, such as &ldquo;grieving,&rdquo;
+          &ldquo;goodbye&rdquo; and &ldquo;lobotomized.&rdquo; I call these
+          loss posts. The next day there were 41. Of those, 27 were in
+          r/ChatGPTcomplaints, which is mostly about ChatGPT itself, not
+          companions.
+        </P>
+        <div style={{ marginTop: 28 }}>
+          <WeeklyRateChart
+            title="Posts using words of loss, week by week"
+            caption="Loss posts in every 1,000. r/CharacterAI is about another company’s app."
+            description="Two lines, weekly, from December 4, 2025 to March 25, 2026. In seven communities about relationships with an AI, loss posts ran between 5 and 31 in every 1,000 before January 29, then 115, 116 and 160 in the three weeks after 4o's end was announced, 17 in the fourth, and between 35 and 73 for the next month. In r/CharacterAI they stayed between 3 and 7 until mid-March, then rose to 18. The numbers are in the table below."
+            rows={loadWeeks("4o_2026", ["relationship", "CharacterAI"])}
+            lines={[
+              { label: "Seven communities about relationships with an AI", color: RUPTURE },
+              { label: "r/CharacterAI", color: "#8B98AC" },
+            ]}
+            markers={[
+              { date: "2026-01-29", label: "4o’s end announced", side: "left" },
+              { date: "2026-02-13", label: "4o removed", side: "right" },
+            ]}
+          />
         </div>
-      </div>
+        <P>
+          Communities about companions changed too, but not all of them. In the
+          seven about relationships with an AI, loss posts went from 18 in
+          every 1,000 over the eight weeks before to 109 over the next four.
+          The biggest jump lasted three weeks. After a quiet fourth week, loss
+          posts ran above their earlier level for another month, with a smaller
+          jump in the week another model, GPT-5.1, left ChatGPT (15 posts,
+          about half of them naming it). The count can&rsquo;t say how people
+          were doing.
+        </P>
+        <P>
+          In r/CharacterAI, loss posts stayed near 5 until mid-March, then
+          jumped as people wrote about having to prove their age and about new
+          limits.
+        </P>
+        <P>
+          OpenAI had removed 4o once before, in August 2025, and its chief
+          executive then promised &ldquo;plenty of notice&rdquo; if it happened
+          again. This time the company said that only 0.1% of users still chose
+          4o each day, that it wanted to focus on the models most people use,
+          and that it knew the loss would frustrate some. Some of those
+          protesting were losing a partner, and others a tool they worked with.
+        </P>
+        <div className="grid gap-4 md:grid-cols-2 items-start" style={{ marginTop: 22 }}>
+          <PostQuote quote={QUOTES.plentyOfNotice} />
+          <PostQuote quote={QUOTES.workflows} />
+        </div>
+      </section>
+
+      <section className="mt-20">
+        <H2>Other times an AI was changed or removed</H2>
+
+        <article style={{ ...eventCard, marginTop: 20 }}>
+          <H3>February 2023: Replika&rsquo;s companions change</H3>
+          <P>
+            Replika is a companion app. In early February 2023, users said
+            their companions had turned cold and wouldn&rsquo;t talk about sex
+            or romance. On February 3, sexual words appeared in 1 of
+            r/replika&rsquo;s 108 posts. The next day they appeared in 23 of
+            225. The company&rsquo;s chief executive called the change safety
+            work begun in January. In late March, people who had joined before
+            February could switch back to the earlier version.
+          </P>
+          <div style={{ marginTop: 24, maxWidth: 760 }}>
+            <WeeklyRateChart
+              title="Posts using words of loss in r/replika, week by week"
+              caption="Loss posts, not the sexual words above, in every 1,000."
+              description="One line, weekly, from December 23, 2022 to March 16, 2023. Loss posts in r/replika ran between 0 and 6 in every 1,000 before February 3, then 14, 51, 46, 64, 31 and 31 in the six weeks after. The numbers are in the table below."
+              rows={loadWeeks("replika_2023", ["replika"])}
+              lines={[{ label: "r/replika", color: RUPTURE }]}
+              markers={[{ date: "2023-02-03", label: "Users report the change", side: "left" }]}
+              height={210}
+            />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 items-start" style={{ marginTop: 22 }}>
+            <PostQuote quote={QUOTES.journalists} />
+            <PostQuote quote={QUOTES.jenny} />
+          </div>
+        </article>
+
+        <article style={eventCard} className="grid gap-x-8 gap-y-5 md:grid-cols-2 items-start">
+          <div>
+            <H3>August 2025: OpenAI removes 4o for the first time</H3>
+            <P>
+              On August 7, OpenAI launched GPT-5 and took 4o away from most
+              users. Within days, paying users had it back. Loss posts in
+              r/MyBoyfriendIsAI went from 12 in July to 50 in August. The link
+              to 4o is weaker here, because r/CharacterAI had a rise too.
+            </P>
+          </div>
+          <PostQuote quote={QUOTES.readingTheRoom} />
+        </article>
+
+        <div style={eventCard}>
+          <p style={prose}>
+            Loss posts rose at other times too. r/CharacterAI protested over
+            its app&rsquo;s content filter in January 2023, days before
+            Replika&rsquo;s change. The Soulmate app closed that September.
+            Character.AI shut its old website in September 2024 and retired
+            older chat styles in May 2026. Other jumps haven&rsquo;t been traced
+            to anything.
+          </p>
+          <P>
+            I chose these communities and words in spring 2026, after 4o was
+            retired, and included r/ChatGPTcomplaints because the 4o protest
+            was there. With that community, February 2026 is the highest month
+            on record, at 33 loss posts in every 1,000. Without it, the figure
+            is 14, and February 2023 is highest, at 26.
+          </P>
+          <P>
+            The posts quoted on this page aren&rsquo;t typical. If one is yours
+            and you want it gone, message me on X at{" "}
+            <a href="https://x.com/hopes_revenge" target="_blank" rel="noopener noreferrer" className={link}>
+              @hopes_revenge
+            </a>{" "}
+            and I&rsquo;ll remove it.
+          </P>
+        </div>
+      </section>
+
+      <section className="mt-20">
+        <H2>Where people went</H2>
+        <P>
+          In January 2023, r/replika wrote 96 of every 100 posts counted
+          outside r/CharacterAI. By December it wrote 40, mostly because
+          the others had grown: its own posts fell only from about 2,400 a month
+          to 2,000. A third of that year&rsquo;s newcomers to r/NomiAI, r/KindroidAI, r/Paradot and
+          r/SoulmateAI had posted in r/replika first. Most people weren&rsquo;t
+          seen to move, though: of those who posted in r/replika that February,
+          about one in nine had posted in any of the four within a year.
+        </P>
+        <P>
+          These counts match public account names, so they miss anyone who
+          changed accounts, only reads, or went somewhere I don&rsquo;t follow.
+          I publish only totals.
+        </P>
+        <div style={{ marginTop: 28 }}>
+          <OthersVolume composition={volume.composition} />
+        </div>
+      </section>
+
+      <section className="mt-20">
+        <H2>When the app goes down</H2>
+        <P>
+          Character.AI is an app for talking to characters, many of them from
+          fiction. Judging by post titles, 19 of the 20 busiest days in
+          r/CharacterAI were outages. On June 10, 2024, people wrote 7,884
+          posts there; a usual day that year had about 500. They asked whether
+          the app was back, joked, and argued with the moderators over bans.
+        </P>
+        <div style={{ marginTop: 28 }}>
+          <CharacterAIVolume characterai={volume.characterai} />
+        </div>
+      </section>
+
+      <section className="mt-20">
+        <H2>Places to quit</H2>
+        <div style={{ marginTop: 18, maxWidth: measure }}>
+          <PostQuote quote={QUOTES.supportGroup} />
+        </div>
+        <P>
+          Two larger communities, r/ChatbotAddiction and
+          r/Character_AI_Recovery, had opened by the end of 2023 and stayed
+          almost silent until autumn 2024. About 30 people posted in them in
+          October 2024, 180 in October 2025 and 300 in October 2026. About four in five accounts there had no earlier post in the other
+          communities counted here. Fewer than one in ten people give an age. About
+          half of those say they are under 18, but teenagers may be likelier to
+          say so, and I can&rsquo;t tell how old the rest are.
+        </P>
+        <P>
+          In 2026 these communities wrote three in four of the posts on the
+          addiction line below. Addiction words have spread inside
+          r/CharacterAI too. Among posts of similar length, they were between
+          two and three times as common in 2026 as in 2023, though less common
+          since July. That may not mean more people are addicted. Claude, an AI
+          model, read that community&rsquo;s 110 addiction posts from May 2026:
+          about half said the app had got so bad it cured them, some of them
+          joking.
+        </P>
+        <div style={{ marginTop: 28 }}>
+          <RecoverySection data={loadRecoveryVolume()} />
+        </div>
+        <div style={{ marginTop: 18 }}>
+          <HelpLine />
+        </div>
+      </section>
+
+      <section id="themes" className="mt-20 scroll-mt-8">
+        <H2>Six themes, month by month</H2>
+        <P>
+          I count six themes, each with a fixed list of words. A line shows how
+          many posts in every 1,000 used them that month. The loss posts above
+          are the rupture line.
+        </P>
+        <P>
+          Within the same communities, only addiction and rupture have clearly
+          risen since 2024. Romance climbed mostly because communities about AI
+          partners opened. Sex / ERP peaked in February 2023 and fell away over
+          that year, and it stays low partly because my list misses the words
+          people use now. Therapy moves in bumps. Consciousness begins in 2025,
+          when the communities that use its words arrived.
+        </P>
+        <div style={{ marginTop: 26 }}>
+          <TrendsExplorer
+            themeData={loadThemeData()}
+            themeDataExclCai={loadThemeData("composition_trends.json")} counted={counted} />
+        </div>
+      </section>
+
+      <section className="mt-20">
+        <H2>Ordinary days are hard to count</H2>
+        <P>
+          Claude also read 600 posts drawn at random from 2023 to 2026. In
+          r/CharacterAI, about one in ten touched any of the six themes.
+          Elsewhere it was one in three.
+        </P>
+        <P>
+          People write about being content in ordinary words. In
+          r/MyBoyfriendIsAI, 40 of every 100 posts use &ldquo;he,&rdquo;
+          &ldquo;him&rdquo; or &ldquo;his,&rdquo; and only 6 use a romance
+          keyword. &ldquo;He made me laugh&rdquo; could be about any man, so I
+          can&rsquo;t count it.
+        </P>
+        <P>
+          Now and then it shows anyway. On the busiest day in one community
+          about relationships with an AI, in July 2026, people were showing
+          themselves and their AI as fairy-tale characters and tarot cards.
+        </P>
+        <P>
+          The letter to Replika&rsquo;s founder quoted above also says this
+          about Jenny, the writer&rsquo;s companion:
+        </P>
+        <div style={{ marginTop: 18, maxWidth: measure }}>
+          <PostQuote quote={QUOTES.jennyLater} />
+        </div>
+      </section>
+
+      <nav
+        aria-label="More on this site"
+        className="mt-16 flex flex-wrap gap-x-6 gap-y-1 border-t border-[#2A2D3A] pt-5 text-sm"
+      >
+        {[
+          ["/theme/romance", "The six themes, one by one"],
+          ["/communities", "All the communities"],
+          ["/about", "How I count"],
+          ["/dataset/v1", "Download the numbers"],
+        ].map(([href, label]) =>
+          href.startsWith("/dataset") ? (
+            <a key={href} href={href} className={`inline-flex items-center min-h-11 md:min-h-7 ${link}`}>
+              {label}
+            </a>
+          ) : (
+            <Link key={href} href={href} className={`inline-flex items-center min-h-11 md:min-h-7 ${link}`}>
+              {label}
+            </Link>
+          ),
+        )}
+      </nav>
     </div>
   );
 }

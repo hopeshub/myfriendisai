@@ -1,53 +1,50 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { isStale } from "@/lib/metrics";
 
-type Status = {
-  last_collection: string | null;
-  last_successful_push: string | null;
-  consecutive_push_failures?: number;
-  last_push_error?: string | null;
-};
+// Shown when the newest post in the record is old. It reads the date of the
+// newest POST; it used to read the date the pipeline last ran, which stays
+// fresh through an archive outage because the pipeline still runs every day.
+//
+// Prerendered when the data is already stale at build time, then re-checked
+// against the reader's clock, so it also appears if the site stops rebuilding.
 
-const STALE_DAYS = 2;
-
-export default function StaleDataBanner() {
-  const [ageDays, setAgeDays] = useState<number | null>(null);
-  const [lastRun, setLastRun] = useState<string | null>(null);
+export default function StaleDataBanner({
+  dataThrough,
+  dataThroughLabel,
+  chartsThroughLabel,
+  staleAtBuild,
+}: {
+  /** UTC date of the newest post, "YYYY-MM-DD". */
+  dataThrough: string;
+  dataThroughLabel: string;
+  chartsThroughLabel: string;
+  staleAtBuild: boolean;
+}) {
+  const [stale, setStale] = useState(staleAtBuild);
 
   useEffect(() => {
-    fetch("/status.json", { cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<Status>) : null))
-      .then((d) => {
-        // `last_collection` is the run that produced the data deployed with
-        // this commit. `last_successful_push` is written after the push, so
-        // the published copy always describes the *previous* run and reads a
-        // day stale — use it only as a fallback.
-        const stamp = d?.last_collection ?? d?.last_successful_push;
-        if (!stamp) return;
-        const ms = Date.now() - new Date(stamp).getTime();
-        setAgeDays(Math.floor(ms / 86400000));
-        setLastRun(stamp.slice(0, 10));
-      })
-      .catch(() => {});
-  }, []);
+    // Needs the reader's clock, which the prerendered page can't know.
+    const id = requestAnimationFrame(() => setStale(isStale(dataThrough)));
+    return () => cancelAnimationFrame(id);
+  }, [dataThrough]);
 
-  if (ageDays === null || ageDays < STALE_DAYS) return null;
+  if (!stale) return null;
 
   return (
-    <div
-      role="status"
-      style={{
-        background: "#7f1d1d",
-        color: "#fef2f2",
-        padding: "8px 16px",
-        textAlign: "center",
-        fontSize: 14,
-        lineHeight: 1.4,
-      }}
-    >
-      Data shown is {ageDays} days old — the daily pipeline hasn&apos;t
-      published since {lastRun}.
+    <div role="status" className="border-b border-border">
+      <p
+        className="max-w-[1080px] mx-auto px-4 sm:px-8 py-2 text-sm"
+        style={{ color: "#D4A862", lineHeight: 1.6 }}
+      >
+        Data paused since {dataThroughLabel}. The charts are complete through{" "}
+        {chartsThroughLabel}.{" "}
+        <Link href="/about#data" className="underline underline-offset-2">
+          What happened
+        </Link>
+      </p>
     </div>
   );
 }

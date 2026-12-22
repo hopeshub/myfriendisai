@@ -15,21 +15,14 @@ import {
 import MeasuredChart from "@/app/MeasuredChart";
 import type { AmbientTopPoint, AmbientStackPoint } from "./themeData";
 import { measure } from "./styles";
+import { axisTicks, shortCount } from "@/lib/metrics";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
-// ── §5 ambient-cluster chart ────────────────────────────────────────────────
-// Two stacked panels, modeled on §1. Top: r/aiwars alone — the all-sides
-// debate floor. Bottom: a 7-band stacked composition of the partisan rooms,
-// r/antiAI (the largest band since Aug 2025) at the base. r/trueantiAI,
-// r/ProAI and r/cogsuckers (each at most ~300/mo) are too small to register as
-// bands and are noted in the caption. r/Ai_art_is_not_art (added 2026-11-20)
-// sits directly on r/antiAI: its sky-blue keeps every adjacent pair at least
-// as far apart as before (dataviz validator, dark surface).
-//
-// Coloring is by sub identity (the §1 palette family), NOT by valence — the
-// site doesn't score the culture war. The closer line under the chart lands
-// the editorial point: the broad anti-AI movement is loud about everything
-// except this site's subject.
+// ── Communities that argue about AI: monthly posts ───────────────────────────
+// Two panels, each on its own scale. Top: r/aiwars, which hosts both sides.
+// Bottom: the seven largest one-sided communities, stacked, r/antiAI at the
+// base. r/trueantiAI, r/ProAI and r/cogsuckers are named in the note instead.
+// Colours identify a community; they never encode which side it takes.
 
 const MONTH_NAMES = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -40,25 +33,6 @@ function fmtMonth(m: string): string {
   const [y, mo] = m.split("-");
   return `${MONTH_NAMES[parseInt(mo, 10) - 1]} ${y}`;
 }
-
-function fmtCount(n: number): string {
-  if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k`;
-  return String(n);
-}
-
-// Companionship-discourse density from the 2026-05-20 scoping pass (50-post
-// open-coding per sub). Shown in tooltip as a single italic line under each
-// sub's monthly count — the editorial point that "% on companions" used to
-// carry as a column.
-const COMPANION_DENSITY: Record<string, number> = {
-  antiAI: 6,
-  aiwars: 2,
-  ArtistHate: 2,
-  AIDangers: 6,
-  BetterOffline: 4,
-  FuckAI: 0,
-  DefendingAIArt: 0,
-};
 
 // Top panel — r/aiwars alone. It's the explicit all-sides debate floor,
 // structurally different from the partisan rooms below: not a side, the
@@ -79,7 +53,7 @@ const STACK_BANDS: { key: StackKey; label: string; color: string }[] = [
   { key: "DefendingAIArt",  label: "r/DefendingAIArt",  color: "#7BA98D" }, // sage
   { key: "BetterOffline",   label: "r/BetterOffline",   color: "#C77FA3" }, // pink
   { key: "FuckAI",          label: "r/FuckAI",          color: "#A98FC4" }, // lavender
-  { key: "AIDangers",       label: "r/AIDangers",       color: "#D4A862" }, // amber
+  { key: "AIDangers",       label: "r/AIDangers",       color: "#8E8FE0" }, // periwinkle, clear of the tan base
 ];
 const STACK_LABEL: Record<string, string> = Object.fromEntries(
   STACK_BANDS.map((b) => [b.key, b.label]),
@@ -96,8 +70,8 @@ const LABEL_LINE_PX = 16;
 // left and the AreaChart's right margin.
 const Y_AXIS_WIDTH = 40;
 const PLOT_RIGHT_MARGIN = 12;
-// Rough advance width of the 10px bold label face, per character.
-const LABEL_CHAR_PX = 5.4;
+// Rough advance width of the 12px semibold label face, per character.
+const LABEL_CHAR_PX = 6.6;
 
 /**
  * Where to hang one in-band label so it stays inside the plot. Recharts places
@@ -160,6 +134,10 @@ export default function AmbientChart({
   const ticks = useMemo(
     () => yearTicks(stack.map((d) => d.month)),
     [stack],
+  );
+  const topTicks = axisTicks(Math.max(0, ...top.map((d) => d.aiwars)));
+  const stackTicks = axisTicks(
+    Math.max(0, ...stack.map((p) => STACK_BANDS.reduce((s, b) => s + p[b.key], 0))),
   );
 
   // Per-band label anchor: the data-space (x, y) point where the band's
@@ -240,7 +218,7 @@ export default function AmbientChart({
         style={{ height: 300 }}
         className="flex items-center justify-center text-sm text-[#7E8B9E]"
       >
-        No ambient-cluster data yet.
+        No post data yet.
       </div>
     );
   }
@@ -251,21 +229,19 @@ export default function AmbientChart({
     tickLine: false,
   };
 
-
   return (
     <div>
-      {/* Top panel — r/aiwars alone (the explicit debate floor) */}
+      {/* Top panel: r/aiwars alone */}
       <div style={{ fontSize: 14, fontWeight: 600, color: "#F1F4F8" }}>
-        The debate floor
+        r/aiwars, where both sides argue
       </div>
-      <div style={{ fontSize: 12, color: "#7E8B9E", marginBottom: 6 }}>
-        r/aiwars &mdash; the only community in the cluster whose charter is
-        all-sides, not a side. Growing on the same curve as the partisans.
+      <div className="text-[14px] md:text-[13px]" style={{ color: "#7E8B9E", marginBottom: 6 }}>
+        Monthly posts.
       </div>
       <MeasuredChart
         style={{ height: 200 }}
         role="img"
-        ariaLabel="Line chart: r/aiwars monthly post volume from 2023 to 2026, compounding past 3,000 posts per month."
+        ariaLabel="Monthly posts in r/aiwars from 2023, rising to about 4,000 a month in late 2026."
       >
         {({ width, height }) => (
           <LineChart
@@ -290,7 +266,9 @@ export default function AmbientChart({
               tick={{ fill: "#7E8B9E", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
-              tickFormatter={fmtCount}
+              tickFormatter={shortCount}
+              ticks={topTicks}
+              domain={[0, topTicks[topTicks.length - 1]]}
             />
             <Tooltip
               cursor={{ stroke: "#475569", strokeWidth: 1 }}
@@ -304,7 +282,6 @@ export default function AmbientChart({
                     </div>
                     {payload.map((p) => {
                       const k = p.dataKey as string;
-                      const density = COMPANION_DENSITY[k];
                       return (
                         <div
                           key={k}
@@ -331,18 +308,6 @@ export default function AmbientChart({
                             {((p.value as number) ?? 0).toLocaleString()}
                           </span>
                           <span style={{ color: "#9AA7B8" }}> posts</span>
-                          {density != null && (
-                            <div
-                              style={{
-                                color: "#7E8B9E",
-                                fontStyle: "italic",
-                                marginLeft: 13,
-                                marginTop: 1,
-                              }}
-                            >
-                              ~{density}% on AI companionship
-                            </div>
-                          )}
                         </div>
                       );
                     })}
@@ -367,38 +332,6 @@ export default function AmbientChart({
           </LineChart>
         )}
       </MeasuredChart>
-      {/* Top panel legend */}
-      <div
-        style={{
-          fontSize: 11,
-          color: "#7E8B9E",
-          marginTop: 4,
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "4px 14px",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        {TOP_LINES.map((l) => (
-          <span
-            key={l.key}
-            style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
-          >
-            <span
-              aria-hidden
-              style={{
-                display: "inline-block",
-                width: 14,
-                height: 2,
-                backgroundColor: l.color,
-              }}
-            />
-            <span style={{ color: "#C8D0DC" }}>{l.label}</span>
-          </span>
-        ))}
-      </div>
-
       {/* Bottom panel — every partisan room, stacked */}
       <div
         style={{
@@ -408,17 +341,16 @@ export default function AmbientChart({
           marginTop: 28,
         }}
       >
-        The partisan rooms
+        The seven largest that take a side
       </div>
-      <div style={{ fontSize: 12, color: "#7E8B9E", marginBottom: 6 }}>
-        The cluster&apos;s eight anti-AI and two pro-AI subs; the seven
-        largest over the cluster&apos;s history are stacked here. r/antiAI
-        (founded 2025) is now the largest; the others fill in around it.
+      <div className="text-[14px] md:text-[13px]" style={{ color: "#7E8B9E", marginBottom: 6 }}>
+        Monthly posts, stacked. Choose a community to pick it out.
+        r/DefendingAIArt is for AI; the other six are against it.
       </div>
       <MeasuredChart
         style={{ height: STACK_PANEL_HEIGHT }}
         role="img"
-        ariaLabel="Stacked area chart: monthly post volume of the partisan ambient subs — r/antiAI, r/Ai_art_is_not_art, r/ArtistHate, r/DefendingAIArt, r/BetterOffline, r/FuckAI, r/AIDangers — with r/antiAI as the dominant band growing from zero in early 2025."
+        ariaLabel="Monthly posts in the seven largest communities that take a side on AI, stacked. r/antiAI opens in March 2025 and is the largest from that June."
       >
         {({ width, height }) => (
           <AreaChart
@@ -443,7 +375,9 @@ export default function AmbientChart({
               tick={{ fill: "#7E8B9E", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
-              tickFormatter={fmtCount}
+              tickFormatter={shortCount}
+              ticks={stackTicks}
+              domain={[0, stackTicks[stackTicks.length - 1]]}
             />
             <Tooltip
               cursor={{ stroke: "#475569", strokeWidth: 1 }}
@@ -462,7 +396,6 @@ export default function AmbientChart({
                     {[...payload].reverse().map((p) => {
                       const k = p.dataKey as string;
                       const isSel = k === selected;
-                      const density = COMPANION_DENSITY[k];
                       return (
                         <div
                           key={k}
@@ -497,19 +430,6 @@ export default function AmbientChart({
                               {((p.value as number) ?? 0).toLocaleString()}
                             </span>
                           </div>
-                          {density != null && (
-                            <div
-                              style={{
-                                color: "#7E8B9E",
-                                fontStyle: "italic",
-                                fontWeight: 400,
-                                marginLeft: 13,
-                                fontSize: 10,
-                              }}
-                            >
-                              ~{density}% on AI companionship
-                            </div>
-                          )}
                         </div>
                       );
                     })}
@@ -558,7 +478,7 @@ export default function AmbientChart({
                 the colored band rather than at the boundary above it. A
                 label whose box would cross the plot edge hangs inward from
                 its point instead of straddling it. */}
-            {anchors.map((a) => {
+            {width >= 560 && anchors.map((a) => {
               const isSelected = selected != null;
               const matchKey = STACK_BANDS.find(
                 (b) => b.label === a.label,
@@ -580,8 +500,8 @@ export default function AmbientChart({
                   label={{
                     value: a.label,
                     fill: "#F8FAFC",
-                    fontSize: 10,
-                    fontWeight: 700,
+                    fontSize: 12,
+                    fontWeight: 600,
                     stroke: "#0F1117",
                     strokeWidth: 3,
                     paintOrder: "stroke",
@@ -615,11 +535,11 @@ export default function AmbientChart({
               type="button"
               onClick={() => toggle(b.key)}
               aria-pressed={selected === b.key}
+              className="min-h-11 md:min-h-0 text-[14px] md:text-[12px]"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 5,
-                fontSize: 11,
                 color: "#9AA7B8",
                 background: "none",
                 border: "none",
@@ -653,7 +573,7 @@ export default function AmbientChart({
             color: "#7E8B9E",
           }}
         >
-          Isolating {STACK_LABEL[selected]} &mdash;{" "}
+          Showing {STACK_LABEL[selected]} &mdash;{" "}
           <button
             type="button"
             onClick={() => setSelected(null)}
@@ -672,42 +592,15 @@ export default function AmbientChart({
         </div>
       )}
 
-      {/* Caption — the chart's editorial closer */}
       <p
-        style={{
-          fontSize: 13,
-          lineHeight: 1.6,
-          color: "#C8D0DC",
-          marginTop: 16,
-          textAlign: "center",
-          maxWidth: measure,
-          marginLeft: "auto",
-          marginRight: "auto",
-          fontStyle: "italic",
-        }}
+        className="text-[14px] md:text-[13px]"
+        style={{ color: "#7E8B9E", marginTop: 10, lineHeight: 1.6, maxWidth: measure }}
       >
-        Half a million subscribers arguing about AI. Rarely about AI
-        companionship &mdash; often about the kind of person who would have one.
-      </p>
-
-      <p
-        style={{
-          fontSize: 11,
-          color: "#7E8B9E",
-          marginTop: 8,
-          textAlign: "center",
-          maxWidth: measure,
-          marginLeft: "auto",
-          marginRight: "auto",
-        }}
-      >
-        Monthly post volume. Each panel has its own scale; click a band to
-        isolate it. The {"~"}% on AI companionship in each tooltip is from a
-        50-post sample per sub (May 2026; r/Ai_art_is_not_art, added in
-        November 2026, was not sampled). Three small communities in the
-        cluster &mdash; r/trueantiAI, r/ProAI and r/cogsuckers, each at most
-        a few hundred posts in any month &mdash; are not drawn as bands here,
-        but they are in the community list.
+        r/FuckAI drops to nothing in November 2026 because nearly every post
+        there was recorded as removed, not because people stopped posting.
+        These are the seven largest over the whole period. r/trueantiAI, r/ProAI
+        and r/cogsuckers are left out, though r/trueantiAI has grown fast and by
+        November 2026 had more posts than three of the seven.
       </p>
     </div>
   );

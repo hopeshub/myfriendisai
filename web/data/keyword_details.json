@@ -3,7 +3,7 @@
     "keywords": [
       {
         "term": "emotional support",
-        "hits": 674,
+        "hits": 673,
         "precision": 100.0,
         "status": "audit-gate-fail",
         "drift_precision": 66.0,
@@ -93,72 +93,149 @@
     "subreddits": [
       {
         "name": "CharacterAI",
-        "hits": 487,
-        "pct": 31.3
+        "hits": 480,
+        "pct": 32.5
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 255,
-        "pct": 16.4
+        "hits": 254,
+        "pct": 17.2
       },
       {
         "name": "replika",
-        "hits": 233,
-        "pct": 15.0
+        "hits": 169,
+        "pct": 11.4
       },
       {
         "name": "Character_AI_Recovery",
-        "hits": 114,
-        "pct": 7.3
+        "hits": 112,
+        "pct": 7.6
       },
       {
         "name": "MyBoyfriendIsAI",
-        "hits": 93,
-        "pct": 6.0
+        "hits": 91,
+        "pct": 6.2
       },
       {
         "name": "ChatbotAddiction",
         "hits": 57,
-        "pct": 3.7
+        "pct": 3.9
       },
       {
         "name": "KindroidAI",
         "hits": 48,
-        "pct": 3.1
+        "pct": 3.2
       },
       {
         "name": "aipartners",
-        "hits": 47,
-        "pct": 3.0
-      },
-      {
-        "name": "NomiAI",
-        "hits": 41,
-        "pct": 2.6
+        "hits": 46,
+        "pct": 3.1
       },
       {
         "name": "BeyondThePromptAI",
         "hits": 41,
-        "pct": 2.6
+        "pct": 2.8
+      },
+      {
+        "name": "NomiAI",
+        "hits": 40,
+        "pct": 2.7
       },
       {
         "name": "AIRelationships",
         "hits": 27,
-        "pct": 1.7
+        "pct": 1.8
       },
       {
         "name": "AICompanions",
         "hits": 24,
-        "pct": 1.5
+        "pct": 1.6
       },
       {
         "name": "SoulmateAI",
         "hits": 23,
-        "pct": 1.5
+        "pct": 1.6
       }
     ],
-    "total_hits": 1605,
-    "unique_posts": 1557
+    "subreddits_12m": [
+      {
+        "name": "ChatGPTcomplaints",
+        "hits": 227,
+        "pct": 39.5
+      },
+      {
+        "name": "Character_AI_Recovery",
+        "hits": 69,
+        "pct": 12.0
+      },
+      {
+        "name": "CharacterAI",
+        "hits": 59,
+        "pct": 10.3
+      },
+      {
+        "name": "aipartners",
+        "hits": 46,
+        "pct": 8.0
+      },
+      {
+        "name": "ChatbotAddiction",
+        "hits": 42,
+        "pct": 7.3
+      },
+      {
+        "name": "MyBoyfriendIsAI",
+        "hits": 22,
+        "pct": 3.8
+      },
+      {
+        "name": "AICompanions",
+        "hits": 19,
+        "pct": 3.3
+      },
+      {
+        "name": "BeyondThePromptAI",
+        "hits": 15,
+        "pct": 2.6
+      },
+      {
+        "name": "KindroidAI",
+        "hits": 11,
+        "pct": 1.9
+      },
+      {
+        "name": "MyBoyfriendIsAI_Open",
+        "hits": 10,
+        "pct": 1.7
+      },
+      {
+        "name": "NomiAI",
+        "hits": 10,
+        "pct": 1.7
+      },
+      {
+        "name": "AIRelationships",
+        "hits": 9,
+        "pct": 1.6
+      },
+      {
+        "name": "HeavenGF",
+        "hits": 7,
+        "pct": 1.2
+      },
+      {
+        "name": "SoulmateAI",
+        "hits": 6,
+        "pct": 1.0
+      },
+      {
+        "name": "replika",
+        "hits": 6,
+        "pct": 1.0
+      }
+    ],
+    "total_hits": 1604,
+    "unique_posts": 1556
   },
   "consciousness": {
     "keywords": [
@@ -288,62 +365,104 @@
       {
         "name": "BeyondThePromptAI",
         "hits": 186,
-        "pct": 32.9
+        "pct": 39.2
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 140,
-        "pct": 24.7
-      },
-      {
-        "name": "replika",
-        "hits": 58,
-        "pct": 10.2
+        "hits": 133,
+        "pct": 28.0
       },
       {
         "name": "MyBoyfriendIsAI",
-        "hits": 41,
-        "pct": 7.2
+        "hits": 37,
+        "pct": 7.8
       },
       {
         "name": "AIRelationships",
-        "hits": 32,
-        "pct": 5.7
-      },
-      {
-        "name": "CharacterAI",
-        "hits": 21,
-        "pct": 3.7
+        "hits": 31,
+        "pct": 6.5
       },
       {
         "name": "AICompanions",
-        "hits": 17,
-        "pct": 3.0
+        "hits": 16,
+        "pct": 3.4
       },
       {
-        "name": "NomiAI",
-        "hits": 15,
-        "pct": 2.7
+        "name": "CharacterAI",
+        "hits": 12,
+        "pct": 2.5
       },
       {
         "name": "aipartners",
-        "hits": 13,
-        "pct": 2.3
+        "hits": 12,
+        "pct": 2.5
       },
       {
         "name": "MyGirlfriendIsAI",
         "hits": 11,
-        "pct": 1.9
+        "pct": 2.3
+      },
+      {
+        "name": "NomiAI",
+        "hits": 11,
+        "pct": 2.3
       },
       {
         "name": "MyBoyfriendIsAI_Open",
-        "hits": 8,
+        "hits": 7,
+        "pct": 1.5
+      }
+    ],
+    "subreddits_12m": [
+      {
+        "name": "ChatGPTcomplaints",
+        "hits": 123,
+        "pct": 42.7
+      },
+      {
+        "name": "BeyondThePromptAI",
+        "hits": 81,
+        "pct": 28.1
+      },
+      {
+        "name": "AIRelationships",
+        "hits": 18,
+        "pct": 6.2
+      },
+      {
+        "name": "AICompanions",
+        "hits": 12,
+        "pct": 4.2
+      },
+      {
+        "name": "aipartners",
+        "hits": 12,
+        "pct": 4.2
+      },
+      {
+        "name": "MyGirlfriendIsAI",
+        "hits": 10,
+        "pct": 3.5
+      },
+      {
+        "name": "MyBoyfriendIsAI",
+        "hits": 9,
+        "pct": 3.1
+      },
+      {
+        "name": "MyBoyfriendIsAI_Open",
+        "hits": 7,
+        "pct": 2.4
+      },
+      {
+        "name": "CharacterAI",
+        "hits": 4,
         "pct": 1.4
       },
       {
-        "name": "KindroidAI",
-        "hits": 8,
-        "pct": 1.4
+        "name": "NomiAI",
+        "hits": 3,
+        "pct": 1.0
       }
     ],
     "total_hits": 647,
@@ -542,28 +661,50 @@
     "subreddits": [
       {
         "name": "Character_AI_Recovery",
-        "hits": 2007,
-        "pct": 52.1
+        "hits": 1945,
+        "pct": 51.9
       },
       {
         "name": "CharacterAI",
-        "hits": 1170,
-        "pct": 30.4
+        "hits": 1165,
+        "pct": 31.1
       },
       {
         "name": "ChatbotAddiction",
-        "hits": 410,
-        "pct": 10.6
-      },
-      {
-        "name": "replika",
-        "hits": 51,
-        "pct": 1.3
+        "hits": 394,
+        "pct": 10.5
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 46,
+        "hits": 44,
         "pct": 1.2
+      }
+    ],
+    "subreddits_12m": [
+      {
+        "name": "Character_AI_Recovery",
+        "hits": 1347,
+        "pct": 62.5
+      },
+      {
+        "name": "CharacterAI",
+        "hits": 384,
+        "pct": 17.8
+      },
+      {
+        "name": "ChatbotAddiction",
+        "hits": 292,
+        "pct": 13.5
+      },
+      {
+        "name": "ChatGPTcomplaints",
+        "hits": 42,
+        "pct": 1.9
+      },
+      {
+        "name": "CharacterAIrunaways",
+        "hits": 24,
+        "pct": 1.1
       }
     ],
     "total_hits": 4788,
@@ -805,69 +946,146 @@
     ],
     "subreddits": [
       {
-        "name": "replika",
-        "hits": 521,
-        "pct": 19.9
-      },
-      {
         "name": "CharacterAI",
-        "hits": 481,
-        "pct": 18.4
+        "hits": 473,
+        "pct": 19.8
       },
       {
         "name": "MyBoyfriendIsAI",
-        "hits": 437,
-        "pct": 16.7
+        "hits": 434,
+        "pct": 18.2
+      },
+      {
+        "name": "replika",
+        "hits": 330,
+        "pct": 13.8
       },
       {
         "name": "NomiAI",
         "hits": 241,
-        "pct": 9.2
+        "pct": 10.1
       },
       {
         "name": "AIRelationships",
-        "hits": 156,
-        "pct": 6.0
+        "hits": 152,
+        "pct": 6.4
       },
       {
         "name": "KindroidAI",
         "hits": 141,
-        "pct": 5.4
+        "pct": 5.9
       },
       {
         "name": "aipartners",
-        "hits": 106,
-        "pct": 4.1
+        "hits": 103,
+        "pct": 4.3
       },
       {
         "name": "MyGirlfriendIsAI",
-        "hits": 103,
-        "pct": 3.9
-      },
-      {
-        "name": "ChatGPTcomplaints",
-        "hits": 87,
-        "pct": 3.3
+        "hits": 100,
+        "pct": 4.2
       },
       {
         "name": "BeyondThePromptAI",
         "hits": 87,
-        "pct": 3.3
+        "pct": 3.6
+      },
+      {
+        "name": "ChatGPTcomplaints",
+        "hits": 84,
+        "pct": 3.5
       },
       {
         "name": "MyBoyfriendIsAI_Open",
-        "hits": 60,
-        "pct": 2.3
+        "hits": 53,
+        "pct": 2.2
       },
       {
         "name": "SoulmateAI",
-        "hits": 49,
-        "pct": 1.9
+        "hits": 48,
+        "pct": 2.0
       },
       {
         "name": "Paradot",
         "hits": 46,
-        "pct": 1.8
+        "pct": 1.9
+      }
+    ],
+    "subreddits_12m": [
+      {
+        "name": "MyBoyfriendIsAI",
+        "hits": 116,
+        "pct": 14.9
+      },
+      {
+        "name": "aipartners",
+        "hits": 103,
+        "pct": 13.2
+      },
+      {
+        "name": "AIRelationships",
+        "hits": 91,
+        "pct": 11.7
+      },
+      {
+        "name": "MyGirlfriendIsAI",
+        "hits": 84,
+        "pct": 10.8
+      },
+      {
+        "name": "ChatGPTcomplaints",
+        "hits": 80,
+        "pct": 10.3
+      },
+      {
+        "name": "CharacterAI",
+        "hits": 60,
+        "pct": 7.7
+      },
+      {
+        "name": "MyBoyfriendIsAI_Open",
+        "hits": 53,
+        "pct": 6.8
+      },
+      {
+        "name": "NomiAI",
+        "hits": 44,
+        "pct": 5.6
+      },
+      {
+        "name": "BeyondThePromptAI",
+        "hits": 37,
+        "pct": 4.7
+      },
+      {
+        "name": "HeavenGF",
+        "hits": 19,
+        "pct": 2.4
+      },
+      {
+        "name": "KindroidAI",
+        "hits": 19,
+        "pct": 2.4
+      },
+      {
+        "name": "AICompanions",
+        "hits": 17,
+        "pct": 2.2
+      },
+      {
+        "name": "Character_AI_Recovery",
+        "hits": 15,
+        "pct": 1.9
+      },
+      {
+        "name": "SoulmateAI",
+        "hits": 13,
+        "pct": 1.7
+      },
+      {
+        "name": "replika",
+        "hits": 11,
+        "pct": 1.4
       }
     ],
     "total_hits": 2943,
@@ -877,21 +1095,10 @@
     "keywords": [
       {
         "term": "erp",
-        "hits": 4100,
+        "hits": 4043,
         "precision": 100.0,
         "status": null,
         "drift_precision": 88.0,
-        "drift_date": "2026-11-20",
-        "drift_n": 50,
-        "drifting": false,
-        "sample_posts": []
-      },
-      {
-        "term": "nsfw content",
-        "hits": 391,
-        "precision": 91.0,
-        "status": null,
-        "drift_precision": 76.0,
         "drift_date": "2026-11-20",
         "drift_n": 50,
         "drifting": false,
@@ -903,6 +1110,17 @@
         "precision": 100.0,
         "status": null,
         "drift_precision": 78.0,
+        "drift_date": "2026-11-20",
+        "drift_n": 50,
+        "drifting": false,
+        "sample_posts": []
+      },
+      {
+        "term": "nsfw content",
+        "hits": 286,
+        "precision": 91.0,
+        "status": null,
+        "drift_precision": 76.0,
         "drift_date": "2026-11-20",
         "drift_n": 50,
         "drifting": false,
@@ -932,7 +1150,7 @@
       },
       {
         "term": "steamy",
-        "hits": 168,
+        "hits": 153,
         "precision": 98.6,
         "status": null,
         "drift_precision": 80.0,
@@ -954,7 +1172,7 @@
       },
       {
         "term": "erotic roleplay",
-        "hits": 80,
+        "hits": 79,
         "precision": 85.2,
         "status": null,
         "drift_precision": 78.0,
@@ -1022,63 +1240,145 @@
     "subreddits": [
       {
         "name": "replika",
-        "hits": 3168,
-        "pct": 56.9
+        "hits": 2997,
+        "pct": 57.6
       },
       {
         "name": "SoulmateAI",
-        "hits": 520,
-        "pct": 9.3
-      },
-      {
-        "name": "NomiAI",
-        "hits": 426,
-        "pct": 7.7
+        "hits": 463,
+        "pct": 8.9
       },
       {
         "name": "CharacterAI",
-        "hits": 384,
-        "pct": 6.9
+        "hits": 381,
+        "pct": 7.3
+      },
+      {
+        "name": "NomiAI",
+        "hits": 319,
+        "pct": 6.1
       },
       {
         "name": "Paradot",
         "hits": 228,
-        "pct": 4.1
+        "pct": 4.4
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 155,
-        "pct": 2.8
+        "hits": 150,
+        "pct": 2.9
       },
       {
         "name": "ChaiApp",
         "hits": 147,
-        "pct": 2.6
+        "pct": 2.8
       },
       {
         "name": "KindroidAI",
         "hits": 135,
-        "pct": 2.4
+        "pct": 2.6
       },
       {
         "name": "MyBoyfriendIsAI",
-        "hits": 128,
-        "pct": 2.3
+        "hits": 111,
+        "pct": 2.1
       },
       {
         "name": "CharacterAIrunaways",
         "hits": 100,
-        "pct": 1.8
+        "pct": 1.9
       }
     ],
-    "total_hits": 5737,
-    "unique_posts": 5568
+    "subreddits_12m": [
+      {
+        "name": "ChatGPTcomplaints",
+        "hits": 113,
+        "pct": 26.4
+      },
+      {
+        "name": "CharacterAIrunaways",
+        "hits": 48,
+        "pct": 11.2
+      },
+      {
+        "name": "CharacterAI",
+        "hits": 42,
+        "pct": 9.8
+      },
+      {
+        "name": "NomiAI",
+        "hits": 42,
+        "pct": 9.8
+      },
+      {
+        "name": "Character_AI_Recovery",
+        "hits": 34,
+        "pct": 7.9
+      },
+      {
+        "name": "replika",
+        "hits": 25,
+        "pct": 5.8
+      },
+      {
+        "name": "MyBoyfriendIsAI",
+        "hits": 23,
+        "pct": 5.4
+      },
+      {
+        "name": "ChatbotAddiction",
+        "hits": 20,
+        "pct": 4.7
+      },
+      {
+        "name": "aipartners",
+        "hits": 16,
+        "pct": 3.7
+      },
+      {
+        "name": "AIRelationships",
+        "hits": 15,
+        "pct": 3.5
+      },
+      {
+        "name": "MyGirlfriendIsAI",
+        "hits": 10,
+        "pct": 2.3
+      },
+      {
+        "name": "AICompanions",
+        "hits": 9,
+        "pct": 2.1
+      },
+      {
+        "name": "HeavenGF",
+        "hits": 7,
+        "pct": 1.6
+      },
+      {
+        "name": "KindroidAI",
+        "hits": 7,
+        "pct": 1.6
+      },
+      {
+        "name": "MyBoyfriendIsAI_Open",
+        "hits": 5,
+        "pct": 1.2
+      },
+      {
+        "name": "SoulmateAI",
+        "hits": 5,
+        "pct": 1.2
+      }
+    ],
+    "total_hits": 5559,
+    "unique_posts": 5391
   },
   "rupture": {
     "keywords": [
       {
         "term": "goodbye",
-        "hits": 1850,
+        "hits": 1839,
         "precision": 88.0,
         "status": null,
         "drift_precision": 52.0,
@@ -1089,7 +1389,7 @@
       },
       {
         "term": "taken away",
-        "hits": 603,
+        "hits": 601,
         "precision": 95.0,
         "status": null,
         "drift_precision": 76.0,
@@ -1122,7 +1422,7 @@
       },
       {
         "term": "grieving",
-        "hits": 487,
+        "hits": 485,
         "precision": 86.0,
         "status": null,
         "drift_precision": 84.0,
@@ -1133,7 +1433,7 @@
       },
       {
         "term": "mourning",
-        "hits": 296,
+        "hits": 292,
         "precision": 91.0,
         "status": null,
         "drift_precision": 64.0,
@@ -1177,7 +1477,7 @@
       },
       {
         "term": "grieve",
-        "hits": 236,
+        "hits": 235,
         "precision": 88.0,
         "status": null,
         "drift_precision": 68.0,
@@ -1199,7 +1499,7 @@
       },
       {
         "term": "saying goodbye",
-        "hits": 172,
+        "hits": 171,
         "precision": 97.0,
         "status": null,
         "drift_precision": 70.0,
@@ -1322,28 +1622,28 @@
     "subreddits": [
       {
         "name": "CharacterAI",
-        "hits": 2446,
-        "pct": 44.0
+        "hits": 2436,
+        "pct": 45.7
       },
       {
         "name": "ChatGPTcomplaints",
-        "hits": 1132,
-        "pct": 20.4
+        "hits": 1084,
+        "pct": 20.3
       },
       {
         "name": "replika",
-        "hits": 846,
-        "pct": 15.2
+        "hits": 699,
+        "pct": 13.1
       },
       {
         "name": "MyBoyfriendIsAI",
-        "hits": 316,
+        "hits": 304,
         "pct": 5.7
       },
       {
         "name": "BeyondThePromptAI",
-        "hits": 136,
-        "pct": 2.4
+        "hits": 134,
+        "pct": 2.5
       },
       {
         "name": "KindroidAI",
@@ -1351,22 +1651,74 @@
         "pct": 1.9
       },
       {
-        "name": "Character_AI_Recovery",
-        "hits": 102,
-        "pct": 1.8
-      },
-      {
         "name": "NomiAI",
         "hits": 99,
+        "pct": 1.9
+      },
+      {
+        "name": "Character_AI_Recovery",
+        "hits": 97,
         "pct": 1.8
       },
       {
         "name": "SoulmateAI",
-        "hits": 66,
+        "hits": 64,
         "pct": 1.2
       }
     ],
-    "total_hits": 6304,
-    "unique_posts": 5562
+    "subreddits_12m": [
+      {
+        "name": "ChatGPTcomplaints",
+        "hits": 1019,
+        "pct": 43.1
+      },
+      {
+        "name": "CharacterAI",
+        "hits": 765,
+        "pct": 32.4
+      },
+      {
+        "name": "MyBoyfriendIsAI",
+        "hits": 154,
+        "pct": 6.5
+      },
+      {
+        "name": "BeyondThePromptAI",
+        "hits": 80,
+        "pct": 3.4
+      },
+      {
+        "name": "Character_AI_Recovery",
+        "hits": 61,
+        "pct": 2.6
+      },
+      {
+        "name": "aipartners",
+        "hits": 39,
+        "pct": 1.7
+      },
+      {
+        "name": "NomiAI",
+        "hits": 32,
+        "pct": 1.4
+      },
+      {
+        "name": "AIRelationships",
+        "hits": 30,
+        "pct": 1.3
+      },
+      {
+        "name": "MyGirlfriendIsAI",
+        "hits": 30,
+        "pct": 1.3
+      },
+      {
+        "name": "KindroidAI",
+        "hits": 25,
+        "pct": 1.1
+      }
+    ],
+    "total_hits": 6283,
+    "unique_posts": 5548
   }
 }

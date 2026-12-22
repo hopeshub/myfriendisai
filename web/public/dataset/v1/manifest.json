@@ -1,7 +1,7 @@
 {
   "dataset": "myfriendisai-aggregates",
   "version": "v1",
-  "generated_at": "2026-12-21T23:59:13Z",
+  "generated_at": "2026-12-22T02:11:24Z",
   "data_through": "2026-11",
   "license": "CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
@@ -11,18 +11,18 @@
   "files": [
     {
       "name": "METHODOLOGY.md",
-      "bytes": 58371,
-      "sha256": "8ac786e4be05a8d34271a9fc8ba6fca31a2980c765137534f773a2ce169cadd0"
+      "bytes": 61857,
+      "sha256": "fdeb394e9c157298e25143509ea05166a2720419d749133eb6fa4b58c5bc7eef"
     },
     {
       "name": "README.md",
-      "bytes": 12239,
-      "sha256": "a687b3e1aa18a17511f19be1d9c90c2c71c2508a4562d942d84f99ce1340e73c"
+      "bytes": 12503,
+      "sha256": "816d0aaacdaeaf861ed4a03e26afaf890812d2763b3468f5251630292aa3d475"
     },
     {
       "name": "index.html",
-      "bytes": 3922,
-      "sha256": "08d112d947967c5abada2b4dacc38629b91a0c96a963efae5337ee6d2f3078db"
+      "bytes": 3966,
+      "sha256": "77fae888da0048a415baeffda82e646bb687e5afbdd8993b995786d948f5d2de"
     },
     {
       "name": "monthly_community_volumes.csv",

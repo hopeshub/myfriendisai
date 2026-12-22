@@ -56,3 +56,53 @@ export function fromFirstActiveMonth(values: number[]): (number | null)[] {
 export function monthLabel(month: string): string {
   return `${MONTH_NAMES[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
 }
+
+const FULL_MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December",
+];
+
+/** "2026-12-17" → "December 17, 2026". */
+export function dayLabel(day: string): string {
+  return `${FULL_MONTH_NAMES[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}, ${day.slice(0, 4)}`;
+}
+
+const STALE_DAYS = 3;
+
+/** Has it been more than three days since the end of the newest post's day? */
+export function isStale(newestPostDay: string): boolean {
+  if (!newestPostDay) return false;
+  const age = Date.now() - Date.parse(`${newestPostDay}T23:59:59Z`);
+  return age > STALE_DAYS * 86_400_000;
+}
+
+/**
+ * Round axis numbers for a chart that starts at zero: 0, 10k, 20k, 30k, 40k
+ * rather than Recharts' own 0, 8.5k, 17k, 26k, 34k. Three to five steps.
+ */
+export function axisTicks(max: number): number[] {
+  const rough = Math.max(max, 1) / 4;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= rough && s % 1 === 0) ?? 1;
+  const n = Math.max(1, Math.ceil(max / step));
+  return Array.from({ length: n + 1 }, (_, i) => i * step);
+}
+
+/** 7500 → "7.5k", 5000 → "5k", 400 → "400". */
+export function shortCount(n: number): string {
+  return n >= 1000 ? `${Number((n / 1000).toFixed(1))}k` : String(n);
+}
+
+/** Every month from the first to the last of sorted "YYYY-MM-01" dates. */
+export function monthSpan(dates: string[]): string[] {
+  if (!dates.length) return [];
+  const out: string[] = [];
+  const at = new Date(`${dates[0]}T00:00:00Z`);
+  const last = dates[dates.length - 1];
+  for (;;) {
+    const month = at.toISOString().slice(0, 10);
+    out.push(month);
+    if (month >= last) return out;
+    at.setUTCMonth(at.getUTCMonth() + 1);
+  }
+}

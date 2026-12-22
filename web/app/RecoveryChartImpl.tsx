@@ -15,9 +15,8 @@ import type { RecoveryVolumePoint } from "./themeData";
 import { RECOVERY_COMMUNITIES, RECOVERY_EVENTS } from "./recoveryData";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
-// Stacked monthly post volume across the two genuine recovery communities,
-// with minimalist Character.AI-specific event markers. The shape — flat near
-// zero through 2023, then a climb — is the point of the chart.
+// Stacked monthly posts in the two communities for quitting, with two marked
+// months. What they mark is written out in RecoverySection's caption.
 
 const MONTH_NAMES = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -51,7 +50,6 @@ export default function RecoveryChart({
 }: {
   data: RecoveryVolumePoint[];
 }) {
-  // No time-range/scope toggle on this chart — animates once on mount only.
   const reducedMotion = usePrefersReducedMotion();
 
   const yearTicks = useMemo(() => {
@@ -87,8 +85,8 @@ export default function RecoveryChart({
   return (
     <div>
       <div
-        className="flex flex-wrap gap-x-4 gap-y-1"
-        style={{ fontSize: 12, color: "#94A3B8", marginBottom: 8 }}
+        className="flex flex-wrap gap-x-4 gap-y-1 text-[14px] md:text-[12px]"
+        style={{ color: "#C8D0DC", marginBottom: 8 }}
       >
         {RECOVERY_COMMUNITIES.map((rc) => (
           <span key={rc.sub}>
@@ -98,47 +96,10 @@ export default function RecoveryChart({
         ))}
       </div>
 
-      {/* Event legend — numbered, so the on-chart markers stay a single digit
-          and never clip or collide the way inline label text would. */}
-      <div
-        className="flex flex-wrap gap-x-4 gap-y-1"
-        style={{ fontSize: 12, color: "#7E8B9E", marginBottom: 10 }}
-      >
-        <span style={{ fontSize: 11 }}>
-          Events
-        </span>
-        {RECOVERY_EVENTS.map((ev, i) => (
-          <span
-            key={ev.date}
-            style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
-          >
-            <span
-              aria-hidden
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 15,
-                height: 15,
-                borderRadius: 999,
-                fontSize: 10,
-                fontWeight: 700,
-                color: "#0F1117",
-                backgroundColor: "#C2974D",
-              }}
-            >
-              {i + 1}
-            </span>
-            <span style={{ color: "#C8D0DC" }}>{ev.label}</span>
-            <span>{fmtMonth(ev.date)}</span>
-          </span>
-        ))}
-      </div>
-
       <MeasuredChart
         style={{ height: 240 }}
         role="img"
-        ariaLabel="Chart: monthly post volume across the recovery communities, near zero through 2023 then a steady climb."
+        ariaLabel="Monthly posts in r/ChatbotAddiction and r/Character_AI_Recovery, stacked: almost none until autumn 2024, then rising to between 340 and 490 a month in 2026."
       >
         {({ width, height }) => (
           <AreaChart
@@ -234,12 +195,10 @@ export default function RecoveryChart({
                 animationEasing="ease-out"
               />
             ))}
-            {/* Character.AI event markers — numbered ticks (named in the
-                legend above) so a long label never overflows the plot. */}
             {RECOVERY_EVENTS.map((ev, i) => (
               <ReferenceLine
-                key={ev.date}
-                x={ev.date}
+                key={ev}
+                x={ev}
                 stroke="#C2974D"
                 strokeOpacity={0.55}
                 strokeDasharray="4 3"

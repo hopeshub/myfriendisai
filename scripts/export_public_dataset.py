@@ -33,7 +33,7 @@ import hashlib
 import io
 import json
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -68,13 +68,28 @@ def _load_json(path):
         return json.load(f)
 
 
-def _current_month():
-    """The in-progress calendar month, which is clipped from both tables.
+def _last_month():
+    """The newest month the record covers in full; both tables stop there.
 
-    Mirrors themeData.ts, which drops the partial month so the last point
-    on every chart is a complete month.
+    Read from site_meta.json, which the same export run has just written (see
+    last_complete_month() in src/db/operations.py), so the tables end where
+    the charts end. Without the field, fall back to the previous calendar month.
     """
-    return date.today().strftime("%Y-%m")
+    try:
+        found = _load_json(DATA_DIR / "site_meta.json").get("last_complete_month")
+    except (OSError, ValueError):
+        found = None
+    if found:
+        return found
+    return (date.today().replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+
+
+def _incomplete_months():
+    """Months left out because the archive never delivered some of their days."""
+    try:
+        return set(_load_json(DATA_DIR / "site_meta.json").get("incomplete_months") or [])
+    except (OSError, ValueError):
+        return set()
 
 
 def _round(x, places=4):
@@ -105,7 +120,8 @@ def build_theme_rows(trends):
     totals = {e["date"]: e["count"] for e in total_entries}
 
     coverage_start = trends.get("_coverage_start", {}) or {}
-    current_month = _current_month()
+    last_month = _last_month()
+    skip = _incomplete_months()
 
     rows = []
     for theme in THEMES:
@@ -120,12 +136,13 @@ def build_theme_rows(trends):
         if cs:
             dates = [
                 e["date"] for e in total_entries
-                if e["date"] >= cs and e["date"][:7] < current_month
+                if e["date"] >= cs and e["date"][:7] <= last_month
+                and e["date"][:7] not in skip
             ]
         else:
             # No reliable coverage yet: fall back to hit-days rather than
             # emitting years of zeros.
-            dates = sorted(d for d in by_date if d[:7] < current_month)
+            dates = sorted(d for d in by_date if d[:7] <= last_month and d[:7] not in skip)
 
         monthly = {}
         for d in dates:
@@ -164,7 +181,7 @@ def build_community_rows(activity):
     """
     months = activity.get("months", [])
     series = activity.get("activity", {})
-    current_month = _current_month()
+    last_month = _last_month()
 
     meta = {}
     for c in _load_all_communities():
@@ -179,7 +196,7 @@ def build_community_rows(activity):
         )
         counts = series.get(sub) or []
         for i, m in enumerate(months):
-            if m >= current_month:
+            if m > last_month:
                 continue
             rows.append({
                 "subreddit": sub,
@@ -299,7 +316,7 @@ hash matches, so a day on which nothing moved leaves no diff at all. Read it as
 
 **What is not here.** The site also publishes an *Excluding r/CharacterAI*
 version of every theme line — r/CharacterAI supplied 70–90% of the posts in
-the theme measurement through most of 2023–2025 and roughly 40–65% during
+the theme measurement through most of 2023–2025 and roughly 35–65% during
 2026, so that second view shows the rest of the corpus on its own. It is not part of v1;
 this bundle carries the full-scope series only.
 
@@ -391,6 +408,7 @@ corpus and in the theme denominator, but do not appear here.
 | v1.1 | 2026-09-08 | Population narrowed to **measurable posts**: posts recorded as removed or deleted leave every count and the per-1k denominator. The site's chart switched to the **pooled monthly rate**, so `rate_per_1k_charted` now equals `rate_per_1k`. `in_theme_measurement` is a real boolean in the JSON form. Numbers moved; the schema did not. |
 | v1.1 (data) | 2026-10-24 | Repair, not a method change: 1,991 posts missing from twelve collection holes between 2026-06-30 and 07-13 were restored from the archive (614 in r/CharacterAI, the only affected keyword community). July 2026 rates fell 1–5% (romance 5.54 → 5.27 per 1,000). |
 | v1.1 (data) | 2026-11 | Three more accounts excluded under the existing rule (moderator, platform or promotional template content is not community discourse): an r/MyBoyfriendIsAI moderator account whose weekly image-thread invitation contains "a steamy scene" and so counted as sex/ERP, and two accounts of a templated seeding ring. Sex/ERP rates from May 2026 fall roughly 3–9%; rupture moves at most 1.3% and therapy 2.7% in one month (one post, May 2025); the seeding accounts carried no tags and move every theme 0.1–0.2% in Oct–Nov 2026. |
+| v1.1 (text) | 2026-12-21 | Wording only; no number changed. This file and `METHODOLOGY.md` said a person had read the validation and recall samples. Claude, a language model, read them. The recall figures are now those of the November 2026 reading. |
 
 The bundle URL and file names stay `v1` — these are corrections to how the same
 quantities are computed, not a new set of quantities. `manifest.json` records
@@ -402,9 +420,9 @@ when the current numbers were produced.
 
 **The counts are a floor, not a ceiling.** The keyword instrument is
 precision-first: it would rather miss a real post than admit a false one. A
-hand-coded audit of 400 posts put per-theme recall between 0% and 32% —
-consciousness caught none of the eight posts a human classified as on-theme
-(a small sample, whose Wilson interval reaches about 32%). Shape and timing are
+reading of 600 random posts in November 2026, done by Claude, a language model,
+found that the keywords had caught between 5% and 37% of the posts on each theme
+(1 of 7 for consciousness, too few to say). Shape and timing are
 approximately honest; absolute magnitude is a clear undercount, and the
 undercount is uneven across themes.
 
@@ -414,7 +432,7 @@ written in ordinary language (romance: "I love him") whatever the truth
 beneath. Read each theme against itself — direction, timing, spikes.
 
 **Measured per-theme precision** (share of matched posts genuinely about the
-theme, census re-measurement 2026-05-16): addiction ~97%, sexual_erp ~96%,
+theme, as read by Claude, a language model, 2026-05-16): addiction ~97%, sexual_erp ~96%,
 consciousness ~87%, romance ~86%, rupture ~77%, therapy ~66–68%. Earlier
 versions of this file put therapy at ~80%; that figure was a projection for a
 rebuilt keyword set that has not shipped, and the table now carries the measured
@@ -516,8 +534,8 @@ INDEX_TEMPLATE = """\
 
   <hr>
   <p class="note"><strong>Read these as a floor, not a ceiling.</strong> The
-  keyword instrument is precision-first: a hand-coded audit put per-theme recall
-  between 0% and 32%. Shape and timing are approximately honest; magnitude
+  keyword instrument is precision-first: in a reading of 600 random posts the
+  keywords had caught between 5% and 37% of the posts on each theme. Shape and timing are approximately honest; magnitude
   is an undercount, and it is uneven across themes, so theme heights are not
   comparable to each other. <a href="/dataset/{version}/METHODOLOGY.md">METHODOLOGY.md</a> and the
   site's <a href="/about">About page</a> state the limits in full.</p>

@@ -14,7 +14,7 @@ import pytest
 import scripts.backfill_arctic as ba
 import scripts.collect_daily as cd
 from src.db.operations import (
-    create_arctic_snapshot_rows, export_subreddits_json, find_corpus_gaps,
+    create_arctic_snapshot_rows, export_subreddits_json, find_community_gaps, find_corpus_gaps,
     get_all_snapshots_for_chart, reconcile_outage_snapshots,
     update_contributor_metrics_for_date,
 )
@@ -52,6 +52,10 @@ def _rows(conn, day):
         "SELECT * FROM subreddit_snapshots WHERE snapshot_date = ?", (day.isoformat(),))}
 
 
+def _windows(conn, now, sub="replika"):
+    return cd._arctic_windows(conn, "posts", now, [sub])[sub]
+
+
 def _covered(windows, ts):
     return any(a <= ts < b for a, b in windows)
 
@@ -61,16 +65,16 @@ def _covered(windows, ts):
 def test_healthy_corpus_uses_only_the_normal_window(conn):
     _fill(conn, NOW - 30 * DAY, NOW)
     assert find_corpus_gaps(conn, now=NOW) == []
-    assert cd._arctic_windows(conn, "posts", NOW) == [(NOW - 7 * DAY, NOW)]
+    assert _windows(conn, NOW) == [(NOW - 7 * DAY, NOW)]
 
 
 def test_empty_database_uses_only_the_normal_window(conn):
-    assert cd._arctic_windows(conn, "posts", NOW) == [(NOW - 7 * DAY, NOW)]
+    assert _windows(conn, NOW) == [(NOW - 7 * DAY, NOW)]
 
 
 def test_ongoing_outage_reaches_back_to_where_data_stopped(conn):
     _fill(conn, STOPPED - 20 * DAY, STOPPED + 1)
-    windows = cd._arctic_windows(conn, "posts", NOW)
+    windows = _windows(conn, NOW)
     for ts in range(STOPPED, NOW, HOUR):
         assert _covered(windows, ts)
     assert windows[0][0] == STOPPED - 6 * HOUR
@@ -82,7 +86,7 @@ def test_gap_is_still_fetched_after_the_archive_resumes(conn):
     _fill(conn, NOW - 2 * DAY, NOW)
     later = NOW + 20 * DAY
     _fill(conn, NOW, later)
-    windows = cd._arctic_windows(conn, "posts", later)
+    windows = _windows(conn, later)
     for ts in range(STOPPED, NOW - 2 * DAY, HOUR):
         assert _covered(windows, ts)
     assert all(b - a <= 7 * DAY for a, b in windows)
@@ -90,12 +94,12 @@ def test_gap_is_still_fetched_after_the_archive_resumes(conn):
 
 def test_filled_gap_is_no_longer_fetched(conn):
     _fill(conn, STOPPED - 20 * DAY, NOW)
-    assert len(cd._arctic_windows(conn, "posts", NOW)) == 1
+    assert len(_windows(conn, NOW)) == 1
 
 
 def test_gap_inside_the_normal_window_adds_nothing(conn):
     _fill(conn, NOW - 20 * DAY, NOW - 2 * DAY)
-    assert cd._arctic_windows(conn, "posts", NOW) == [(NOW - 7 * DAY, NOW)]
+    assert _windows(conn, NOW) == [(NOW - 7 * DAY, NOW)]
 
 
 def test_collector_fetches_the_gap(conn, monkeypatch):
@@ -105,6 +109,54 @@ def test_collector_fetches_the_gap(conn, monkeypatch):
     monkeypatch.setattr(ba, "fetch_posts", lambda s, a, b, on_batch=None: (calls.append((a, b)), ([], False))[1])
     cd._step_collect_posts_arctic([{"subreddit": "replika"}], conn)
     assert _covered(calls, STOPPED + HOUR) and _covered(calls, NOW - HOUR)
+
+
+def test_one_community_that_was_not_refilled_is_asked_for_again(conn):
+    """The others filled the hole, so only this community's own silence shows it."""
+    for ts in range(NOW - 40 * DAY, NOW, HOUR):
+        _post(conn, ts, "replika")
+        if not STOPPED < ts < NOW - 2 * DAY:
+            _post(conn, ts, "CharacterAI")
+    later = NOW + 20 * DAY
+    for sub in ("replika", "CharacterAI"):
+        for ts in range(NOW, later, HOUR):
+            _post(conn, ts, sub)
+    assert find_corpus_gaps(conn, now=later) == []
+    assert _windows(conn, later) == [(later - 7 * DAY, later)]
+    own = _windows(conn, later, "CharacterAI")
+    assert all(_covered(own, ts) for ts in range(STOPPED + HOUR, NOW - 2 * DAY, HOUR))
+
+
+def test_a_quiet_community_is_not_a_gap(conn):
+    """Two posts a day: a four-day silence is ordinary, a three-week one is not."""
+    _fill(conn, NOW - 60 * DAY, NOW)
+    for ts in range(NOW - 60 * DAY, NOW - 20 * DAY, 12 * HOUR):
+        _post(conn, ts + 1, "NomiAI")
+    for ts in range(NOW - 16 * DAY, NOW, 12 * HOUR):
+        _post(conn, ts + 1, "NomiAI")
+    assert find_community_gaps(conn, now=NOW) == {}
+    assert find_community_gaps(conn, now=NOW + 21 * DAY).keys() == {"nomiai", "replika"}
+
+
+def test_snapshots_of_a_community_left_out_of_the_refill(conn):
+    """Its days read "not observed", then fill in when its posts arrive."""
+    for ts in range(NOW - 40 * DAY, NOW, HOUR):
+        _post(conn, ts, "replika")
+        if ts <= STOPPED:
+            _post(conn, ts, "NomiAI")
+    day = date(2026, 12, 20)
+    for i in range(12):
+        create_arctic_snapshot_rows(date(2026, 12, 17) + timedelta(days=i), SUBS, conn=conn)
+        update_contributor_metrics_for_date(date(2026, 12, 17) + timedelta(days=i), conn=conn)
+    reconcile_outage_snapshots(conn, today=TODAY)
+    rows = _rows(conn, day)
+    assert rows["replika"]["posts_today"] == 24 and rows["replika"]["unique_contributors_7d"] > 0
+    assert rows["NomiAI"]["posts_today"] is None and rows["NomiAI"]["unique_contributors_7d"] is None
+    for ts in range(STOPPED + HOUR, NOW, HOUR):
+        _post(conn, ts, "NomiAI")
+    reconcile_outage_snapshots(conn, today=TODAY)
+    rows = _rows(conn, day)
+    assert rows["NomiAI"]["posts_today"] == 24 and rows["NomiAI"]["unique_contributors_7d"] > 0
 
 
 # ── a dead archive ──

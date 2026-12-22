@@ -14,16 +14,16 @@ import {
 import MeasuredChart from "@/app/MeasuredChart";
 import type { CaiPoint, CompositionPoint } from "./themeData";
 import { fontSize, measure } from "./styles";
+import { axisTicks, shortCount } from "@/lib/metrics";
 import { useBreakpoint } from "./useBreakpoint";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
-// ── §1 post-volume chart ─────────────────────────────────────────────────────
-// Two stacked charts. Top: r/CharacterAI alone — it is 55-85% of all volume by year and
-// would crush everything else on a shared scale. Bottom: every other
-// companionship community as a stacked area, so the field's turnover is
-// legible — r/replika's 2023 dominance collapsing while a new generation
-// (Nomi, Kindroid, Chai, MyBoyfriendIsAI) rises to fill a steady floor.
-// Each band is direct-labelled at its widest month, and clickable to isolate.
+// ── Post-volume charts ───────────────────────────────────────────────────────
+// Two charts, shown in different sections of the homepage. CharacterAIVolume:
+// r/CharacterAI alone, because it wrote over half of all posts for three years
+// and would flatten everything else on a shared scale. OthersVolume: every
+// other counted community, stacked, each band labelled at its widest month and
+// clickable to isolate.
 
 const MONTH_NAMES = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -33,11 +33,6 @@ const MONTH_NAMES = [
 function fmtMonth(m: string): string {
   const [y, mo] = m.split("-");
   return `${MONTH_NAMES[parseInt(mo, 10) - 1]} ${y}`;
-}
-
-function fmtCount(n: number): string {
-  if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k`;
-  return String(n);
 }
 
 // Stacked bands, declared bottom → top. r/replika sits at the bottom so its
@@ -57,10 +52,12 @@ const BAND_LABEL: Record<string, string> = Object.fromEntries(
   BANDS.map((b) => [b.key, b.label]),
 );
 
-// r/CharacterAI's platform timeline — the events behind its rise and fall.
+// Three things worth finding on r/CharacterAI's chart. What each one was is in
+// the caption below the chart.
 const CAI_EVENTS = [
-  { month: "2024-10", n: 1, label: "Lawsuit filed" },
-  { month: "2025-10", n: 2, label: "New under-18 limits" },
+  { month: "2024-06", n: 1 },
+  { month: "2025-10", n: 2 },
+  { month: "2026-10", n: 3 },
 ];
 
 /** The first month of each calendar year — used for sparse x-axis ticks. */
@@ -85,13 +82,146 @@ const tooltipBox: React.CSSProperties = {
   fontSize: 11,
 };
 
-export default function PostVolumeChart({
-  characterai,
-  composition,
-}: {
-  characterai: CaiPoint[];
-  composition: CompositionPoint[];
-}) {
+export function CharacterAIVolume({ characterai }: { characterai: CaiPoint[] }) {
+  const animate = !usePrefersReducedMotion();
+  const mobile = useBreakpoint().isMobileStrip === true;
+  const fs = (desktop: number) => (mobile ? fontSize.base : desktop);
+  const ticks = useMemo(
+    () => yearTicks(characterai.map((d) => d.month)),
+    [characterai],
+  );
+  const yTicks = axisTicks(Math.max(0, ...characterai.map((d) => d.value)));
+
+  const axisProps = {
+    stroke: "#2A2D3A",
+    tick: { fill: "#7E8B9E", fontSize: 11 },
+    tickLine: false,
+  };
+
+  return (
+    <div>
+      <div style={{ fontSize: 14, fontWeight: 600, color: "#F1F4F8" }}>
+        Monthly posts in r/CharacterAI
+      </div>
+      <MeasuredChart
+        style={{ height: 180, marginTop: 6 }}
+        role="img"
+        ariaLabel="Monthly posts in r/CharacterAI from 2023: rising to nearly 34,000 in June 2024, then falling to a few thousand a month by late 2026."
+      >
+        {({ width, height }) => (
+          <AreaChart
+            width={width}
+            height={height}
+            data={characterai}
+            margin={{ top: 14, right: 8, bottom: 2, left: 0 }}
+            accessibilityLayer={false}
+          >
+            <defs>
+              <linearGradient id="pv-cai" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#566173" stopOpacity={0.45} />
+                <stop offset="100%" stopColor="#566173" stopOpacity={0.04} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="#2A2D3A" vertical={false} />
+            <XAxis
+              dataKey="month"
+              ticks={ticks}
+              interval={0}
+              tickFormatter={(m: string) => m.slice(0, 4)}
+              axisLine={{ stroke: "#2A2D3A" }}
+              {...axisProps}
+            />
+            <YAxis
+              width={40}
+              stroke="transparent"
+              tick={{ fill: "#7E8B9E", fontSize: 11 }}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={shortCount}
+              ticks={yTicks}
+              domain={[0, yTicks[yTicks.length - 1]]}
+            />
+            <Tooltip
+              cursor={{ stroke: "#475569", strokeWidth: 1 }}
+              animationDuration={140}
+              content={({ active, payload, label }) => {
+                if (!active || !payload?.length || payload[0].value == null) {
+                  return null;
+                }
+                return (
+                  <div style={{ ...tooltipBox, fontSize: fs(11), whiteSpace: "nowrap" }}>
+                    <span style={{ color: "#9AA7B8" }}>
+                      {fmtMonth(label as string)}
+                    </span>
+                    <span style={{ color: "#9AA7B8" }}>{"  ·  "}</span>
+                    <span style={{ color: "#F1F4F8", fontWeight: 600 }}>
+                      {(payload[0].value as number).toLocaleString()}
+                    </span>
+                    <span style={{ color: "#9AA7B8" }}> posts</span>
+                  </div>
+                );
+              }}
+            />
+            <Area
+              type="monotone"
+              dataKey="value"
+              stroke="#566173"
+              strokeWidth={2}
+              fill="url(#pv-cai)"
+              isAnimationActive={animate}
+              animationDuration={700}
+              animationEasing="ease-out"
+            />
+            {/* Numbered platform-event markers — keyed below the panel. */}
+            {CAI_EVENTS.map((e) => (
+              <ReferenceLine
+                key={e.month}
+                x={e.month}
+                stroke="#C2974D"
+                strokeOpacity={0.5}
+                strokeDasharray="4 3"
+                strokeWidth={1}
+                label={{
+                  value: String(e.n),
+                  position: "top",
+                  fill: "#D4A862",
+                  fontSize: fs(11),
+                  fontWeight: 700,
+                }}
+              />
+            ))}
+          </AreaChart>
+        )}
+      </MeasuredChart>
+      <ol
+        style={{
+          fontSize: fs(13),
+          color: "#9AA7B8",
+          margin: "8px 0 0",
+          padding: 0,
+          listStyleType: "none",
+          lineHeight: 1.6,
+          maxWidth: measure,
+        }}
+      >
+        <li>
+          <span style={{ color: "#D4A862", fontWeight: 600 }}>1</span> Outages,
+          June 9 to 11, 2024: four in ten of that month&rsquo;s posts.
+        </li>
+        <li>
+          <span style={{ color: "#D4A862", fontWeight: 600 }}>2</span> The
+          company says under-18s will lose open-ended chat, October 2025.
+        </li>
+        <li>
+          <span style={{ color: "#D4A862", fontWeight: 600 }}>3</span> The
+          company files for bankruptcy, October 2026. The app kept running.
+        </li>
+      </ol>
+    </div>
+  );
+}
+
+export function OthersVolume({ composition }: { composition: CompositionPoint[] }) {
   // Static chart — animates once on mount only.
   const reducedMotion = usePrefersReducedMotion();
   const animate = !reducedMotion;
@@ -108,6 +238,9 @@ export default function PostVolumeChart({
   const ticks = useMemo(
     () => yearTicks(composition.map((d) => d.month)),
     [composition],
+  );
+  const yTicks = axisTicks(
+    Math.max(0, ...composition.map((p) => BANDS.reduce((s, b) => s + p[b.key], 0))),
   );
 
   // The month index where each band is thickest — where its direct label sits.
@@ -180,160 +313,16 @@ export default function PostVolumeChart({
 
   return (
     <div>
-      {/* r/CharacterAI — on its own scale */}
       <div style={{ fontSize: 14, fontWeight: 600, color: "#F1F4F8" }}>
-        r/CharacterAI
+        Every community except r/CharacterAI
       </div>
-      <div style={{ fontSize: fs(12), color: "#7E8B9E", marginBottom: 6 }}>
-        The mass-market giant — boomed to nearly 34k posts a month, then receded.
-      </div>
-      <MeasuredChart
-        style={{ height: 138 }}
-        role="img"
-        ariaLabel="Chart: r/CharacterAI monthly post volume from 2023 to 2026, peaking near 34,000 posts a month in mid-2024 then declining."
-      >
-        {({ width, height }) => (
-          <AreaChart
-            width={width}
-            height={height}
-            data={characterai}
-            margin={{ top: 14, right: 8, bottom: 2, left: 0 }}
-            accessibilityLayer={false}
-          >
-            <defs>
-              <linearGradient id="pv-cai" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#566173" stopOpacity={0.45} />
-                <stop offset="100%" stopColor="#566173" stopOpacity={0.04} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#2A2D3A" vertical={false} />
-            <XAxis
-              dataKey="month"
-              ticks={ticks}
-              interval={0}
-              tickFormatter={(m: string) => m.slice(0, 4)}
-              axisLine={{ stroke: "#2A2D3A" }}
-              {...axisProps}
-            />
-            <YAxis
-              width={40}
-              stroke="transparent"
-              tick={{ fill: "#7E8B9E", fontSize: 11 }}
-              tickLine={false}
-              axisLine={false}
-              tickFormatter={fmtCount}
-            />
-            <Tooltip
-              cursor={{ stroke: "#475569", strokeWidth: 1 }}
-              animationDuration={140}
-              content={({ active, payload, label }) => {
-                if (!active || !payload?.length || payload[0].value == null) {
-                  return null;
-                }
-                return (
-                  <div style={{ ...tooltipBox, fontSize: fs(11), whiteSpace: "nowrap" }}>
-                    <span style={{ color: "#9AA7B8" }}>
-                      {fmtMonth(label as string)}
-                    </span>
-                    <span style={{ color: "#9AA7B8" }}>{"  ·  "}</span>
-                    <span style={{ color: "#F1F4F8", fontWeight: 600 }}>
-                      {(payload[0].value as number).toLocaleString()}
-                    </span>
-                    <span style={{ color: "#9AA7B8" }}> posts</span>
-                  </div>
-                );
-              }}
-            />
-            <Area
-              type="monotone"
-              dataKey="value"
-              stroke="#566173"
-              strokeWidth={2}
-              fill="url(#pv-cai)"
-              isAnimationActive={animate}
-              animationDuration={700}
-              animationEasing="ease-out"
-            />
-            {/* Numbered platform-event markers — keyed below the panel. */}
-            {CAI_EVENTS.map((e) => (
-              <ReferenceLine
-                key={e.month}
-                x={e.month}
-                stroke="#C2974D"
-                strokeOpacity={0.5}
-                strokeDasharray="4 3"
-                strokeWidth={1}
-                label={{
-                  value: String(e.n),
-                  position: "top",
-                  fill: "#D4A862",
-                  fontSize: fs(11),
-                  fontWeight: 700,
-                }}
-              />
-            ))}
-          </AreaChart>
-        )}
-      </MeasuredChart>
-      <div
-        style={{
-          fontSize: fs(11),
-          color: "#7E8B9E",
-          marginTop: 6,
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "4px 14px",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <span>r/CharacterAI</span>
-        {CAI_EVENTS.map((e) => (
-          <span
-            key={e.month}
-            style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
-          >
-            <span
-              aria-hidden
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: mobile ? 20 : 15,
-                height: mobile ? 20 : 15,
-                borderRadius: 999,
-                fontSize: fs(10),
-                fontWeight: 700,
-                color: "#0F1117",
-                backgroundColor: "#C2974D",
-              }}
-            >
-              {e.n}
-            </span>
-            <span style={{ color: "#C8D0DC" }}>{e.label}</span>
-            <span>{fmtMonth(e.month)}</span>
-          </span>
-        ))}
-      </div>
-
-      {/* Every other community — stacked composition */}
-      <div
-        style={{
-          fontSize: 14,
-          fontWeight: 600,
-          color: "#F1F4F8",
-          marginTop: 20,
-        }}
-      >
-        Every other community
-      </div>
-      <div style={{ fontSize: fs(12), color: "#7E8B9E", marginBottom: 6 }}>
-        A steady floor &mdash; but watch r/replika give way to a new generation.
+      <div style={{ fontSize: fs(13), color: "#7E8B9E", marginBottom: 6 }}>
+        Monthly posts. Choose a community to pick it out.
       </div>
       <MeasuredChart
         style={{ height: 272 }}
         role="img"
-        ariaLabel="Stacked area chart: monthly post volume of every non-CharacterAI companionship community. r/replika's share collapses while r/NomiAI, r/KindroidAI, r/ChaiApp and others rise to fill a steady floor."
+        ariaLabel="Monthly posts in every counted community except r/CharacterAI, stacked. r/replika is nearly all of it in early 2023; by 2024 r/NomiAI and r/KindroidAI are larger, and from November 2025 r/ChatGPTcomplaints is usually the largest."
       >
         {({ width, height }) => (
           <AreaChart
@@ -358,7 +347,9 @@ export default function PostVolumeChart({
               tick={{ fill: "#7E8B9E", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
-              tickFormatter={fmtCount}
+              tickFormatter={shortCount}
+              ticks={yTicks}
+              domain={[0, yTicks[yTicks.length - 1]]}
             />
             <Tooltip
               cursor={{ stroke: "#475569", strokeWidth: 1 }}
@@ -521,7 +512,7 @@ export default function PostVolumeChart({
             color: "#7E8B9E",
           }}
         >
-          Isolating {BAND_LABEL[selected]} &mdash;{" "}
+          Showing {BAND_LABEL[selected]} &mdash;{" "}
           <button
             type="button"
             onClick={() => setSelected(null)}
@@ -545,24 +536,6 @@ export default function PostVolumeChart({
         </div>
       )}
 
-      <p
-        style={{
-          fontSize: fs(11),
-          color: "#7E8B9E",
-          marginTop: 8,
-          textAlign: "center",
-          maxWidth: measure,
-          marginLeft: "auto",
-          marginRight: "auto",
-        }}
-      >
-        Monthly post volume, from 2023 onward (where monthly counts become
-        reliable). Each chart has its own scale &mdash; click a community,
-        below or on the chart, to isolate its band. &ldquo;Other&rdquo; groups
-        the smaller subreddits, the largest being r/Paradot,
-        r/Character_AI_Recovery, r/SoulmateAI, r/CharacterAIrunaways, and
-        r/ReplikaLovers.
-      </p>
     </div>
   );
 }

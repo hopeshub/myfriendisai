@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { getSubreddits } from "@/lib/data";
+import { getSiteMeta, getSubreddits } from "@/lib/data";
 
 // Server-side loaders for the keyword trend data. Shared by the homepage
 // (app/page.tsx) and the per-theme pages (app/theme/[id]/page.tsx) so the
@@ -36,14 +36,17 @@ export type KeywordEntry = {
 export type SubredditEntry = { name: string; hits: number; pct: number };
 export type CategoryDetail = {
   keywords: KeywordEntry[];
+  /** Each community's share of the theme's posts across the charted line. */
   subreddits: SubredditEntry[];
+  /** The same shares over the last 12 charted months. */
+  subreddits_12m?: SubredditEntry[];
   total_hits: number;
   unique_posts: number;
 };
 export type KeywordDetailsData = Record<string, CategoryDetail>;
 
 // Theme-to-category mapping (merging done server-side to reduce client payload)
-const THEME_CATEGORIES: Record<string, string[]> = {
+export const THEME_CATEGORIES: Record<string, string[]> = {
   therapy:       ["therapy"],
   consciousness: ["consciousness"],
   addiction:     ["addiction"],
@@ -115,8 +118,11 @@ export function loadThemeData(filename: string = "keyword_trends.json"): ThemeDa
       }
     }
 
-    // Clip current partial month
-    const currentMonth = new Date().toISOString().slice(0, 7); // "YYYY-MM"
+    // Stop at the last month the record covers in full
+    // and leave out any earlier month with missing days.
+    const { last_complete_month: lastMonth, incomplete_months } = getSiteMeta();
+    const drawn = (d: string) =>
+      d.slice(0, 7) <= lastMonth && !incomplete_months.includes(d.slice(0, 7));
 
     // Walk the CORPUS calendar (_total_posts dates), not just hit-days: the
     // export omits days with zero hits, so a hit-day walk would drop those
@@ -130,9 +136,9 @@ export function loadThemeData(filename: string = "keyword_trends.json"): ThemeDa
     if (themeCoverageStart) {
       dates = totalEntries
         .map((e) => e.date)
-        .filter((d) => d >= themeCoverageStart! && d.slice(0, 7) < currentMonth);
+        .filter((d) => d >= themeCoverageStart! && drawn(d));
     } else {
-      dates = Object.keys(rawByDate).sort().filter((d) => d.slice(0, 7) < currentMonth);
+      dates = Object.keys(rawByDate).sort().filter(drawn);
     }
 
     // Aggregate daily → monthly as a POOLED rate: one month's hits over one
@@ -166,6 +172,25 @@ export function loadThemeData(filename: string = "keyword_trends.json"): ThemeDa
       }));
   }
   return result;
+}
+
+/** Posts behind the theme charts: every counted post since the earliest line
+ *  begins. The full archive is several times larger, but most of it is
+ *  communities the theme lines leave out, so that number says little here. */
+export function loadCountedPosts(): number {
+  try {
+    const raw = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "data", "keyword_trends.json"), "utf8"),
+    );
+    const starts = Object.values(raw["_coverage_start"] as Record<string, string | null>)
+      .filter((d): d is string => d != null)
+      .sort();
+    return (raw["_total_posts"] as { date: string; count: number }[])
+      .filter((e) => e.date >= starts[0])
+      .reduce((n, e) => n + e.count, 0);
+  } catch {
+    return 0;
+  }
 }
 
 export function loadKeywordDetails(): KeywordDetailsData {
@@ -218,26 +243,17 @@ export function loadCommunityComposition(): CommunityComposition {
 
   const at = (sub: string, i: number) => activity[sub]?.[i] ?? 0;
 
-  // "Other" = every community in the file that is not r/CharacterAI (its own
-  // panel), not one of the six named bands, not a sub dropped from keyword
-  // tracking (the three NSFW-scope subs, and r/therapyGPT — context only,
-  // 2026-11-20), not a T0 general-AI sub, and not a T4 ambient
-  // discourse-climate sub. New keyword communities (T1/T2/T3) therefore fold
-  // into "Other" automatically; ambient anti-AI/pro-AI subs do NOT — they
-  // appear on /communities for context but never in the companion-volume
-  // composition. A new exclude_from_keywords sub in T1-T3 must be added here.
-  const namedOrExcluded = new Set([
+  // "Other" = every community that feeds the theme lines and has no band of its
+  // own. `counted` comes from the export, so a community kept as context only
+  // (general AI, ambient, r/therapyGPT, the three sexual-product subs) can
+  // never leak in here, and nothing has to be listed twice.
+  const banded = new Set([
     "CharacterAI", "replika", "ChaiApp", "NomiAI", "KindroidAI",
     "ChatGPTcomplaints", "MyBoyfriendIsAI",
-    "AIGirlfriend", "ChatGPTNSFW", "SpicyChatAI", "therapyGPT",
-    "ChatGPT", "OpenAI", "ClaudeAI", "claudexplorers", "singularity",
   ]);
-  const ambientSubs = new Set(
-    getSubreddits().filter((s) => s.tier === 4).map((s) => s.subreddit),
-  );
-  const otherSubs = Object.keys(activity).filter(
-    (s) => !namedOrExcluded.has(s) && !ambientSubs.has(s),
-  );
+  const otherSubs = getSubreddits()
+    .filter((s) => s.counted && !banded.has(s.subreddit))
+    .map((s) => s.subreddit);
 
   const characterai: CaiPoint[] = months.map((m, i) => ({
     month: m,
@@ -286,14 +302,14 @@ export function loadRecoveryVolume(): RecoveryVolumePoint[] {
   const months = raw.months ?? [];
   const activity = raw.activity ?? {};
 
-  const currentMonth = new Date().toISOString().slice(0, 7);
+  const lastMonth = getSiteMeta().last_complete_month;
   return months
     .map((m, i) => {
       const row: RecoveryVolumePoint = { month: m.slice(0, 7) };
       for (const sub of RECOVERY_SUBS) row[sub] = activity[sub]?.[i] ?? 0;
       return row;
     })
-    .filter((r) => r.month < currentMonth);
+    .filter((r) => r.month <= lastMonth);
 }
 
 // ── Ambient T4 cluster — monthly post volume by sub ─────────────────────────

@@ -1,19 +1,19 @@
 "use client";
 
-// Thin client wrapper: lazy-loads the Recharts implementation so Recharts is
-// not in the initial JS bundle of the (Server Component) pages that render it.
-// The chart measures its container width on the client, so it cannot
-// server-render at a real width anyway — ssr:false loses nothing.
+// Thin client wrappers: lazy-load the Recharts implementation so Recharts is
+// not in the initial JS bundle of the (Server Component) page that renders it.
+// The charts measure their container width on the client, so they cannot
+// server-render at a real width anyway; ssr:false loses nothing.
+// Placeholder heights are measured in the production build at 390, 640, 768
+// and 1280 px, so the page doesn't move when a chart arrives.
 import dynamic from "next/dynamic";
 
-const PostVolumeChart = dynamic(() => import("./PostVolumeChartImpl"), {
-  ssr: false,
-  // Two stacked panels (r/CharacterAI, then the composition area) at every
-  // width. Heights measured in the production build at 390 / 640 / 768 / 1280
-  // so the placeholder matches what loads.
-  loading: () => (
-    <div className="min-h-[790px] sm:min-h-[675px] md:min-h-[660px] lg:min-h-[635px]" />
-  ),
-});
+export const CharacterAIVolume = dynamic(
+  () => import("./PostVolumeChartImpl").then((m) => m.CharacterAIVolume),
+  { ssr: false, loading: () => <div className="min-h-[342px] sm:min-h-[298px] md:min-h-[278px]" /> },
+);
 
-export default PostVolumeChart;
+export const OthersVolume = dynamic(
+  () => import("./PostVolumeChartImpl").then((m) => m.OthersVolume),
+  { ssr: false, loading: () => <div className="min-h-[510px] sm:min-h-[420px] md:min-h-[350px]" /> },
+);

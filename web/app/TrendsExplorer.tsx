@@ -23,11 +23,13 @@ const TrendAtlas = dynamic(() => import("./TrendAtlas"), {
 
 type TimeRange = "6M" | "1Y" | "2Y" | "ALL";
 
-type Props = { themeData: ThemeData; themeDataExclCai: ThemeData };
+type Props = {
+  /** How many communities feed the lines. */
+  counted: number; themeData: ThemeData; themeDataExclCai: ThemeData };
 type Scope = "all" | "excl-cai";
 
-export default function TrendsExplorer({ themeData, themeDataExclCai }: Props) {
-  const [timeRange, setTimeRange] = useState<TimeRange>("1Y");
+export default function TrendsExplorer({ themeData, themeDataExclCai, counted }: Props) {
+  const [timeRange, setTimeRange] = useState<TimeRange>("ALL");
   const [scope, setScope] = useState<Scope>("all");
   const { isMobileStrip: rawMobileStrip } = useBreakpoint();
   // Default to desktop during SSR/hydration to avoid layout flash
@@ -66,8 +68,8 @@ export default function TrendsExplorer({ themeData, themeDataExclCai }: Props) {
         >
           {(
             [
-              ["all", "All tracked"],
-              ["excl-cai", "Excluding r/CharacterAI"],
+              ["all", `All ${counted}`],
+              ["excl-cai", "Without r/CharacterAI"],
             ] as [Scope, string][]
           ).map(([s, label]) => (
             <button
@@ -90,8 +92,8 @@ export default function TrendsExplorer({ themeData, themeDataExclCai }: Props) {
         style={{ fontSize: isMobileStrip ? 14 : 12, color: "#7E8B9E", maxWidth: measure }}
       >
         {scope === "all"
-          ? "r/CharacterAI is the largest community in this set — 70–85% of every post counted here through most of 2025, and under half today — and it rises and falls on its own platform lifecycle. Switch it off to see each rate within the dedicated companionship communities."
-          : "r/CharacterAI removed from both the keyword counts and the denominator. These are the rates within the dedicated companionship and recovery communities — most of the rises hold. With fewer posts to count, the therapy and addiction lines start later in this view: the earlier months exist but are too thin to chart."}
+          ? "From March 2023 to June 2026 r/CharacterAI wrote most of the posts counted, so it moves every line."
+          : "From October 2025 r/ChatGPTcomplaints weighs heavily here. Therapy and addiction start later, because their early months are too thin to chart."}
       </p>
 
       {/* Time range selector */}
@@ -118,16 +120,12 @@ export default function TrendsExplorer({ themeData, themeDataExclCai }: Props) {
           a figure/role="img": the strips are links and must stay
           discoverable in the accessibility tree (role="img" would collapse
           them into one opaque image). */}
-      <section aria-label="Trend atlas: six AI-companionship themes over time">
+      <section aria-label="Six themes over time">
         <p className="sr-only">
-          Six line charts stacked on one shared time axis, one strip per theme
-          (romance, sex/erotic roleplay, consciousness, therapy, addiction,
-          rupture), each showing that theme&apos;s rate of validated-keyword
-          mentions per 1,000 posts by month across AI-companionship Reddit
-          communities. Each strip is scaled to its own range; line heights are
-          not comparable between themes because keyword detection sensitivity
-          differs by theme. Each strip begins at its own coverage-start date,
-          and is a link to that theme&apos;s page.
+          Six line charts stacked on one shared time axis, one per theme. Each
+          shows how many posts in every 1,000 used that theme&rsquo;s words, by
+          month, on its own scale. Each line begins where its theme can first
+          be measured, and links to that theme&rsquo;s page.
         </p>
         <TrendAtlas
           themeData={activeData}
@@ -136,62 +134,41 @@ export default function TrendsExplorer({ themeData, themeDataExclCai }: Props) {
         />
       </section>
 
-      {/* Methodology + how-to-read — a quiet caption: short prose lead-in
-          followed by the three reading rules as a bullet list. */}
-      <div
+      <ul
         style={{
-          fontSize: isMobileStrip ? 14 : 12,
-          color: "#7E8B9E",
-          marginTop: 16,
-          marginBottom: 8,
+          fontSize: isMobileStrip ? 14 : 13,
+          color: "#9AA7B8",
+          marginTop: 18,
+          marginBottom: 0,
           maxWidth: measure,
-          marginLeft: "auto",
-          marginRight: "auto",
           lineHeight: 1.6,
+          listStyleType: "disc",
+          paddingLeft: 18,
         }}
       >
-        <p>How to read the atlas:</p>
-        <ul
-          style={{
-            listStyleType: "disc",
-            paddingLeft: 18,
-            marginTop: 4,
-          }}
-        >
-          <li>
-            Each strip is one theme&apos;s rate of validated-keyword mentions
-            per 1,000 posts, by month &mdash; counted by keyword, no AI
-            classification.
-          </li>
-          <li>
-            Each strip is scaled to itself, like the gain on a recorder: read
-            a line against its own past, never its height against another
-            strip.
-          </li>
-          <li>
-            Every line is a floor. The keywords are precision-first &mdash;
-            they miss far more theme-relevant posts than they catch.
-          </li>
-          <li>
-            The consciousness and therapy strips count only a few dozen posts a
-            month, so a single month&apos;s rise or fall there is usually
-            noise &mdash; read those two over half a year or more.
-          </li>
-          <li>
-            Platform events are marked across all six strips as a shared
-            time reference &mdash; watch which lines move with them and which
-            don&apos;t. Only rupture reliably does.
-          </li>
-        </ul>
-        <p style={{ marginTop: 4 }}>
+        <li>
+          Don&rsquo;t compare one line&rsquo;s height with another&rsquo;s.
+          &ldquo;Relapse&rdquo; is easy to count, but &ldquo;I love him&rdquo;
+          could be about anyone.
+        </li>
+        <li style={{ marginTop: 6 }}>
+          The words miss most posts on every theme. Some matches are wrong too:
+          about one in three for therapy, nearly one in four for rupture.
+        </li>
+        <li style={{ marginTop: 6 }}>
+          Consciousness and therapy rest on few posts a month, and Sex / ERP
+          has thinned to a few dozen, so judge those over six months or more.
+        </li>
+        <li style={{ marginTop: 6 }}>
+          An event being marked doesn&rsquo;t mean a line moved.{" "}
           <a
             href="/about#verification"
-            style={{ color: "#9AA7B8", textDecoration: "underline" }}
+            style={{ color: "#C8D0DC", textDecoration: "underline", textUnderlineOffset: 2 }}
           >
-            How this works, and how to read it
+            How to read the lines
           </a>
-        </p>
-      </div>
+        </li>
+      </ul>
     </div>
   );
 }

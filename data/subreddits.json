@@ -13,7 +13,8 @@
     "unique_contributors_7d": 57,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/AICompanions"
+    "display_name": "r/AICompanions",
+    "counted": true
   },
   {
     "subreddit": "AIDangers",
@@ -29,7 +30,8 @@
     "unique_contributors_7d": 292,
     "category": "Ambient \u2014 Anti-AI",
     "tier": 4,
-    "display_name": "r/AIDangers"
+    "display_name": "r/AIDangers",
+    "counted": false
   },
   {
     "subreddit": "AIGirlfriend",
@@ -45,7 +47,8 @@
     "unique_contributors_7d": 79,
     "category": "Platform-Specific",
     "tier": 2,
-    "display_name": "r/AIGirlfriend"
+    "display_name": "r/AIGirlfriend",
+    "counted": false
   },
   {
     "subreddit": "AIRelationships",
@@ -61,7 +64,8 @@
     "unique_contributors_7d": 31,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/AIRelationships"
+    "display_name": "r/AIRelationships",
+    "counted": true
   },
   {
     "subreddit": "AI_Addiction",
@@ -77,7 +81,8 @@
     "unique_contributors_7d": 0,
     "category": "Recovery & Dependency",
     "tier": 3,
-    "display_name": "r/AI_Addiction"
+    "display_name": "r/AI_Addiction",
+    "counted": true
   },
   {
     "subreddit": "Ai_art_is_not_art",
@@ -93,7 +98,8 @@
     "unique_contributors_7d": 204,
     "category": "Ambient \u2014 Anti-AI",
     "tier": 4,
-    "display_name": "r/Ai_art_is_not_art"
+    "display_name": "r/Ai_art_is_not_art",
+    "counted": false
   },
   {
     "subreddit": "ArtistHate",
@@ -109,7 +115,8 @@
     "unique_contributors_7d": 33,
     "category": "Ambient \u2014 Anti-AI",
     "tier": 4,
-    "display_name": "r/ArtistHate"
+    "display_name": "r/ArtistHate",
+    "counted": false
   },
   {
     "subreddit": "BetterOffline",
@@ -125,7 +132,8 @@
     "unique_contributors_7d": 61,
     "category": "Ambient \u2014 Anti-AI",
     "tier": 4,
-    "display_name": "r/BetterOffline"
+    "display_name": "r/BetterOffline",
+    "counted": false
   },
   {
     "subreddit": "BeyondThePromptAI",
@@ -141,7 +149,8 @@
     "unique_contributors_7d": 19,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/BeyondThePromptAI"
+    "display_name": "r/BeyondThePromptAI",
+    "counted": true
   },
   {
     "subreddit": "ChaiApp",
@@ -157,7 +166,8 @@
     "unique_contributors_7d": 191,
     "category": "Platform-Specific",
     "tier": 2,
-    "display_name": "r/ChaiApp"
+    "display_name": "r/ChaiApp",
+    "counted": true
   },
   {
     "subreddit": "CharacterAI",
@@ -173,7 +183,8 @@
     "unique_contributors_7d": 1710,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/CharacterAI"
+    "display_name": "r/CharacterAI",
+    "counted": true
   },
   {
     "subreddit": "CharacterAIrunaways",
@@ -189,7 +200,8 @@
     "unique_contributors_7d": 53,
     "category": "Recovery & Dependency",
     "tier": 3,
-    "display_name": "r/CharacterAIrunaways"
+    "display_name": "r/CharacterAIrunaways",
+    "counted": true
   },
   {
     "subreddit": "Character_AI_Recovery",
@@ -205,7 +217,8 @@
     "unique_contributors_7d": 75,
     "category": "Recovery & Dependency",
     "tier": 3,
-    "display_name": "r/Character_AI_Recovery"
+    "display_name": "r/Character_AI_Recovery",
+    "counted": true
   },
   {
     "subreddit": "ChatGPT",
@@ -221,7 +234,8 @@
     "unique_contributors_7d": 17584,
     "category": "General AI",
     "tier": 0,
-    "display_name": "r/ChatGPT"
+    "display_name": "r/ChatGPT",
+    "counted": false
   },
   {
     "subreddit": "ChatGPTNSFW",
@@ -237,7 +251,8 @@
     "unique_contributors_7d": 32,
     "category": "Platform-Specific",
     "tier": 2,
-    "display_name": "r/ChatGPTNSFW"
+    "display_name": "r/ChatGPTNSFW",
+    "counted": false
   },
   {
     "subreddit": "ChatGPTcomplaints",
@@ -253,7 +268,8 @@
     "unique_contributors_7d": 1445,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/ChatGPTcomplaints"
+    "display_name": "r/ChatGPTcomplaints",
+    "counted": true
   },
   {
     "subreddit": "ChatbotAddiction",
@@ -269,7 +285,8 @@
     "unique_contributors_7d": 33,
     "category": "Recovery & Dependency",
     "tier": 3,
-    "display_name": "r/ChatbotAddiction"
+    "display_name": "r/ChatbotAddiction",
+    "counted": true
   },
   {
     "subreddit": "ClaudeAI",
@@ -285,7 +302,8 @@
     "unique_contributors_7d": 11270,
     "category": "General AI",
     "tier": 0,
-    "display_name": "r/ClaudeAI"
+    "display_name": "r/ClaudeAI",
+    "counted": false
   },
   {
     "subreddit": "DefendingAIArt",
@@ -301,7 +319,8 @@
     "unique_contributors_7d": 274,
     "category": "Ambient \u2014 Pro-AI",
     "tier": 4,
-    "display_name": "r/DefendingAIArt"
+    "display_name": "r/DefendingAIArt",
+    "counted": false
   },
   {
     "subreddit": "FuckAI",
@@ -317,7 +336,8 @@
     "unique_contributors_7d": 19,
     "category": "Ambient \u2014 Anti-AI",
     "tier": 4,
-    "display_name": "r/FuckAI"
+    "display_name": "r/FuckAI",
+    "counted": false
   },
   {
     "subreddit": "ILoveMyReplika",
@@ -333,7 +353,8 @@
     "unique_contributors_7d": 1,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/ILoveMyReplika"
+    "display_name": "r/ILoveMyReplika",
+    "counted": true
   },
   {
     "subreddit": "KindroidAI",
@@ -349,7 +370,8 @@
     "unique_contributors_7d": 207,
     "category": "Platform-Specific",
     "tier": 2,
-    "display_name": "r/KindroidAI"
+    "display_name": "r/KindroidAI",
+    "counted": true
   },
   {
     "subreddit": "MyBoyfriendIsAI",
@@ -365,7 +387,8 @@
     "unique_contributors_7d": 51,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/MyBoyfriendIsAI"
+    "display_name": "r/MyBoyfriendIsAI",
+    "counted": true
   },
   {
     "subreddit": "MyBoyfriendIsAI_Open",
@@ -381,7 +404,8 @@
     "unique_contributors_7d": 184,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/MyBoyfriendIsAI_Open"
+    "display_name": "r/MyBoyfriendIsAI_Open",
+    "counted": true
   },
   {
     "subreddit": "MyGirlfriendIsAI",
@@ -397,7 +421,8 @@
     "unique_contributors_7d": 53,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/MyGirlfriendIsAI"
+    "display_name": "r/MyGirlfriendIsAI",
+    "counted": true
   },
   {
     "subreddit": "NectarAI",
@@ -413,7 +438,8 @@
     "unique_contributors_7d": 2,
     "category": "Platform-Specific",
     "tier": 2,
-    "display_name": "r/NectarAI"
+    "display_name": "r/NectarAI",
+    "counted": true
   },
   {
     "subreddit": "NomiAI",
@@ -429,7 +455,8 @@
     "unique_contributors_7d": 233,
     "category": "Platform-Specific",
     "tier": 2,
-    "display_name": "r/NomiAI"
+    "display_name": "r/NomiAI",
+    "counted": true
   },
   {
     "subreddit": "OpenAI",
@@ -445,7 +472,8 @@
     "unique_contributors_7d": 6470,
     "category": "General AI",
     "tier": 0,
-    "display_name": "r/OpenAI"
+    "display_name": "r/OpenAI",
+    "counted": false
   },
   {
     "subreddit": "Paradot",
@@ -461,7 +489,8 @@
     "unique_contributors_7d": 0,
     "category": "Platform-Specific",
     "tier": 2,
-    "display_name": "r/Paradot"
+    "display_name": "r/Paradot",
+    "counted": true
   },
   {
     "subreddit": "ProAI",
@@ -477,7 +506,8 @@
     "unique_contributors_7d": 30,
     "category": "Ambient \u2014 Pro-AI",
     "tier": 4,
-    "display_name": "r/ProAI"
+    "display_name": "r/ProAI",
+    "counted": false
   },
   {
     "subreddit": "ReplikaLovers",
@@ -493,7 +523,8 @@
     "unique_contributors_7d": 18,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/ReplikaLovers"
+    "display_name": "r/ReplikaLovers",
+    "counted": true
   },
   {
     "subreddit": "SoulmateAI",
@@ -509,7 +540,8 @@
     "unique_contributors_7d": 10,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/SoulmateAI"
+    "display_name": "r/SoulmateAI",
+    "counted": true
   },
   {
     "subreddit": "SpicyChatAI",
@@ -525,7 +557,8 @@
     "unique_contributors_7d": 76,
     "category": "Platform-Specific",
     "tier": 2,
-    "display_name": "r/SpicyChatAI"
+    "display_name": "r/SpicyChatAI",
+    "counted": false
   },
   {
     "subreddit": "aipartners",
@@ -541,7 +574,8 @@
     "unique_contributors_7d": 139,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/aipartners"
+    "display_name": "r/aipartners",
+    "counted": true
   },
   {
     "subreddit": "aiwars",
@@ -557,7 +591,8 @@
     "unique_contributors_7d": 675,
     "category": "Ambient \u2014 Debate Arena",
     "tier": 4,
-    "display_name": "r/aiwars"
+    "display_name": "r/aiwars",
+    "counted": false
   },
   {
     "subreddit": "antiAI",
@@ -573,7 +608,8 @@
     "unique_contributors_7d": 1401,
     "category": "Ambient \u2014 Anti-AI",
     "tier": 4,
-    "display_name": "r/antiAI"
+    "display_name": "r/antiAI",
+    "counted": false
   },
   {
     "subreddit": "claudexplorers",
@@ -589,7 +625,8 @@
     "unique_contributors_7d": 284,
     "category": "General AI",
     "tier": 0,
-    "display_name": "r/claudexplorers"
+    "display_name": "r/claudexplorers",
+    "counted": false
   },
   {
     "subreddit": "cogsuckers",
@@ -605,7 +642,8 @@
     "unique_contributors_7d": 4,
     "category": "Ambient \u2014 Anti-AI",
     "tier": 4,
-    "display_name": "r/cogsuckers"
+    "display_name": "r/cogsuckers",
+    "counted": false
   },
   {
     "subreddit": "replika",
@@ -621,7 +659,8 @@
     "unique_contributors_7d": 62,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/replika"
+    "display_name": "r/replika",
+    "counted": true
   },
   {
     "subreddit": "singularity",
@@ -637,7 +676,8 @@
     "unique_contributors_7d": 22305,
     "category": "General AI",
     "tier": 0,
-    "display_name": "r/singularity"
+    "display_name": "r/singularity",
+    "counted": false
   },
   {
     "subreddit": "therapyGPT",
@@ -653,7 +693,8 @@
     "unique_contributors_7d": 14,
     "category": "Primary Companionship",
     "tier": 1,
-    "display_name": "r/therapyGPT"
+    "display_name": "r/therapyGPT",
+    "counted": false
   },
   {
     "subreddit": "trueantiAI",
@@ -669,6 +710,7 @@
     "unique_contributors_7d": 238,
     "category": "Ambient \u2014 Anti-AI",
     "tier": 4,
-    "display_name": "r/trueantiAI"
+    "display_name": "r/trueantiAI",
+    "counted": false
   }
 ]

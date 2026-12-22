@@ -1,12 +1,52 @@
 import path from "path";
 import fs from "fs";
-import type { SubredditSummary, Snapshot, CommunityActivity } from "./types";
-import { monthRange } from "./metrics";
+import type {
+  SubredditSummary,
+  Snapshot,
+  CommunityActivity,
+  SiteMeta,
+} from "./types";
+import { hasCommentAverage, monthRange } from "./metrics";
 
 // Data files are copied into web/data/ for Vercel compatibility.
 // The Python collector writes to the project root data/ directory,
 // and the copy step (in collect_daily.py or CI) syncs them here.
 const DATA_DIR = path.join(process.cwd(), "data");
+
+function previousCalendarMonth(): string {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
+    .toISOString()
+    .slice(0, 7);
+}
+
+let _siteMetaCache: SiteMeta | null = null;
+
+/**
+ * What the record covers. Read `date_end` for "how fresh is this", never the
+ * date the pipeline ran: with the archive down the pipeline still runs every
+ * morning and finds nothing.
+ */
+export function getSiteMeta(): SiteMeta {
+  if (_siteMetaCache) return _siteMetaCache;
+  let raw: Partial<SiteMeta> = {};
+  try {
+    raw = JSON.parse(
+      fs.readFileSync(path.join(DATA_DIR, "site_meta.json"), "utf8"),
+    ) as Partial<SiteMeta>;
+  } catch (e) {
+    // If this shows up in production the daily export needs a look.
+    console.error("Failed to load site_meta.json, using fallback:", e);
+  }
+  _siteMetaCache = {
+    total_posts: raw.total_posts ?? 0,
+    date_start: raw.date_start ?? "2017-01-01",
+    date_end: raw.date_end ?? "",
+    last_complete_month: raw.last_complete_month ?? previousCalendarMonth(),
+    incomplete_months: raw.incomplete_months ?? [],
+  };
+  return _siteMetaCache;
+}
 
 export function getSubreddits(): SubredditSummary[] {
   const file = path.join(DATA_DIR, "subreddits.json");
@@ -55,13 +95,18 @@ export function getSnapshotsForSubreddit(subreddit: string): Snapshot[] {
 //    it keeps the labels honest if collection ever resumes.
 const POSTS_PER_DAY_WINDOW = 7;
 
+// Comment averages arrive one day at a time, and one quiet day is not a
+// reading: on 2026-12-21 r/MyBoyfriendIsAI showed "0 comments" because of a
+// single post, against about 7 over the month. Weight by posts across the last
+// 28 days that were measured.
+const COMMENT_WINDOW = 28;
+
 export type CommunityMetrics = {
   postsPerDay7d: Record<string, number | null>;
+  avgComments28d: Record<string, number | null>;
   subscribersAsOf: Record<string, string | null>;
-  avgScoreAsOf: Record<string, string | null>;
   /** Span of the frozen readings across all communities, e.g. "May–Jun 2026". */
   subscribersRange: string;
-  avgScoreRange: string;
 };
 
 function lastDateWithValue(rows: Snapshot[], key: keyof Snapshot): string | null {
@@ -82,6 +127,9 @@ export function getCommunityMetrics(): CommunityMetrics {
     (max, s) => (s.snapshot_date > max ? s.snapshot_date : max),
     "",
   );
+  // The newest post's own day is still filling up (or, in an outage, was cut
+  // short), so only days before it are complete.
+  const lastDay = getSiteMeta().date_end || latestDate;
 
   const bySub = new Map<string, Snapshot[]>();
   for (const s of snapshots) {
@@ -92,14 +140,16 @@ export function getCommunityMetrics(): CommunityMetrics {
 
   const postsPerDay7d: Record<string, number | null> = {};
   const subscribersAsOf: Record<string, string | null> = {};
-  const avgScoreAsOf: Record<string, string | null> = {};
+  const avgComments28d: Record<string, number | null> = {};
 
   for (const [sub, unsorted] of bySub) {
     const rows = [...unsorted].sort((a, b) =>
       a.snapshot_date.localeCompare(b.snapshot_date),
     );
     const completed = rows.filter(
-      (r) => r.snapshot_date < latestDate && r.posts_today != null,
+      (r) => r.snapshot_date < latestDate &&
+        r.snapshot_date < lastDay &&
+        r.posts_today != null,
     );
     const window = completed.slice(-POSTS_PER_DAY_WINDOW);
     postsPerDay7d[sub] = window.length
@@ -107,7 +157,26 @@ export function getCommunityMetrics(): CommunityMetrics {
         window.length
       : null;
     subscribersAsOf[sub] = lastDateWithValue(rows, "subscribers");
-    avgScoreAsOf[sub] = lastDateWithValue(rows, "avg_score_per_post");
+
+    const measured = rows
+      .filter((r) => hasCommentAverage(r) && !!r.posts_today)
+      .slice(-COMMENT_WINDOW);
+    const posts = measured.reduce((sum, r) => sum + (r.posts_today as number), 0);
+    // A community whose comments stopped being collected long ago gets a dash,
+    // not a stale figure from another era. Measured from the newest post, not
+    // today: in an outage nothing newer exists for anyone.
+    const newest = measured[measured.length - 1]?.snapshot_date ?? "";
+    const fresh =
+      newest !== "" &&
+      Date.parse(lastDay) - Date.parse(newest) < 60 * 86_400_000;
+    avgComments28d[sub] =
+      posts > 0 && fresh
+        ? measured.reduce(
+            (sum, r) =>
+              sum + (r.avg_comments_per_post as number) * (r.posts_today as number),
+            0,
+          ) / posts
+        : null;
   }
 
   const span = (dates: Record<string, string | null>) => {
@@ -119,10 +188,9 @@ export function getCommunityMetrics(): CommunityMetrics {
 
   _metricsCache = {
     postsPerDay7d,
+    avgComments28d,
     subscribersAsOf,
-    avgScoreAsOf,
     subscribersRange: span(subscribersAsOf),
-    avgScoreRange: span(avgScoreAsOf),
   };
   return _metricsCache;
 }
