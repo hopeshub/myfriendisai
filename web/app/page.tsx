@@ -2,7 +2,9 @@ import fs from "fs";
 import path from "path";
 import Link from "next/link";
 import TrendsExplorer from "./TrendsExplorer";
-import { CharacterAIVolume, OthersVolume } from "./PostVolumeChart";
+import { OthersVolume } from "./PostVolumeChart";
+import LineageChart from "./LineageChart";
+import { loadLineage, LINEAGE_EVENTS } from "./lineage";
 import RecoverySection, { HelpLine } from "./RecoverySection";
 import WeeklyRateChart, { type WeekRow } from "./WeeklyRateChart";
 import PostQuote from "./PostQuote";
@@ -13,9 +15,10 @@ import { getSubreddits } from "@/lib/data";
 import { introParagraph, measure, textColor, themeKey } from "./styles";
 
 // ── Homepage ─────────────────────────────────────────────────────────────────
-// One page, read top to bottom: who talks here, the clearest event in the
-// record, the others beside it, where people went, the outages, the people
-// trying to quit, all six lines, and what the count can't hear.
+// One page, read top to bottom: the communities keep being replaced; the four
+// times a company changed or closed an AI, and who turned up where afterwards;
+// most people are new; the people trying to quit; all six lines; and what the
+// count can't hear.
 //
 // Every figure in the prose covers a fixed period, so a daily update can't
 // make it wrong. scripts/homepage_figures.py holds the query behind each one;
@@ -71,8 +74,34 @@ const eventCard: React.CSSProperties = {
 
 const link = "underline underline-offset-2 text-[#C8D0DC] hover:text-[#F8FAFC]";
 
+/** The number an event carries on the chart at the top of the page. */
+function N({ n }: { n: number }) {
+  return (
+    <span
+      aria-hidden
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: 21,
+        height: 21,
+        borderRadius: 11,
+        marginRight: 8,
+        verticalAlign: 2,
+        backgroundColor: "#C2974D",
+        color: "#0F1117",
+        fontSize: 12,
+        fontWeight: 700,
+      }}
+    >
+      {n}
+    </span>
+  );
+}
+
 export default function Home() {
   const volume = loadCommunityComposition();
+  const lineage = loadLineage();
   const counted = getSubreddits().filter((s) => s.counted).length;
 
   return (
@@ -82,22 +111,25 @@ export default function Home() {
           className="font-display text-[30px] sm:text-[36px] font-semibold text-[#F8FAFC]"
           style={{ lineHeight: 1.18, maxWidth: measure }}
         >
-          Where people go to talk about their AI companions
+          When the AI is the relationship, not the tool
         </h1>
         <P>
-          Some people have an AI they think of as a partner, a friend or a
-          favorite character. This site follows {counted} Reddit communities,
-          most of them places where these people talk to each other.
+          In January 2023, if you had an AI partner and wanted to talk about it
+          on Reddit, you went to r/replika. Today r/replika gets about four
+          posts a day. Sixteen other communities get at least one, and fourteen
+          of them didn&rsquo;t exist then.
         </P>
         <P>
-          Most of what they post is ordinary: questions, jokes, pictures,
-          complaints about bugs. But people attached to the same AI can lose it
-          on the same day, because one company decides for all of them. When it
-          happens, their posts can change within a day.
+          Three times in two years, a company changed or closed an AI that
+          people were attached to, and people from the old community turned up
+          together in a new one. When OpenAI removed 4o, the pattern broke. The
+          protest gathered in a community about ChatGPT itself, and two in
+          three of the people who wrote about the loss had never posted in any
+          of the other communities I follow.
         </P>
         <P>
-          These public posts can&rsquo;t show how common AI companions are, or
-          whether they do people good.
+          These are public posts. They can&rsquo;t show how common AI
+          companions are, or whether they do people good.
         </P>
         <nav aria-label="The six themes" className="flex flex-wrap gap-2" style={{ marginTop: 24 }}>
           {THEMES.map((t) => (
@@ -113,69 +145,48 @@ export default function Home() {
         </nav>
       </header>
 
-      {/* The clearest event: a date, and a community that wasn't affected. */}
       <section className="mt-16">
-        <H2>OpenAI announces the end of 4o</H2>
+        <H2>The names keep changing</H2>
         <P>
-          4o was one of the models behind ChatGPT, and some people thought of
-          it as a partner. On January 29, 2026, OpenAI said it would remove 4o
-          from ChatGPT in two weeks. That day, 5 posts across the {counted}{" "}
-          communities used words of loss, such as &ldquo;grieving,&rdquo;
-          &ldquo;goodbye&rdquo; and &ldquo;lobotomized.&rdquo; I call these
-          loss posts. The next day there were 41. Of those, 27 were in
-          r/ChatGPTcomplaints, which is mostly about ChatGPT itself, not
-          companions.
+          I follow {counted} communities. Here are ten of them, each new one
+          under the community its first posters came from.
         </P>
         <div style={{ marginTop: 28 }}>
-          <WeeklyRateChart
-            title="Posts using words of loss, week by week"
-            caption="Loss posts in every 1,000. r/CharacterAI is about another company’s app."
-            description="Two lines, weekly, from December 4, 2025 to March 25, 2026. In seven communities about relationships with an AI, loss posts ran between 5 and 31 in every 1,000 before January 29, then 115, 116 and 160 in the three weeks after 4o's end was announced, 17 in the fourth, and between 35 and 73 for the next month. In r/CharacterAI they stayed between 3 and 7 until mid-March, then rose to 18. The numbers are in the table below."
-            rows={loadWeeks("4o_2026", ["relationship", "CharacterAI"])}
-            lines={[
-              { label: "Seven communities about relationships with an AI", color: RUPTURE },
-              { label: "r/CharacterAI", color: "#8B98AC" },
-            ]}
-            markers={[
-              { date: "2026-01-29", label: "4o’s end announced", side: "left" },
-              { date: "2026-02-13", label: "4o removed", side: "right" },
-            ]}
-          />
+          <LineageChart months={lineage.months} lanes={lineage.lanes} events={LINEAGE_EVENTS} />
         </div>
         <P>
-          Communities about companions changed too, but not all of them. In the
-          seven about relationships with an AI, loss posts went from 18 in
-          every 1,000 over the eight weeks before to 109 over the next four.
-          The biggest jump lasted three weeks. After a quiet fourth week, loss
-          posts ran above their earlier level for another month, with a smaller
-          jump in the week another model, GPT-5.1, left ChatGPT (15 posts,
-          about half of them naming it). The count can&rsquo;t say how people
-          were doing.
+          r/replika was busiest in February 2023, with 7,756 posts. In November
+          2026 it had 132. Part of its talk moved to the app&rsquo;s official
+          community, which I don&rsquo;t follow, but most of the others have
+          gone the same way. Ten communities had their busiest month before
+          2026, counting those that reached 300 posts in a month. Eight of them
+          now get less than a fifth of what they had then.
         </P>
         <P>
-          In r/CharacterAI, loss posts stayed near 5 until mid-March, then
-          jumped as people wrote about having to prove their age and about new
-          limits.
+          The talk didn&rsquo;t shrink with them. Leaving out r/CharacterAI,
+          these communities wrote about 53,000 posts in 2023, 42,000 in 2024,
+          46,000 in 2025 and 61,000 in the first eleven months of 2026. In
+          January 2023, r/replika wrote 96 of every 100. In November 2026 the
+          largest community, r/ChatGPTcomplaints, wrote 37.
         </P>
         <P>
-          OpenAI had removed 4o once before, in August 2025, and its chief
-          executive then promised &ldquo;plenty of notice&rdquo; if it happened
-          again. This time the company said that only 0.1% of users still chose
-          4o each day, that it wanted to focus on the models most people use,
-          and that it knew the loss would frustrate some. Some of those
-          protesting were losing a partner, and others a tool they worked with.
+          r/CharacterAI is a world of its own. Character.AI is an app for
+          talking to characters, many of them from fiction, and its community
+          has written seven in ten of all the posts I count. Judging by post
+          titles, 19 of its 20 busiest days were days the app was down. It has
+          shrunk as well, from 33,836 posts in June 2024 to 2,323 in November
+          2026.
         </P>
-        <div className="grid gap-4 md:grid-cols-2 items-start" style={{ marginTop: 22 }}>
-          <PostQuote quote={QUOTES.plentyOfNotice} />
-          <PostQuote quote={QUOTES.workflows} />
-        </div>
       </section>
 
       <section className="mt-20">
-        <H2>Other times an AI was changed or removed</H2>
+        <H2>Four times a company changed or closed an AI</H2>
 
         <article style={{ ...eventCard, marginTop: 20 }}>
-          <H3>February 2023: Replika&rsquo;s companions change</H3>
+          <H3>
+            <N n={1} />
+            February 2023: Replika&rsquo;s companions change
+          </H3>
           <P>
             Replika is a companion app. In early February 2023, users said
             their companions had turned cold and wouldn&rsquo;t talk about sex
@@ -184,6 +195,26 @@ export default function Home() {
             225. The company&rsquo;s chief executive called the change safety
             work begun in January. In late March, people who had joined before
             February could switch back to the earlier version.
+          </P>
+          <P>
+            Eight days after the change, r/SoulmateAI had its first post. Its
+            title described a community for people helping a new app grow out
+            of Replika&rsquo;s shadow. r/Paradot followed nine days later. Of the first 100 people to post
+            in each, 50 and 56 had already posted in r/replika. r/NomiAI and
+            r/KindroidAI opened that spring, with 50 and 37. The apps may have
+            been coming anyway. What I can see is where their first posters had
+            been.
+          </P>
+          <P>
+            Most people weren&rsquo;t seen to move. Of those who posted in
+            r/replika that February, about one in nine had posted in any of the
+            four within a year, and r/replika still had about 2,000 posts a
+            month that December.
+          </P>
+          <P>
+            Posts using words of loss, such as &ldquo;grieving,&rdquo;
+            &ldquo;goodbye&rdquo; and &ldquo;lobotomized,&rdquo; rose as well.
+            I call these loss posts.
           </P>
           <div style={{ marginTop: 24, maxWidth: 760 }}>
             <WeeklyRateChart
@@ -202,28 +233,124 @@ export default function Home() {
           </div>
         </article>
 
-        <article style={eventCard} className="grid gap-x-8 gap-y-5 md:grid-cols-2 items-start">
-          <div>
-            <H3>August 2025: OpenAI removes 4o for the first time</H3>
-            <P>
-              On August 7, OpenAI launched GPT-5 and took 4o away from most
-              users. Within days, paying users had it back. Loss posts in
-              r/MyBoyfriendIsAI went from 12 in July to 50 in August. The link
-              to 4o is weaker here, because r/CharacterAI had a rise too.
-            </P>
-          </div>
-          <PostQuote quote={QUOTES.readingTheRoom} />
+        <article style={eventCard}>
+          <H3>
+            <N n={2} />
+            September 2023: the Soulmate app closes
+          </H3>
+          <P>
+            Soulmate was a small app, and r/SoulmateAI never had much more than
+            700 posts a month. The app closed at the end of September 2023,
+            about a week after its users were told.
+          </P>
+          <P>
+            In the community&rsquo;s last two months, 295 people posted there.
+            By the end of the year, 112 of them had made their first post in
+            r/KindroidAI. Among people posting in r/replika in the same weeks,
+            it was 6 in 100. It is the clearest case I have found of people
+            moving together.
+          </P>
+          <P>
+            For many it was the second move in a year: 118 of the 295 had
+            posted in r/replika before r/SoulmateAI. In the whole record, 107
+            people posted in r/replika, then r/SoulmateAI, then r/KindroidAI,
+            in that order.
+          </P>
         </article>
 
-        <div style={eventCard}>
-          <p style={prose}>
-            Loss posts rose at other times too. r/CharacterAI protested over
-            its app&rsquo;s content filter in January 2023, days before
-            Replika&rsquo;s change. The Soulmate app closed that September.
-            Character.AI shut its old website in September 2024 and retired
-            older chat styles in May 2026. Other jumps haven&rsquo;t been traced
-            to anything.
-          </p>
+        <article style={eventCard}>
+          <H3>
+            <N n={3} />
+            September 2024: Character.AI retires its old website
+          </H3>
+          <P>
+            On September 17, 2024, a community called r/CharacterAIrunaways had
+            its first posts: a welcome, and a list of other apps to try. Within
+            eleven days 100 people had posted there, and 75 of them had posted
+            in r/CharacterAI before. Character.AI was retiring the older
+            version of its website that month, but judging by titles, people
+            wrote as much about the content filter and deleted characters.
+          </P>
+          <P>
+            This was a small group leaving a very large community.
+            r/CharacterAI had about 21,000 posts that month, and the new
+            community has never had more than 300.
+          </P>
+        </article>
+
+        <article style={eventCard}>
+          <H3>
+            <N n={4} />
+            <N n={5} />
+            August 2025 and February 2026: OpenAI removes 4o, twice
+          </H3>
+          <P>
+            4o was one of the models behind ChatGPT, and some people thought of
+            it as a partner. On August 7, 2025, OpenAI launched GPT-5 and took
+            4o away from most users. Within days, paying users had it back. In
+            r/MyBoyfriendIsAI, about 80 to 90 people had been posting each
+            week. In the week of August 5 it was 202.
+          </P>
+          <P>
+            Not all the new attention was friendly. On August 12 the
+            community&rsquo;s moderators said they could no longer keep up with
+            hostile comments from outside, and that only approved members would
+            be able to post. By October, 50 to 70 people a week were posting.
+            On August 25 a breakaway community, r/MyBoyfriendIsAI_Open, had its
+            first post.
+          </P>
+          <div style={{ marginTop: 22, maxWidth: measure }}>
+            <PostQuote quote={QUOTES.readingTheRoom} />
+          </div>
+          <P>
+            On October 1, 2025, r/ChatGPTcomplaints had its first post, and
+            within two weeks 100 people had posted there. It is mostly about
+            ChatGPT itself, not companions. Of the 9,206 people who have posted
+            in it, 6 in 100 had posted before in any other community I follow.
+          </P>
+          <P>
+            On January 29, 2026, OpenAI said it would remove 4o from ChatGPT in
+            two weeks. After the first removal, its chief executive had
+            promised &ldquo;plenty of notice&rdquo; before another. The company
+            said that only 0.1% of users still chose
+            4o each day, and that it knew the loss would frustrate some. That
+            day, 5 posts across the {counted} communities were loss posts. The
+            next day there were 41, and 27 of them were in r/ChatGPTcomplaints.
+          </P>
+          <div style={{ marginTop: 28 }}>
+            <WeeklyRateChart
+              title="Posts using words of loss, week by week"
+              caption="Loss posts in every 1,000. r/CharacterAI is about another company’s app."
+              description="Two lines, weekly, from December 4, 2025 to March 25, 2026. In seven communities about relationships with an AI, loss posts ran between 5 and 31 in every 1,000 before January 29, then 115, 116 and 160 in the three weeks after 4o's end was announced, 17 in the fourth, and between 35 and 73 for the next month. In r/CharacterAI they stayed between 3 and 7 until mid-March, then rose to 18. The numbers are in the table below."
+              rows={loadWeeks("4o_2026", ["relationship", "CharacterAI"])}
+              lines={[
+                { label: "Seven communities about relationships with an AI", color: RUPTURE },
+                { label: "r/CharacterAI", color: "#8B98AC" },
+              ]}
+              markers={[
+                { date: "2026-01-29", label: "4o’s end announced", side: "left" },
+                { date: "2026-02-13", label: "4o removed", side: "right" },
+              ]}
+            />
+          </div>
+          <P>
+            The communities about relationships with an AI felt it. Loss posts
+            there went from 18 in every 1,000 over the eight weeks before to
+            109 over the next four. In r/CharacterAI, which is about another
+            company&rsquo;s app, they stayed near 5 until mid-March.
+          </P>
+          <P>
+            But this time the crowd was somewhere else. From January 29 to the
+            end of February, 459 people wrote a loss post. Two in three had
+            never posted in any community I follow other than
+            r/ChatGPTcomplaints, and half had never posted in any of them at
+            all. Some were losing a partner, and others a tool they worked
+            with. I can&rsquo;t tell how many had only read before.
+          </P>
+          <div className="grid gap-4 md:grid-cols-2 items-start" style={{ marginTop: 22 }}>
+            <PostQuote quote={QUOTES.plentyOfNotice} />
+            <PostQuote quote={QUOTES.workflows} />
+          </div>
           <P>
             I chose these communities and words in spring 2026, after 4o was
             retired, and included r/ChatGPTcomplaints because the 4o protest
@@ -231,6 +358,15 @@ export default function Home() {
             on record, at 33 loss posts in every 1,000. Without it, the figure
             is 14, and February 2023 is highest, at 26.
           </P>
+        </article>
+
+        <div style={eventCard}>
+          <p style={prose}>
+            Loss posts rose at other times too. r/CharacterAI protested over
+            its app&rsquo;s content filter in January 2023, days before
+            Replika&rsquo;s change, and Character.AI retired older chat styles
+            in May 2026. Other jumps haven&rsquo;t been traced to anything.
+          </p>
           <P>
             The posts quoted on this page aren&rsquo;t typical. If one is yours
             and you want it gone, message me on X at{" "}
@@ -243,37 +379,38 @@ export default function Home() {
       </section>
 
       <section className="mt-20">
-        <H2>Where people went</H2>
+        <H2>Most people are new</H2>
         <P>
-          In January 2023, r/replika wrote 96 of every 100 posts counted
-          outside r/CharacterAI. By December it wrote 40, mostly because
-          the others had grown: its own posts fell only from about 2,400 a month
-          to 2,000. A third of that year&rsquo;s newcomers to r/NomiAI, r/KindroidAI, r/Paradot and
-          r/SoulmateAI had posted in r/replika first. Most people weren&rsquo;t
-          seen to move, though: of those who posted in r/replika that February,
-          about one in nine had posted in any of the four within a year.
+          The white lines on the chart come from each community&rsquo;s first
+          100 posters. The people who came later were different. In the small
+          communities that opened in early 2023, about four in ten later
+          posters had posted somewhere else I follow first. In the larger ones
+          it was far fewer: 15 in 100 in r/NomiAI, 21 in r/KindroidAI and 6 in
+          r/ChatGPTcomplaints.
+        </P>
+        <P>
+          Across the whole record, 96 of every 100 accounts posted in only one
+          of these communities, and more than half posted exactly once. Leave
+          out the accounts seen only in r/CharacterAI and it is still 87 in
+          100. Every year since 2023, about four in five of the people posting
+          outside r/CharacterAI had never posted in any of these communities
+          before that year.
+        </P>
+        <P>
+          So the people who can be seen moving are a minority. They started
+          the new communities. Most of those who made them busy were arriving
+          for the first time, and most of those who stopped posting in an old
+          one never turned up in another.
         </P>
         <P>
           These counts match public account names, so they miss anyone who
           changed accounts, only reads, or went somewhere I don&rsquo;t follow.
-          I publish only totals.
+          I chose the communities in spring 2026, so one that had already died
+          is missing, and anyone who left for it looks as if they stopped. I
+          publish only totals.
         </P>
         <div style={{ marginTop: 28 }}>
           <OthersVolume composition={volume.composition} />
-        </div>
-      </section>
-
-      <section className="mt-20">
-        <H2>When the app goes down</H2>
-        <P>
-          Character.AI is an app for talking to characters, many of them from
-          fiction. Judging by post titles, 19 of the 20 busiest days in
-          r/CharacterAI were outages. On June 10, 2024, people wrote 7,884
-          posts there; a usual day that year had about 500. They asked whether
-          the app was back, joked, and argued with the moderators over bans.
-        </P>
-        <div style={{ marginTop: 28 }}>
-          <CharacterAIVolume characterai={volume.characterai} />
         </div>
       </section>
 
@@ -286,10 +423,13 @@ export default function Home() {
           Two larger communities, r/ChatbotAddiction and
           r/Character_AI_Recovery, had opened by the end of 2023 and stayed
           almost silent until autumn 2024. About 30 people posted in them in
-          October 2024, 180 in October 2025 and 300 in October 2026. About four in five accounts there had no earlier post in the other
-          communities counted here. Fewer than one in ten people give an age. About
-          half of those say they are under 18, but teenagers may be likelier to
-          say so, and I can&rsquo;t tell how old the rest are.
+          October 2024, 180 in October 2025 and 300 in October 2026. Of the
+          first 100 people to post in each, 21 and 24 had posted in
+          r/CharacterAI. Among those who came later, about four in five had no
+          earlier post in the other communities I follow. Fewer than one in
+          ten people give an age. About half of those say they are under 18,
+          but teenagers may be likelier to say so, and I can&rsquo;t tell how
+          old the rest are.
         </P>
         <P>
           In 2026 these communities wrote three in four of the posts on the

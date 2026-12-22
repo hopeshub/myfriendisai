@@ -3,11 +3,13 @@
 
 The charts are rebuilt daily from data/*.json. The sentences around them quote
 fixed periods, which the daily export does not cover, so this script holds the
-query behind each one. It also writes web/data/event_weeks.json, the weekly
-series behind the two event charts.
+query behind each one. It also writes two fixed files: web/data/event_weeks.json,
+the weekly series behind the two event charts, and
+web/data/community_founders.json, where each community's first 100 posters had
+posted before (the lines on the homepage's first chart).
 
     python3 scripts/homepage_figures.py            # print every figure
-    python3 scripts/homepage_figures.py --write    # also write event_weeks.json
+    python3 scripts/homepage_figures.py --write    # also write the two files
 
 Read-only on the database (MYFRIENDISAI_DB overrides its path). Same rules as
 the charts: counted communities, measurable posts, excluded accounts left out,
@@ -32,6 +34,7 @@ from src.db.operations import EXCLUDED_AUTHORS, measurable_post_where  # noqa: E
 
 DB = os.environ.get("MYFRIENDISAI_DB", str(ROOT / "data" / "tracker.db"))
 OUT = ROOT / "web" / "data" / "event_weeks.json"
+LINEAGE = ROOT / "web" / "data" / "community_founders.json"
 
 # Communities about relationships with an AI, as opposed to one app or quitting.
 RELATIONSHIP = {
@@ -220,6 +223,150 @@ def main():
     for a, b in ((d(2026, 1, 1), d(2026, 6, 30)), (d(2026, 7, 1), end)):
         show(f"r/CharacterAI addiction, {a} to {b}", per_k(rate("addiction", a, b, "CharacterAI".__eq__)))
 
+    print("\n== Where communities came from")
+    # Each account's first counted post in each community, over the whole record.
+    born = defaultdict(dict)
+    arrivals = defaultdict(list)
+    n_posts = Counter()
+    for a, s, t0, k in con.execute(
+            f"SELECT p.author, p.subreddit, MIN(p.created_utc), COUNT(*) FROM posts p WHERE {where} "
+            "AND p.author IS NOT NULL AND p.author NOT IN ('[deleted]', 'AutoModerator') GROUP BY 1, 2", args):
+        born[a][s] = t0
+        arrivals[s].append((t0, a))
+        n_posts[a] += k
+    for s in arrivals:
+        arrivals[s].sort()
+    utc_day = lambda t0: datetime.fromtimestamp(t0, timezone.utc).date()  # noqa: E731
+    small = lambda k: k if k >= 20 else "fewer than 20"  # noqa: E731
+
+    def came_from(group, s, parent=None):
+        """How many of these arrivals in s had already posted in parent (or anywhere else counted)."""
+        return sum(any(t1 < t0 for x, t1 in born[a].items() if x != s and (parent is None or x == parent))
+                   for t0, a in group)
+
+    lineage = {}
+    for s, parent in (("CharacterAI", "replika"), ("SoulmateAI", "replika"), ("Paradot", "replika"),
+                      ("NomiAI", "replika"), ("KindroidAI", "replika"), ("MyBoyfriendIsAI", None),
+                      ("CharacterAIrunaways", "CharacterAI"), ("Character_AI_Recovery", "CharacterAI"),
+                      ("ChatbotAddiction", "CharacterAI"), ("BeyondThePromptAI", "MyBoyfriendIsAI"),
+                      ("MyBoyfriendIsAI_Open", "MyBoyfriendIsAI"), ("ChatGPTcomplaints", "MyBoyfriendIsAI")):
+        who = arrivals[s]
+        head, rest = who[:100], who[100:]
+        k_parent = came_from(head, s, parent) if parent else None
+        k_any, k_rest = came_from(head, s), came_from(rest, s)
+        show(f"r/{s}: first post {utc_day(who[0][0])}, 100th poster {utc_day(head[-1][0])}",
+             f"first 100: {small(k_parent) if parent else '-'} from r/{parent}, {small(k_any)} from anywhere; "
+             f"later: {k_rest} of {len(rest):,} = {k_rest / len(rest):.0%}")
+        sources = Counter(x for t0, a in head for x, t1 in born[a].items() if x != s and t1 < t0)
+        lineage[s] = {"first_post": utc_day(who[0][0]).isoformat(), "hundredth_poster": utc_day(head[-1][0]).isoformat(),
+                      # Older communities that 20 or more of the first 100 posters had already posted in.
+                      "of_first_100_from": {x: k for x, k in sources.most_common() if k >= 20},
+                      "of_first_100_from_anywhere": k_any if k_any >= 20 else None, "posters": len(who),
+                      "later_share_from_anywhere": round(k_rest / len(rest), 3)}
+        if len(lineage[s]["of_first_100_from"]) > 1:
+            show("  all sources of 20 or more", lineage[s]["of_first_100_from"])
+    lineage["replika"] = {"first_post": utc_day(arrivals["replika"][0][0]).isoformat(), "posters": len(arrivals["replika"])}
+    for n in (50, 200):
+        show(f"  the same for the first {n}", ", ".join(
+            f"{s} {came_from(arrivals[s][:n], s, p) / n:.0%}" for s, p in (
+                ("SoulmateAI", "replika"), ("Paradot", "replika"), ("NomiAI", "replika"), ("KindroidAI", "replika"),
+                ("CharacterAIrunaways", "CharacterAI"), ("CharacterAI", "replika"))))
+
+    def posters(s, a, b):
+        return {named[p] for p in named if posts[p][0] == s and a <= day[p] <= b}
+
+    def turned_up(people, s, dest, a, b):
+        """Share whose first post in dest (or in any other counted community) falls from a to b."""
+        lo, hi = ts(a), ts(b + timedelta(1))
+        k = sum(any(lo <= t1 < hi for x, t1 in born[p].items() if x != s and (dest is None or x == dest)) for p in people)
+        return f"{k} of {len(people):,} = {k / len(people):.0%}" if k >= 20 else f"fewer than 20 of {len(people):,}"
+
+    a, b, end23 = d(2023, 8, 1), d(2023, 9, 30), d(2023, 12, 31)
+    last = posters("SoulmateAI", a, b)
+    show("r/SoulmateAI posters of Aug-Sep 2023 first posting in r/KindroidAI by Dec 31", turned_up(last, "SoulmateAI", "KindroidAI", a, end23))
+    for s in ("replika", "Paradot", "NomiAI"):
+        show(f"  the same for r/{s} posters of those weeks", turned_up(posters(s, a, b), s, "KindroidAI", a, end23))
+    earlier = posters("SoulmateAI", d(2023, 5, 1), d(2023, 6, 30))
+    show("  and for r/SoulmateAI posters of May-Jun 2023, by Sep 30", turned_up(earlier, "SoulmateAI", "KindroidAI", d(2023, 5, 1), d(2023, 9, 30)))
+    k = sum(born[p].get("replika", 9e18) < born[p]["SoulmateAI"] for p in last)
+    show("  of the Aug-Sep posters, had posted in r/replika before r/SoulmateAI", f"{k} of {len(last)} = {k / len(last):.0%}")
+    chain = sum(1 for v in born.values() if all(x in v for x in ("replika", "SoulmateAI", "KindroidAI"))
+                and v["replika"] < v["SoulmateAI"] < v["KindroidAI"])
+    show("posted in r/replika, then r/SoulmateAI, then r/KindroidAI", chain)
+
+    wk0 = d(2025, 7, 1)
+    by_week = defaultdict(set)
+    for p in named:
+        if posts[p][0] == "MyBoyfriendIsAI" and wk0 <= day[p] < d(2025, 11, 4):
+            by_week[(day[p] - wk0).days // 7].add(named[p])
+    show("people posting in r/MyBoyfriendIsAI by week from Jul 1, 2025", ", ".join(
+        f"{wk0 + timedelta(7 * w):%b %-d}: {len(v)}" for w, v in sorted(by_week.items())))
+    for lab, a, b in (("Jun-Jul 2025", d(2025, 6, 1), d(2025, 7, 31)), ("Sep-Oct 2025", d(2025, 9, 1), d(2025, 10, 31))):
+        show(f"r/MyBoyfriendIsAI posters of {lab} first posting elsewhere within 90 more days",
+             turned_up(posters("MyBoyfriendIsAI", a, b), "MyBoyfriendIsAI", None, a, b + timedelta(90)))
+    jan = set().union(*(posters(s, d(2026, 1, 1), d(2026, 1, 28)) for s in RELATIONSHIP))
+    k = sum("ChatGPTcomplaints" in born[p] for p in jan)
+    show("relationship-community posters of Jan 1-28, 2026 who ever posted in r/ChatGPTcomplaints", f"{k} of {len(jan)} = {k / len(jan):.0%}")
+
+    one = sum(len(v) == 1 for v in born.values())
+    show("accounts that posted in only one counted community", f"{one:,} of {len(born):,} = {one / len(born):.1%}")
+    not_cai = [p for p, v in born.items() if set(v) != {"CharacterAI"}]
+    one_nc = sum(len(born[p]) == 1 for p in not_cai)
+    show("  leaving out accounts seen only in r/CharacterAI", f"{one_nc:,} of {len(not_cai):,} = {one_nc / len(not_cai):.1%}")
+    show("accounts with three or more counted communities", f"{sum(len(v) >= 3 for v in born.values()):,}")
+    once = sum(n_posts[p] == 1 for p in born)
+    show("accounts with exactly one counted post", f"{once:,} of {len(born):,} = {once / len(born):.0%}; "
+         f"leaving out r/CharacterAI-only accounts {sum(n_posts[p] == 1 for p in not_cai) / len(not_cai):.0%}")
+
+    print("\n== The names keep changing (outside r/CharacterAI)")
+    monthly = defaultdict(Counter)
+    for p in posts:
+        monthly[f"{day[p]:%Y-%m}"][posts[p][0]] += 1
+    for m in ("2023-01", "2026-11"):
+        c = Counter({s: n for s, n in monthly[m].items() if s != "CharacterAI"})
+        top, n_top = c.most_common(1)[0]
+        show(f"{m}: communities with 30+ posts; largest; r/replika",
+             f"{sum(n >= 30 for n in c.values())}; r/{top} {n_top / sum(c.values()):.0%}; "
+             f"{c['replika']:,} of {sum(c.values()):,} = {c['replika'] / sum(c.values()):.0%}")
+    for y in (2023, 2024, 2025, 2026):
+        ms = [m for m in monthly if m.startswith(str(y)) and m <= "2026-11"]
+        n = sum(k for m in ms for s, k in monthly[m].items() if s != "CharacterAI")
+        who = {named[p] for p in named if day[p].year == y and day[p] <= d(2026, 11, 30) and posts[p][0] != "CharacterAI"}
+        new = sum(min(born[p].values()) >= ts(d(y, 1, 1)) for p in who)
+        show(f"{y}{' (Jan-Nov)' if y == 2026 else ''}: posts; people; of them with no counted post before that year",
+             f"{n:,}; {len(who):,}; {new / len(who):.0%}")
+    faded = []
+    for s in subs:
+        series = {m: c[s] for m, c in monthly.items() if c[s]}
+        if not series:
+            continue
+        peak = max(series, key=series.get)
+        if series[peak] >= 300 and peak < "2026-01":
+            faded.append((s, peak, series[peak], monthly["2026-11"][s]))
+    for s, peak, n, now in sorted(faded, key=lambda r: r[1]):
+        show(f"  r/{s}: busiest month {peak}", f"{n:,} posts; Nov 2026 {now:,} = {now / n:.0%}")
+    show("communities busiest before 2026 (300+ posts) now under a fifth of that month",
+         f"{sum(now / n < .2 for _, _, n, now in faded)} of {len(faded)}")
+    c = Counter({s: n for s, n in monthly["2026-11"].items() if s != "CharacterAI" and n >= 30})
+    since = sum(utc_day(arrivals[s][0][0]) >= d(2023, 2, 1) for s in c)
+    show("  of the Nov 2026 communities with 30+ posts, first post Feb 2023 or later", f"{since} of {len(c)}")
+    show("  r/replika posts a day, Nov 2026", f"{monthly['2026-11']['replika'] / 30:.1f}")
+    cai = sum(1 for p in posts.values() if p[0] == "CharacterAI")
+    show("r/CharacterAI share of all counted posts since 2022", f"{cai:,} of {len(posts):,} = {cai / len(posts):.0%}")
+    for lab, a, b in (("Jan 29-Feb 28, 2026", d(2026, 1, 29), d(2026, 2, 28)),):
+        for name, keep in (("r/ChatGPTcomplaints", "ChatGPTcomplaints".__eq__), ("every community", everyone)):
+            who = {(named[p], posts[p][0]) for p in tags["rupture"] if p in named and a <= day[p] <= b and keep(posts[p][0])}
+            people = {x for x, _ in who}
+            lo = ts(a)
+            old = sum(any(t1 < lo for t1 in born[x].values()) for x in people)
+            other = sum(any(t1 < lo and s != "ChatGPTcomplaints" for s, t1 in born[x].items()) for x in people)
+            show(f"people with a loss post in {name}, {lab}",
+                 f"{len(people):,}; posted in any counted community before Jan 29: {old} = {old / len(people):.0%}; "
+                 f"in one other than r/ChatGPTcomplaints: {other} = {other / len(people):.0%}")
+    cgc = arrivals["ChatGPTcomplaints"]
+    k = came_from(cgc, "ChatGPTcomplaints")
+    show("r/ChatGPTcomplaints posters with an earlier post in another counted community", f"{k:,} of {len(cgc):,} = {k / len(cgc):.0%}")
+
     weeks = {}
     for key, start, lines, before, after in (
             ("4o_2026", ann, {"relationship": RELATIONSHIP, "CharacterAI": {"CharacterAI"}}, 8, 8),
@@ -238,7 +385,8 @@ def main():
             print(f"  {name}: " + ", ".join(f"{r[name]['per_1k']} ({r[name]['posts']})" for r in out))
     if "--write" in sys.argv:
         OUT.write_text(json.dumps(weeks, indent=2) + "\n")
-        print(f"\nWrote {OUT}")
+        LINEAGE.write_text(json.dumps(lineage, indent=2) + "\n")
+        print(f"\nWrote {OUT} and {LINEAGE}")
 
 
 if __name__ == "__main__":

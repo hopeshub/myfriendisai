@@ -11,6 +11,15 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "December 2026",
+    title: "The homepage now follows where each community’s first posters came from",
+    items: [
+      "The homepage was rebuilt around a new chart. For ten communities it shows monthly posts, and a line from a new community to an older one when at least 20 of the new one’s first 100 posters had already posted in the older one. The page then goes through the four times a company changed or closed an AI, and who turned up where afterwards.",
+      "These figures match public account names across the communities I follow. They are totals only, never for a group under 20, and they miss anyone who changed accounts, only reads, or went somewhere I don’t follow. The query behind each one is in the repository.",
+      "Nothing about the six theme lines changed, and no charted number moved. The chart of r/CharacterAI’s monthly posts left the homepage, because the same numbers are now a row in the new chart.",
+    ],
+  },
+  {
+    date: "December 2026",
     title: "The text rewritten, and who read what corrected",
     items: [
       "Earlier versions of this site said I read the test posts for every keyword by hand. That was wrong. Claude, an AI model, read them, against written definitions; I decided the borderline words and sorted about 70 posts myself as a check on the model. The random samples used to estimate how much the keywords miss were read by Claude too. The site, the methodology document and the dataset notes now say so. The counting itself has never used AI, and no number changed because of this.",
