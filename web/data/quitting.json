@@ -1,0 +1,38 @@
+{
+  "day_counts": {
+    "posts": 994,
+    "people": 392,
+    "bins": [
+      {
+        "from": 1,
+        "to": 3,
+        "people": 99
+      },
+      {
+        "from": 4,
+        "to": 7,
+        "people": 85
+      },
+      {
+        "from": 8,
+        "to": 14,
+        "people": 50
+      },
+      {
+        "from": 15,
+        "to": 30,
+        "people": 71
+      },
+      {
+        "from": 31,
+        "to": 90,
+        "people": 46
+      },
+      {
+        "from": 91,
+        "to": null,
+        "people": 41
+      }
+    ]
+  }
+}

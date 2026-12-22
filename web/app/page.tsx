@@ -2,10 +2,11 @@ import fs from "fs";
 import path from "path";
 import Link from "next/link";
 import TrendsExplorer from "./TrendsExplorer";
-import { OthersVolume } from "./PostVolumeChart";
+import QuitChart, { type QuitRow } from "./QuitChart";
+import DayCountChart, { type DayBin } from "./DayCountChart";
 import LineageChart from "./LineageChart";
 import { loadLineage, LINEAGE_EVENTS } from "./lineage";
-import RecoverySection, { HelpLine } from "./RecoverySection";
+import { HelpLine } from "./RecoverySection";
 import WeeklyRateChart, { type WeekRow } from "./WeeklyRateChart";
 import PostQuote from "./PostQuote";
 import { QUOTES } from "./quotes";
@@ -15,16 +16,45 @@ import { getSubreddits } from "@/lib/data";
 import { introParagraph, measure, textColor, themeKey } from "./styles";
 
 // ── Homepage ─────────────────────────────────────────────────────────────────
-// One page, read top to bottom: the communities keep being replaced; the four
-// times a company changed or closed an AI, and who turned up where afterwards;
-// most people are new; the people trying to quit; all six lines; and what the
-// count can't hear.
+// A front page: what is changing now comes first, then the record behind it.
+// Now, that is the two communities for quitting, which keep growing while the
+// largest community empties. Then all six lines, how the communities keep
+// being replaced, the four times a company changed or closed an AI, and what
+// the count can't hear.
 //
 // Every figure in the prose covers a fixed period, so a daily update can't
 // make it wrong. scripts/homepage_figures.py holds the query behind each one;
-// run it before changing a number here.
+// run it before changing a number here. The charts read the daily files.
 
 const RUPTURE = THEMES.find((t) => t.id === "rupture")!.color;
+const ADDICTION = THEMES.find((t) => t.id === "addiction")!.color;
+
+// What the numbers on the first chart mark.
+const QUIT_EVENTS = [
+  {
+    date: "2024-10-22",
+    label:
+      "October 2024: a lawsuit over a teenager’s death is filed against Character.AI, after posting in the quitting communities had already picked up. The company agreed to settle in January 2026.",
+  },
+  { date: "2025-10-29", label: "October 2025: the company says under-18s will lose open-ended chat." },
+  { date: "2026-10-12", label: "October 2026: Character.AI files for bankruptcy. A court approved its sale in December." },
+];
+
+/** Monthly posts in r/CharacterAI and in the two communities for quitting. */
+function loadQuitRows(): QuitRow[] {
+  const cai = new Map(loadCommunityComposition().characterai.map((p) => [p.month.slice(0, 7), p.value]));
+  return loadRecoveryVolume().map((r) => ({
+    month: r.month,
+    cai: cai.get(r.month) ?? 0,
+    quit: Object.entries(r).reduce((sum, [k, v]) => (k === "month" ? sum : sum + Number(v)), 0),
+  }));
+}
+
+function loadDayCounts(): { posts: number; people: number; bins: DayBin[] } {
+  return JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), "data", "quitting.json"), "utf8"),
+  ).day_counts;
+}
 
 type EventWeeks = Record<
   string,
@@ -100,38 +130,126 @@ function N({ n }: { n: number }) {
 }
 
 export default function Home() {
-  const volume = loadCommunityComposition();
   const lineage = loadLineage();
+  const days = loadDayCounts();
   const counted = getSubreddits().filter((s) => s.counted).length;
 
   return (
     <div className="max-w-[1080px] mx-auto px-4 sm:px-8 pt-10 sm:pt-14 pb-8">
       <header>
+        <p
+          className="text-[14px] md:text-[13px]"
+          style={{ color: textColor.eyebrow, letterSpacing: "0.04em", textTransform: "uppercase", fontWeight: 600 }}
+        >
+          What&rsquo;s changing now
+        </p>
         <h1
           className="font-display text-[30px] sm:text-[36px] font-semibold text-[#F8FAFC]"
-          style={{ lineHeight: 1.18, maxWidth: measure }}
+          style={{ lineHeight: 1.18, maxWidth: measure, marginTop: 10 }}
         >
-          When the AI is the relationship, not the tool
+          The communities for quitting AI chatbots keep growing
         </h1>
         <P>
-          In January 2023, if you had an AI partner and wanted to talk about it
-          on Reddit, you went to r/replika. Today r/replika gets about four
-          posts a day. Sixteen other communities get at least one, and fourteen
-          of them didn&rsquo;t exist then.
+          From September to November 2024, 66 people posted in Reddit&rsquo;s
+          two communities for quitting AI chatbots. In the same three months of
+          2026, 738 did. Together they now have more people posting than all
+          but two of the other communities I count. Over the same two years
+          the largest, r/CharacterAI, lost almost four in five of its posters.
         </P>
         <P>
-          Three times in two years, a company changed or closed an AI that
-          people were attached to, and people from the old community turned up
-          together in a new one. When OpenAI removed 4o, the pattern broke. The
-          protest gathered in a community about ChatGPT itself, and two in
-          three of the people who wrote about the loss had never posted in any
-          of the other communities I follow.
+          This doesn&rsquo;t show that more people are addicted to AI. It shows
+          more people saying so in public, in places made for it. This site
+          counts what people say in Reddit communities about AI companions,
+          month by month. Posts can&rsquo;t show how common AI companions are,
+          or whether they do people good.
+        </P>
+      </header>
+
+      <section className="mt-12">
+        <QuitChart rows={loadQuitRows()} events={QUIT_EVENTS} color={ADDICTION} />
+        <P>
+          Mostly these aren&rsquo;t the same people going from one to the
+          other. More than four in five of the accounts in the quitting
+          communities have never posted in r/CharacterAI, and the quitting
+          communities gained about 700 posters over those two years while
+          r/CharacterAI lost about 20,000. Each month, between six and eight in
+          ten of the people posting there are doing it for the first time. Two
+          in three have posted there exactly once.
         </P>
         <P>
-          These are public posts. They can&rsquo;t show how common AI
-          companions are, or whether they do people good.
+          The oldest community of this kind that I follow, r/AI_Addiction,
+          opened in June 2023 and has stayed tiny. This is its first post:
         </P>
-        <nav aria-label="The six themes" className="flex flex-wrap gap-2" style={{ marginTop: 24 }}>
+        <div style={{ marginTop: 18, maxWidth: measure }}>
+          <PostQuote quote={QUOTES.supportGroup} />
+        </div>
+      </section>
+
+      <section className="mt-20">
+        <H2>Counting days</H2>
+        <P>
+          The words come from drug and alcohol recovery. One post in five in
+          the two communities mentions a relapse, and one in five mentions
+          urges or cravings. One in eight uses the word &ldquo;clean.&rdquo;
+          People write about deleting the app, going cold turkey, and
+          withdrawal.
+        </P>
+        <P>
+          And they count. 994 posts carry a count of days in the title, from
+          392 people. For about half of them, the furthest count they posted
+          was in the first week. For one in ten, it was past three months.
+        </P>
+        <div style={{ marginTop: 26 }}>
+          <DayCountChart bins={days.bins} people={days.people} posts={days.posts} color={ADDICTION} />
+        </div>
+        <P>
+          A count that stops isn&rsquo;t a relapse. Most people post once, and
+          I can&rsquo;t see who stopped using the app and who only stopped
+          posting about it.
+        </P>
+      </section>
+
+      <section className="mt-20">
+        <H2>What they are quitting</H2>
+        <P>
+          Few of these posts describe a romance. About one in three mentions
+          stories, plots or characters. About one in fifty mentions being in
+          love or having an AI partner. Character.AI, an app for talking to
+          characters, many of them from fiction, is named in four posts in ten.
+        </P>
+        <P>
+          Other apps are turning up. ChatGPT was named in 2 of the 490 posts
+          from the second half of 2024, and in about 7 of every 100 from the
+          second half of 2026. Janitor AI, another character app, went the
+          same way.
+        </P>
+        <P>
+          165 posts give a number of hours a day, nearly always for how long
+          they used the app. In six of every ten the number is 8 or more. The
+          people who give a number are probably the heaviest users. School comes up in about one post in six, a job in
+          one in twenty-five. Fewer than one in ten people give an age. About
+          half of those say they are under 18, but teenagers may be likelier to
+          say so, and I can&rsquo;t tell how old the rest are.
+        </P>
+        <P>
+          Elsewhere this talk is rare, though there is more of it. Outside
+          these communities and r/CharacterAI, the addiction words I count were
+          in fewer than 1 of every 1,000 posts in 2024, and have been in about
+          2 since mid-2025. Inside r/CharacterAI, among posts of similar
+          length, they were between two and three times as common in 2026 as in
+          2023, though less common since July. That may not mean more people
+          are addicted. Claude, an AI model, read that community&rsquo;s 110
+          addiction posts from May 2026: about half said the app had got so bad
+          it cured them, some of them joking.
+        </P>
+        <div style={{ marginTop: 18 }}>
+          <HelpLine />
+        </div>
+      </section>
+
+      <section id="themes" className="mt-20 scroll-mt-8">
+        <H2>Six themes, month by month</H2>
+        <nav aria-label="The six themes" className="flex flex-wrap gap-2" style={{ marginTop: 18 }}>
           {THEMES.map((t) => (
             <Link
               key={t.id}
@@ -143,13 +261,40 @@ export default function Home() {
             </Link>
           ))}
         </nav>
-      </header>
+        <P>
+          I count six themes, each with a fixed list of words. A line shows how
+          many posts in every 1,000 used them that month.
+        </P>
+        <P>
+          Addiction is the one line that keeps climbing with no event to
+          explain it. Most of the climb is the two communities for quitting,
+          which wrote three in four of its posts in 2026, growing while
+          r/CharacterAI shrank: the line rose about tenfold from 2024 to 2026,
+          and inside the same communities the rise was under threefold.
+          Rupture is the only other line that clearly rose inside the same
+          communities, and it rose when OpenAI removed 4o.
+        </P>
+        <P>
+          Romance climbed mostly because communities about AI partners opened. Sex / ERP peaked in February 2023 and fell away over
+          that year, and it stays low partly because my list misses the words
+          people use now. Therapy moves in bumps. Consciousness begins in 2025,
+          when the communities that use its words arrived.
+        </P>
+        <div style={{ marginTop: 26 }}>
+          <TrendsExplorer
+            themeData={loadThemeData()}
+            themeDataExclCai={loadThemeData("composition_trends.json")} counted={counted} />
+        </div>
+      </section>
 
-      <section className="mt-16">
+      <section className="mt-20">
         <H2>The names keep changing</H2>
         <P>
-          I follow {counted} communities. Here are ten of them, each new one
-          under the community its first posters came from.
+          In January 2023, if you had an AI partner and wanted to talk about it
+          on Reddit, you went to r/replika. Today r/replika gets about four
+          posts a day. Sixteen other communities get at least one, and fourteen
+          of them didn&rsquo;t exist then. Here are ten, each new one under the
+          community its first posters came from.
         </P>
         <div style={{ marginTop: 28 }}>
           <LineageChart months={lineage.months} lanes={lineage.lanes} events={LINEAGE_EVENTS} />
@@ -165,22 +310,37 @@ export default function Home() {
         <P>
           The talk didn&rsquo;t shrink with them. Leaving out r/CharacterAI,
           these communities wrote about 53,000 posts in 2023, 42,000 in 2024,
-          46,000 in 2025 and 61,000 in the first eleven months of 2026. In
-          January 2023, r/replika wrote 96 of every 100. In November 2026 the
-          largest community, r/ChatGPTcomplaints, wrote 37.
+          46,000 in 2025 and 61,000 in the first eleven months of 2026.
+          r/CharacterAI is a world of its own: it has written seven in ten of
+          all the posts I count, and judging by post titles, 19 of its 20
+          busiest days were days the app was down.
         </P>
         <P>
-          r/CharacterAI is a world of its own. Character.AI is an app for
-          talking to characters, many of them from fiction, and its community
-          has written seven in ten of all the posts I count. Judging by post
-          titles, 19 of its 20 busiest days were days the app was down. It has
-          shrunk as well, from 33,836 posts in June 2024 to 2,323 in November
-          2026.
+          The white lines come from each community&rsquo;s first 100 posters.
+          Most people who came later were new. Across the whole record, 96 of
+          every 100 accounts posted in only one of these communities, and more
+          than half posted exactly once. Every year since 2023, about four in
+          five of the people posting outside r/CharacterAI had never posted in
+          any of these communities before that year.
+        </P>
+        <P>
+          These counts match public account names, so they miss anyone who
+          changed accounts, only reads, or went somewhere I don&rsquo;t follow.
+          I chose the communities in spring 2026, so one that had already died
+          is missing, and anyone who left for it looks as if they stopped. I
+          publish only totals.
         </P>
       </section>
 
       <section className="mt-20">
         <H2>Four times a company changed or closed an AI</H2>
+        <P>
+          Three times in two years, a company changed or closed an AI that
+          people were attached to, and people from the old community turned up
+          together in a new one. When OpenAI removed 4o, that didn&rsquo;t
+          happen. The protest gathered in a community about ChatGPT itself, and
+          most of the people in it were new.
+        </P>
 
         <article style={{ ...eventCard, marginTop: 20 }}>
           <H3>
@@ -214,7 +374,7 @@ export default function Home() {
           <P>
             Posts using words of loss, such as &ldquo;grieving,&rdquo;
             &ldquo;goodbye&rdquo; and &ldquo;lobotomized,&rdquo; rose as well.
-            I call these loss posts.
+            I call these loss posts. They are the rupture line above.
           </P>
           <div style={{ marginTop: 24, maxWidth: 760 }}>
             <WeeklyRateChart
@@ -375,99 +535,6 @@ export default function Home() {
             </a>{" "}
             and I&rsquo;ll remove it.
           </P>
-        </div>
-      </section>
-
-      <section className="mt-20">
-        <H2>Most people are new</H2>
-        <P>
-          The white lines on the chart come from each community&rsquo;s first
-          100 posters. The people who came later were different. In the small
-          communities that opened in early 2023, about four in ten later
-          posters had posted somewhere else I follow first. In the larger ones
-          it was far fewer: 15 in 100 in r/NomiAI, 21 in r/KindroidAI and 6 in
-          r/ChatGPTcomplaints.
-        </P>
-        <P>
-          Across the whole record, 96 of every 100 accounts posted in only one
-          of these communities, and more than half posted exactly once. Leave
-          out the accounts seen only in r/CharacterAI and it is still 87 in
-          100. Every year since 2023, about four in five of the people posting
-          outside r/CharacterAI had never posted in any of these communities
-          before that year.
-        </P>
-        <P>
-          So the people who can be seen moving are a minority. They started
-          the new communities. Most of those who made them busy were arriving
-          for the first time, and most of those who stopped posting in an old
-          one never turned up in another.
-        </P>
-        <P>
-          These counts match public account names, so they miss anyone who
-          changed accounts, only reads, or went somewhere I don&rsquo;t follow.
-          I chose the communities in spring 2026, so one that had already died
-          is missing, and anyone who left for it looks as if they stopped. I
-          publish only totals.
-        </P>
-        <div style={{ marginTop: 28 }}>
-          <OthersVolume composition={volume.composition} />
-        </div>
-      </section>
-
-      <section className="mt-20">
-        <H2>Places to quit</H2>
-        <div style={{ marginTop: 18, maxWidth: measure }}>
-          <PostQuote quote={QUOTES.supportGroup} />
-        </div>
-        <P>
-          Two larger communities, r/ChatbotAddiction and
-          r/Character_AI_Recovery, had opened by the end of 2023 and stayed
-          almost silent until autumn 2024. About 30 people posted in them in
-          October 2024, 180 in October 2025 and 300 in October 2026. Of the
-          first 100 people to post in each, 21 and 24 had posted in
-          r/CharacterAI. Among those who came later, about four in five had no
-          earlier post in the other communities I follow. Fewer than one in
-          ten people give an age. About half of those say they are under 18,
-          but teenagers may be likelier to say so, and I can&rsquo;t tell how
-          old the rest are.
-        </P>
-        <P>
-          In 2026 these communities wrote three in four of the posts on the
-          addiction line below. Addiction words have spread inside
-          r/CharacterAI too. Among posts of similar length, they were between
-          two and three times as common in 2026 as in 2023, though less common
-          since July. That may not mean more people are addicted. Claude, an AI
-          model, read that community&rsquo;s 110 addiction posts from May 2026:
-          about half said the app had got so bad it cured them, some of them
-          joking.
-        </P>
-        <div style={{ marginTop: 28 }}>
-          <RecoverySection data={loadRecoveryVolume()} />
-        </div>
-        <div style={{ marginTop: 18 }}>
-          <HelpLine />
-        </div>
-      </section>
-
-      <section id="themes" className="mt-20 scroll-mt-8">
-        <H2>Six themes, month by month</H2>
-        <P>
-          I count six themes, each with a fixed list of words. A line shows how
-          many posts in every 1,000 used them that month. The loss posts above
-          are the rupture line.
-        </P>
-        <P>
-          Within the same communities, only addiction and rupture have clearly
-          risen since 2024. Romance climbed mostly because communities about AI
-          partners opened. Sex / ERP peaked in February 2023 and fell away over
-          that year, and it stays low partly because my list misses the words
-          people use now. Therapy moves in bumps. Consciousness begins in 2025,
-          when the communities that use its words arrived.
-        </P>
-        <div style={{ marginTop: 26 }}>
-          <TrendsExplorer
-            themeData={loadThemeData()}
-            themeDataExclCai={loadThemeData("composition_trends.json")} counted={counted} />
         </div>
       </section>
 

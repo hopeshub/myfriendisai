@@ -3,13 +3,13 @@
 
 The charts are rebuilt daily from data/*.json. The sentences around them quote
 fixed periods, which the daily export does not cover, so this script holds the
-query behind each one. It also writes two fixed files: web/data/event_weeks.json,
-the weekly series behind the two event charts, and
-web/data/community_founders.json, where each community's first 100 posters had
-posted before (the lines on the homepage's first chart).
+query behind each one. It also writes three fixed files in web/data/:
+event_weeks.json, the weekly series behind the two event charts;
+community_founders.json, where each community's first 100 posters had posted
+before; and quitting.json, how far the day counts in the quitting communities go.
 
     python3 scripts/homepage_figures.py            # print every figure
-    python3 scripts/homepage_figures.py --write    # also write the two files
+    python3 scripts/homepage_figures.py --write    # also write the three files
 
 Read-only on the database (MYFRIENDISAI_DB overrides its path). Same rules as
 the charts: counted communities, measurable posts, excluded accounts left out,
@@ -35,6 +35,7 @@ from src.db.operations import EXCLUDED_AUTHORS, measurable_post_where  # noqa: E
 DB = os.environ.get("MYFRIENDISAI_DB", str(ROOT / "data" / "tracker.db"))
 OUT = ROOT / "web" / "data" / "event_weeks.json"
 LINEAGE = ROOT / "web" / "data" / "community_founders.json"
+QUITTING = ROOT / "web" / "data" / "quitting.json"
 
 # Communities about relationships with an AI, as opposed to one app or quitting.
 RELATIONSHIP = {
@@ -218,6 +219,9 @@ def main():
         a = ratio(theme, 2024, 2026, lambda p: p[0])
         b = ratio(theme, 2024, 2026, lambda p: (p[0], length_band(p[4])))
         show(f"{theme}, 2024 to 2026; and among posts of similar length", f"x{a:.2f}; x{b:.2f}")
+    pooled = [rate("addiction", d(y, 1, 1), d(y, 11, 30), everyone) for y in (2024, 2026)]
+    show("addiction, every community pooled, Jan-Nov 2024; Jan-Nov 2026",
+         f"{per_k(pooled[0])}; {per_k(pooled[1])}; x{pooled[1][0] / pooled[1][1] / (pooled[0][0] / pooled[0][1]):.1f}")
     show("r/CharacterAI addiction, 2023 to 2026, similar length",
          f"x{ratio('addiction', 2023, 2026, lambda p: length_band(p[4]), 'CharacterAI'.__eq__):.2f}")
     for a, b in ((d(2026, 1, 1), d(2026, 6, 30)), (d(2026, 7, 1), end)):
@@ -367,6 +371,95 @@ def main():
     k = came_from(cgc, "ChatGPTcomplaints")
     show("r/ChatGPTcomplaints posters with an earlier post in another counted community", f"{k:,} of {len(cgc):,} = {k / len(cgc):.0%}")
 
+    print("\n== The communities for quitting")
+    # Word counts in the two communities' own posts. Plain patterns, checked by
+    # reading samples: of 45 titles matched by DAYS, 44 were a count of days
+    # without the app; of 25 uses of "clean", 24 meant not using it; of 30
+    # "hours a day", 27 were hours of use (the rest were limits people set).
+    quit_posts = [(pid, author, created, f"{title} {body}", title) for pid, author, created, title, body in con.execute(
+        f"SELECT p.id, p.author, p.created_utc, p.title, coalesce(p.selftext, '') FROM posts p "
+        f"WHERE {where} AND p.subreddit IN (?, ?)", (*args, *sorted(QUIT)))]
+    nq = len(quit_posts)
+
+    def autumn(year, keep):
+        return {named[p] for p in named if d(year, 9, 1) <= day[p] <= d(year, 11, 30) and keep(posts[p][0])}
+
+    for year in (2024, 2025, 2026):
+        show(f"people posting, Sep-Nov {year}: quitting communities; r/CharacterAI",
+             f"{len(autumn(year, QUIT.__contains__)):,}; {len(autumn(year, 'CharacterAI'.__eq__)):,}")
+    ranked = sorted(((len(autumn(2026, s.__eq__)), s) for s in subs if s not in QUIT), reverse=True)
+    show("  the largest single communities by people, Sep-Nov 2026", ", ".join(f"{s} {k:,}" for k, s in ranked[:5]))
+    q_first = {a: min(t0 for s, t0 in v.items() if s in QUIT) for a, v in born.items() if QUIT & v.keys()}
+    from_cai = sum(v.get("CharacterAI", 9e18) < q_first[a] for a, v in born.items() if a in q_first)
+    show("accounts in the quitting communities that had posted in r/CharacterAI first",
+         f"{from_cai:,} of {len(q_first):,} = {from_cai / len(q_first):.0%}")
+    ever_cai = sum("CharacterAI" in v for a, v in born.items() if a in q_first)
+    show("  that posted in r/CharacterAI at any time", f"{ever_cai:,} of {len(q_first):,} = {ever_cai / len(q_first):.0%}")
+    per = Counter(a for _, a, *_ in quit_posts if a in q_first)
+    show("  that posted there exactly once", f"{sum(k == 1 for k in per.values()):,} of {len(per):,} = {sum(k == 1 for k in per.values()) / len(per):.0%}")
+    fresh = []
+    for month in range(1, 12):
+        here = {named[p] for p in named if posts[p][0] in QUIT and day[p].year == 2026 and day[p].month == month}
+        fresh.append(sum(utc_day(q_first[a]) >= d(2026, month, 1) for a in here) / len(here))
+    show("  share of a month's posters there for the first time, Jan-Nov 2026", f"{min(fresh):.0%} to {max(fresh):.0%}")
+
+    words = {
+        "a relapse": r"relaps", "urges or cravings": r"\burges?\b|crav(e|ing)", "clean": r"\bclean\b",
+        "deleting the app or account": r"delet(e|ed|ing) (the |my |c\.?ai|character|it\b|all|every)|uninstall",
+        "cold turkey": r"cold turkey", "withdrawal": r"withdraw",
+        "stories, plots or characters": r"\bstor(y|ies)\b|\bplot|\bocs?\b|\bcharacters?\b|\bfandom|fictional",
+        "being in love, or an AI partner": r"in love with|fell in love|ai (boy|girl)friend|ai (wife|husband|partner)|my (boy|girl)friend",
+        "school": r"\bschool|\bclass(es)?\b|homework|grades?\b|exams?\b|\bcollege|\buni(versity)?\b|studying",
+        "a job": r"\bjob\b|\bat work\b|my work\b|career|coworker|boss\b",
+        "Character.AI": r"\bc\.?ai\b|character[ .]?ai\b|\bcai\b",
+    }
+    for name, pattern in words.items():
+        k = sum(bool(re.search(pattern, text, re.I)) for *_, text, _ in quit_posts)
+        show(f"quitting posts mentioning {name}", f"{k:,} of {nq:,} = {k / nq:.1%}")
+    half = lambda t0: (utc_day(t0).year, 1 if utc_day(t0).month <= 6 else 2)  # noqa: E731
+    for name, pattern in (("ChatGPT", r"chat ?gpt|\bgpt\b|openai"), ("Janitor AI", r"janitor|\bj\.?ai\b")):
+        for h in ((2024, 2), (2026, 2)):
+            texts = [text for _, _, created, text, _ in quit_posts if half(created) == h]
+            k = sum(bool(re.search(pattern, text, re.I)) for text in texts)
+            show(f"  naming {name}, second half of {h[0]}", f"{k} of {len(texts):,} = {k / len(texts):.1%}")
+    hours = [int(m.group(2) or m.group(1)) for *_, text, _ in quit_posts
+             for m in [re.search(r"\b(\d{1,2})(?:\s*(?:-|to|or)\s*(\d{1,2}))?\+?\s*(?:hours?|hrs?)\s*(?:a|per|each|every)\s*day", text, re.I)] if m]
+    hours = [h for h in hours if 1 <= h <= 24]
+    show("posts giving a number of hours a day; of them 8 or more", f"{len(hours)}; {sum(h >= 8 for h in hours)} = {sum(h >= 8 for h in hours) / len(hours):.0%}")
+
+    DAYS = re.compile(
+        r"^\W*day\s*#?(\d{1,4})\b|\bday\s*#?(\d{1,4})\s*(?:of|clean|free|sober|without|no\b|update|!|:|-|$)"
+        r"|\b(\d{1,4})\s*days?\s*(?:clean|free|sober|without|in\b|off|strong|down|no\b|and counting|since|streak)"
+        r"|\b(\d{1,3})\s*weeks?\s*(?:clean|free|sober|without|in\b|off|strong|no\b|since)"
+        r"|\b(\d{1,2})\s*months?\s*(?:clean|free|sober|without|in\b|off|strong|no\b|since)"
+        r"|\b(one|a|two|three)\s+(week|month)s?\s*(?:clean|free|sober|without|in\b|off)", re.I)
+    as_number = {"one": 1, "a": 1, "two": 2, "three": 3}
+    furthest, counted_posts = defaultdict(int), 0
+    for _, author, _, _, title in quit_posts:
+        m = DAYS.search(title)
+        if not m:
+            continue
+        g = m.groups()
+        n_days = (int(g[0] or g[1]) if g[0] or g[1] else int(g[2]) if g[2] else int(g[3]) * 7 if g[3]
+                  else int(g[4]) * 30 if g[4] else as_number[g[5].lower()] * (7 if g[6].lower() == "week" else 30))
+        if 0 < n_days <= 1500:
+            counted_posts += 1
+            if author in q_first:
+                furthest[author] = max(furthest[author], n_days)
+    bins = [(1, 3), (4, 7), (8, 14), (15, 30), (31, 90), (91, None)]
+    in_bin = [sum(lo <= v and (hi is None or v <= hi) for v in furthest.values()) for lo, hi in bins]
+    assert min(in_bin) >= 20, "a day-count group is under 20 people: widen the groups before publishing"
+    show("posts with a day count in the title; people who posted one", f"{counted_posts:,}; {len(furthest):,}")
+    for (lo, hi), k in zip(bins, in_bin):
+        show(f"  furthest count posted: day {lo}{f' to {hi}' if hi else ' or later'}", f"{k} = {k / len(furthest):.0%}")
+    week = sum(in_bin[:2])
+    show("  furthest count within the first week", f"{week} of {len(furthest)} = {week / len(furthest):.0%}")
+    quitting = {"day_counts": {"posts": counted_posts, "people": len(furthest),
+                               "bins": [{"from": lo, "to": hi, "people": k} for (lo, hi), k in zip(bins, in_bin)]}}
+    elsewhere = lambda s: s not in QUIT and s != "CharacterAI"  # noqa: E731
+    show("addiction words outside r/CharacterAI and the quitting communities, 2024", per_k(rate("addiction", d(2024, 1, 1), d(2024, 12, 31), elsewhere)))
+    show("  the same, Jul 2025 to Nov 2026", per_k(rate("addiction", d(2025, 7, 1), d(2026, 11, 30), elsewhere)))
+
     weeks = {}
     for key, start, lines, before, after in (
             ("4o_2026", ann, {"relationship": RELATIONSHIP, "CharacterAI": {"CharacterAI"}}, 8, 8),
@@ -386,7 +479,8 @@ def main():
     if "--write" in sys.argv:
         OUT.write_text(json.dumps(weeks, indent=2) + "\n")
         LINEAGE.write_text(json.dumps(lineage, indent=2) + "\n")
-        print(f"\nWrote {OUT} and {LINEAGE}")
+        QUITTING.write_text(json.dumps(quitting, indent=2) + "\n")
+        print(f"\nWrote {OUT}, {LINEAGE} and {QUITTING}")
 
 
 if __name__ == "__main__":
