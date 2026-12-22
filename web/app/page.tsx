@@ -16,12 +16,12 @@ import { getSubreddits } from "@/lib/data";
 import { introParagraph, measure, textColor, themeKey } from "./styles";
 
 // ── Homepage ─────────────────────────────────────────────────────────────────
-// A front page: what is changing now comes first, then the record behind it.
+// A front page: what is changing now comes first, then the four years before
+// it in order (a dated list, the chart of where communities came from, the
+// four company events), then all six lines, then what the count can't hear.
 // The story it leads with: people are counting days clean from AI chatbots,
 // in the words of drug recovery; what they are quitting is roleplay, not a
-// partner; and it has outgrown the one app it began around. Then all six
-// lines, how the communities keep being replaced, the four times a company
-// changed or closed an AI, and what the count can't hear.
+// partner; and it has outgrown the one app it began around.
 //
 // Every figure in the prose covers a fixed period, so a daily update can't
 // make it wrong. scripts/homepage_figures.py holds the query behind each one;
@@ -130,6 +130,103 @@ function N({ n }: { n: number }) {
   );
 }
 
+// ── Four years, in order ─────────────────────────────────────────────────────
+// The short version of the record: one dated line per turn, each with the one
+// figure that carries it, linking to the part of the page with the rest. A
+// number in gold is the same event on the chart under the list. Every figure
+// is fixed text from scripts/homepage_figures.py.
+const SPINE: { date: string; n?: number; href: string; title: string; text: string }[] = [
+  {
+    date: "February 2023",
+    n: 1,
+    href: "#replika-2023",
+    title: "Replika’s companions change",
+    text: "Users said their companions had turned cold. In r/replika, loss posts went from 6 or fewer in every 1,000 to 64 within four weeks. By mid-June four new communities had opened, and between 37 and 56 of each one’s first 100 posters had posted in r/replika.",
+  },
+  {
+    date: "September 2023",
+    n: 2,
+    href: "#soulmate-2023",
+    title: "The Soulmate app closes",
+    text: "295 people posted in its community’s last two months. By the end of the year, 112 of them had made their first post in r/KindroidAI.",
+  },
+  {
+    date: "June 2024",
+    href: "#names",
+    title: "r/CharacterAI’s busiest month",
+    text: "33,836 posts, four in ten of them in three days when, judging by titles, the app was down. This one community has written seven in ten of all the posts I count.",
+  },
+  {
+    date: "September 2024",
+    n: 3,
+    href: "#characterai-2024",
+    title: "Character.AI retires its old website",
+    text: "A breakaway community had its first posts that month. Within eleven days 100 people had posted there, 75 of them from r/CharacterAI.",
+  },
+  {
+    date: "October 2024",
+    href: "#now",
+    title: "The communities for quitting start to grow",
+    text: "About 30 people posted in them that month. Two years later, about 300 did.",
+  },
+  {
+    date: "April 2025",
+    href: "#themes",
+    title: "Talk of AI consciousness becomes frequent enough to chart",
+    text: "In the year before, fewer than five posts a month used the words I count for an AI having a self or an inner life. Since then it has been between 5 and 43. That month r/BeyondThePromptAI, one of the communities that talk this way, had its first post.",
+  },
+  {
+    date: "August 2025",
+    n: 4,
+    href: "#openai-4o",
+    title: "OpenAI removes 4o for the first time",
+    text: "In r/MyBoyfriendIsAI, 80 to 90 people had been posting each week. That week 202 did. Paying users had 4o back within days.",
+  },
+  {
+    date: "February 2026",
+    n: 5,
+    href: "#openai-4o",
+    title: "4o is retired",
+    text: "In seven communities about relationships with an AI, loss posts went from 18 in every 1,000 to 109. Of the 459 people who wrote a loss post anywhere, half had never posted in any community I follow.",
+  },
+  {
+    date: "October 2026",
+    href: "#now",
+    title: "Character.AI files for bankruptcy",
+    text: "That autumn its Reddit community had about a fifth of the posters it had two years before. The communities for quitting had their busiest month.",
+  },
+];
+
+function Spine() {
+  return (
+    <ol style={{ listStyleType: "none", padding: 0, margin: "26px 0 0", maxWidth: 860 }}>
+      {SPINE.map((e) => (
+        <li
+          key={e.date}
+          className="md:grid md:grid-cols-[150px_1fr] md:gap-x-5"
+          style={{ borderTop: "1px solid #232632", padding: "14px 0" }}
+        >
+          <div
+            className="flex items-center gap-2 text-[14px] md:text-[13px] tabular-nums md:self-start md:pt-px"
+            style={{ color: textColor.lead, fontWeight: 600, minHeight: 24 }}
+          >
+            {e.date}
+            {e.n != null && <N n={e.n} />}
+          </div>
+          <div>
+            <a href={e.href} className={`${link} font-semibold inline-block py-2.5 md:py-0`} style={{ fontSize: 16 }}>
+              {e.title}
+            </a>
+            <p className="text-[15px] mt-0 md:mt-1" style={{ color: textColor.body, lineHeight: 1.6, marginBottom: 0 }}>
+              {e.text}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default function Home() {
   const lineage = loadLineage();
   const days = loadDayCounts();
@@ -165,14 +262,35 @@ export default function Home() {
         </P>
         <P>
           This doesn&rsquo;t show that more people are addicted to AI. It shows
-          more people saying so in public, in places made for it. I count what
-          people say in Reddit communities about AI companions. Posts
+          more people saying so in public, in places made for it. Posts
           can&rsquo;t show how common AI companions are, or whether they do
           people good.
         </P>
+        <nav aria-label="On this page" style={{ marginTop: 26, maxWidth: measure }}>
+          <p className="text-[14px] md:text-[13px]" style={{ color: textColor.caption, lineHeight: 1.55, margin: 0 }}>
+            This is the newest chapter in a record of {counted} Reddit
+            communities about AI companions: more than 800,000 posts since
+            2022. Also on this page:
+          </p>
+          <div className="flex flex-wrap gap-2" style={{ marginTop: 10 }}>
+            {[
+              ["#history", "The four years before this"],
+              ["#themes", "Six themes, month by month"],
+              ["#limits", "What the count misses"],
+            ].map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                className="inline-flex items-center rounded-full border border-[#2A2D3A] px-3 py-1 min-h-11 md:min-h-8 text-sm text-[#C8D0DC] transition-colors hover:border-[#4A5063] hover:text-[#F8FAFC]"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        </nav>
       </header>
 
-      <section className="mt-12">
+      <section id="now" className="mt-12 scroll-mt-8">
         <QuitChart rows={loadQuitRows()} events={QUIT_EVENTS} color={ADDICTION} />
         <P>
           Together the two now have more people posting than all but two of
@@ -272,47 +390,24 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="themes" className="mt-20 scroll-mt-8">
-        <H2>Six themes, month by month</H2>
-        <nav aria-label="The six themes" className="flex flex-wrap gap-2" style={{ marginTop: 18 }}>
-          {THEMES.map((t) => (
-            <Link
-              key={t.id}
-              href={`/theme/${t.id}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#2A2D3A] px-3 py-1 min-h-11 md:min-h-8 text-sm text-[#C8D0DC] transition-colors hover:border-[#3F4351] hover:bg-[#15171E] hover:text-[#F1F4F8]"
-            >
-              <span aria-hidden style={themeKey(t.color)} />
-              {t.label}
-            </Link>
-          ))}
-        </nav>
+      <section id="history" className="mt-20 scroll-mt-8">
+        <H2>Four years, in order</H2>
         <P>
-          I count six themes, each with a fixed list of words. A line shows how
-          many posts in every 1,000 used them that month.
+          The charts on this site start in 2023. Two kinds of change run
+          through them. One is slow: the rise at the top of this page. The
+          other is sudden. Four times, a company changed or closed an AI that
+          people were attached to, and people answered in public, with posts
+          about loss or by leaving together for a new community. The first two
+          companies made companion apps, and the third a character app. The
+          last was OpenAI, the maker of ChatGPT, a general-purpose chatbot.
         </P>
-        <P>
-          Addiction is the one line that keeps climbing with no event to
-          explain it. Most of the climb is the two communities for quitting,
-          which wrote three in four of its posts in 2026, growing while
-          r/CharacterAI shrank: the line rose about tenfold from 2024 to 2026,
-          and inside the same communities the rise was under threefold.
-          Rupture is the only other line that clearly rose inside the same
-          communities, and it rose when OpenAI removed 4o.
-        </P>
-        <P>
-          Romance climbed mostly because communities about AI partners opened. Sex / ERP peaked in February 2023 and fell away over
-          that year, and it stays low partly because my list misses the words
-          people use now. Therapy moves in bumps. Consciousness begins in 2025,
-          when the communities that use its words arrived.
-        </P>
-        <div style={{ marginTop: 26 }}>
-          <TrendsExplorer
-            themeData={loadThemeData()}
-            themeDataExclCai={loadThemeData("composition_trends.json")} counted={counted} />
-        </div>
+        <Spine />
+        <p className="text-[14px] md:text-[13px]" style={{ color: textColor.caption, marginTop: 4, maxWidth: measure }}>
+          A number marks the same event on the chart below.
+        </p>
       </section>
 
-      <section className="mt-20">
+      <section id="names" className="mt-20 scroll-mt-8">
         <H2>The names keep changing</H2>
         <P>
           In January 2023, if you had an AI partner and wanted to talk about it
@@ -367,7 +462,7 @@ export default function Home() {
           most of the people in it were new.
         </P>
 
-        <article style={{ ...eventCard, marginTop: 20 }}>
+        <article id="replika-2023" className="scroll-mt-8" style={{ ...eventCard, marginTop: 20 }}>
           <H3>
             <N n={1} />
             February 2023: Replika&rsquo;s companions change
@@ -399,7 +494,7 @@ export default function Home() {
           <P>
             Posts using words of loss, such as &ldquo;grieving,&rdquo;
             &ldquo;goodbye&rdquo; and &ldquo;lobotomized,&rdquo; rose as well.
-            I call these loss posts. They are the rupture line above.
+            I call these loss posts. They are the rupture line in the six themes below.
           </P>
           <div style={{ marginTop: 24, maxWidth: 760 }}>
             <WeeklyRateChart
@@ -418,7 +513,7 @@ export default function Home() {
           </div>
         </article>
 
-        <article style={eventCard}>
+        <article id="soulmate-2023" className="scroll-mt-8" style={eventCard}>
           <H3>
             <N n={2} />
             September 2023: the Soulmate app closes
@@ -443,7 +538,7 @@ export default function Home() {
           </P>
         </article>
 
-        <article style={eventCard}>
+        <article id="characterai-2024" className="scroll-mt-8" style={eventCard}>
           <H3>
             <N n={3} />
             September 2024: Character.AI retires its old website
@@ -463,7 +558,7 @@ export default function Home() {
           </P>
         </article>
 
-        <article style={eventCard}>
+        <article id="openai-4o" className="scroll-mt-8" style={eventCard}>
           <H3>
             <N n={4} />
             <N n={5} />
@@ -563,7 +658,47 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mt-20">
+      <section id="themes" className="mt-20 scroll-mt-8">
+        <H2>Six themes, month by month</H2>
+        <nav aria-label="The six themes" className="flex flex-wrap gap-2" style={{ marginTop: 18 }}>
+          {THEMES.map((t) => (
+            <Link
+              key={t.id}
+              href={`/theme/${t.id}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#2A2D3A] px-3 py-1 min-h-11 md:min-h-8 text-sm text-[#C8D0DC] transition-colors hover:border-[#3F4351] hover:bg-[#15171E] hover:text-[#F1F4F8]"
+            >
+              <span aria-hidden style={themeKey(t.color)} />
+              {t.label}
+            </Link>
+          ))}
+        </nav>
+        <P>
+          I count six themes, each with a fixed list of words. A line shows how
+          many posts in every 1,000 used them that month.
+        </P>
+        <P>
+          Addiction is the one line that keeps climbing with no event to
+          explain it. Most of the climb is the two communities for quitting,
+          which wrote three in four of its posts in 2026, growing while
+          r/CharacterAI shrank: the line rose about tenfold from 2024 to 2026,
+          and inside the same communities the rise was under threefold.
+          Rupture is the only other line that clearly rose inside the same
+          communities, and it rose when OpenAI removed 4o.
+        </P>
+        <P>
+          Romance climbed mostly because communities about AI partners opened. Sex / ERP peaked in February 2023 and fell away over
+          that year, and it stays low partly because my list misses the words
+          people use now. Therapy moves in bumps. Consciousness begins in 2025,
+          when the communities that use its words arrived.
+        </P>
+        <div style={{ marginTop: 26 }}>
+          <TrendsExplorer
+            themeData={loadThemeData()}
+            themeDataExclCai={loadThemeData("composition_trends.json")} counted={counted} />
+        </div>
+      </section>
+
+      <section id="limits" className="mt-20 scroll-mt-8">
         <H2>Ordinary days are hard to count</H2>
         <P>
           Claude also read 600 posts drawn at random from 2023 to 2026. In

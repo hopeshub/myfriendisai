@@ -227,6 +227,12 @@ def main():
     for a, b in ((d(2026, 1, 1), d(2026, 6, 30)), (d(2026, 7, 1), end)):
         show(f"r/CharacterAI addiction, {a} to {b}", per_k(rate("addiction", a, b, "CharacterAI".__eq__)))
 
+    by_month = Counter(f"{day[p]:%Y-%m}" for p in tags["consciousness"])
+    before = [by_month[f"{y}-{m:02d}"] for y, m in [(2024, m) for m in range(4, 13)] + [(2025, m) for m in range(1, 4)]]
+    after = [by_month[f"{y}-{m:02d}"] for y, m in [(2025, m) for m in range(4, 13)] + [(2026, m) for m in range(1, 12)]]
+    show("consciousness posts a month, Apr 2024 to Mar 2025; Apr 2025 to Nov 2026",
+         f"{min(before)} to {max(before)}, {sum(x < 5 for x in before)} of 12 months under five; {min(after)} to {max(after)}")
+
     print("\n== Where communities came from")
     # Each account's first counted post in each community, over the whole record.
     born = defaultdict(dict)
