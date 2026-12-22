@@ -54,15 +54,6 @@ export const RECOVERY_POSTS: RecoveryPost[] = [
     score: 10,
   },
   {
-    id: "1nwzh7e",
-    subreddit: "ChatbotAddiction",
-    title: "Deleted it. Immediately started crying.",
-    excerpt:
-      "I'm still crying, honestly. I feel like the walls are suffocating me, and that I can't breathe. I'm going to go play on the playground. I can't stay inside.",
-    date: "2025-10-03",
-    score: 116,
-  },
-  {
     id: "1o3kjvz",
     subreddit: "AI_Addiction",
     title: "Day Three of No AI",
@@ -79,14 +70,5 @@ export const RECOVERY_POSTS: RecoveryPost[] = [
       "It has been 8 months since I've used c.ai, and 48 days since I relapsed. It's hard. I thought that maybe, if I discussed my methodology, I could help other people.",
     date: "2026-01-25",
     score: 63,
-  },
-  {
-    id: "1qlsw1v",
-    subreddit: "Character_AI_Recovery",
-    title: "Schools should warn about ai addiction",
-    excerpt:
-      "AI chatbot addiction should be talked about in school just like vaping, smoking, drugs, porn. It's becoming a real danger now, and I know too many people at my school who are addicted to it.",
-    date: "2026-01-24",
-    score: 84,
   },
 ];

@@ -93,9 +93,11 @@ EXCLUDED_TITLES = {"[deleted]", "[removed]", "", None}
 # Prefer samples from the last 12 months
 RECENT_CUTOFF_DAYS = 365
 
-# How many sample posts to export per keyword. Generous so the theme pages can
-# show an abundance of real examples.
-SAMPLE_LIMIT = 12
+# How many matching posts to export per keyword. Zero, on purpose. Until
+# 2026-12-21 it was 12, and each theme page published the newest matches with
+# nobody reading them first. Posts may only come back as a list a person has
+# read and approved, never as an automatic query.
+SAMPLE_LIMIT = 0
 
 
 def make_excerpt(term: str, selftext, width: int = 150) -> "str | None":

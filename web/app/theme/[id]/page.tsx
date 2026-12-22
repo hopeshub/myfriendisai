@@ -397,7 +397,8 @@ export default async function ThemePage({
         </div>
       )}
 
-      {/* Example posts */}
+      {/* Example posts: only what the export carries (see SAMPLE_LIMIT) */}
+      {samples.length > 0 && (
       <div style={{ marginTop: 30 }}>
         <div style={SECTION_LABEL}>Matched posts</div>
         <p
@@ -501,6 +502,7 @@ export default async function ThemePage({
           </a>
         </p>
       </div>
+      )}
 
       {/* Other themes */}
       <nav
