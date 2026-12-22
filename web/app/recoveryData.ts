@@ -1,74 +1,21 @@
-// ── Recovery-section content ─────────────────────────────────────────────────
-// The genuine recovery / quitting communities and a hand-curated set of real
-// posts. Editorial content — excerpts are verbatim (lightly trimmed) from
-// public Reddit posts; not pipeline output. See homepage §4 (RecoverySection).
+// ── The two communities for quitting ─────────────────────────────────────────
+// r/ChatbotAddiction and r/Character_AI_Recovery, where people help each other
+// cut back. r/AI_Addiction (June 2023) is too small to chart. r/CharacterAIrunaways
+// is left out on purpose: it is larger, but it is about switching to another
+// app, so counting it here would overstate how many people want to quit.
 //
-// Scope note (2026-05-16): the chart shows the two true recovery communities —
-// r/ChatbotAddiction and r/Character_AI_Recovery, where the discourse is
-// abstinence and peer support. r/AI_Addiction (the genesis sub, June 2023) is
-// too small to chart but its founding post is kept below. r/CharacterAIrunaways
-// is deliberately excluded — at ~21k it is the largest, but its discourse is
-// platform migration ("what's a good alternative"), not quitting, so counting
-// it as recovery would overstate the phenomenon.
+// Quotes from these communities are held to a stricter rule than the rest of
+// the site: about half of the people there who give an age say they are under
+// 18. See the rules in quotes.ts.
 
-export type RecoveryCommunity = {
-  sub: string;
-  label: string;
-  color: string;
-  founded: string;
-};
+export type RecoveryCommunity = { sub: string; label: string; color: string };
 
-// Founding order, oldest first — also the stack order in the chart.
+// Oldest first, also the stack order in the chart. The pair is checked for
+// colour-blind readers against the page background (dataviz validator).
 export const RECOVERY_COMMUNITIES: RecoveryCommunity[] = [
-  { sub: "ChatbotAddiction", label: "r/ChatbotAddiction", color: "#A98FC4", founded: "November 2023" },
-  { sub: "Character_AI_Recovery", label: "r/Character_AI_Recovery", color: "#7C9CD0", founded: "December 2023" },
+  { sub: "ChatbotAddiction", label: "r/ChatbotAddiction", color: "#9C7FD1" },
+  { sub: "Character_AI_Recovery", label: "r/Character_AI_Recovery", color: "#4C9F70" },
 ];
 
-// Minimalist event markers for the recovery chart — Character.AI-specific
-// moments, since these communities are C.AI-driven (not the OpenAI/4o timeline
-// the theme atlas uses).
-export type RecoveryEvent = { date: string; label: string };
-
-export const RECOVERY_EVENTS: RecoveryEvent[] = [
-  { date: "2024-10", label: "Character.AI lawsuit" },
-  { date: "2025-10", label: "C.AI restricts minors" },
-];
-
-export type RecoveryPost = {
-  id: string;
-  subreddit: string;
-  title: string;
-  excerpt: string;
-  date: string;
-  score: number;
-};
-
-export const RECOVERY_POSTS: RecoveryPost[] = [
-  {
-    id: "14feoz1",
-    subreddit: "AI_Addiction",
-    title: "AI Addiction Support",
-    excerpt:
-      "I'm creating this subreddit for those of us who suffer from addiction to AI services — ChatGPT, Stable Diffusion, or other generative AI tools that are boundless, with infinite possibilities, easy to get lost in.",
-    date: "2023-06-21",
-    score: 10,
-  },
-  {
-    id: "1o3kjvz",
-    subreddit: "AI_Addiction",
-    title: "Day Three of No AI",
-    excerpt:
-      "Two years and some change. 12 hours a day on ChatGPT, c.ai — whatever I could find. I got to the point where I couldn't cook without it telling me what to make.",
-    date: "2025-10-11",
-    score: 10,
-  },
-  {
-    id: "1qmib5t",
-    subreddit: "Character_AI_Recovery",
-    title: "My guide on recovering from c.ai (and similar platforms)",
-    excerpt:
-      "It has been 8 months since I've used c.ai, and 48 days since I relapsed. It's hard. I thought that maybe, if I discussed my methodology, I could help other people.",
-    date: "2026-01-25",
-    score: 63,
-  },
-];
+// Marked on the chart and written out under it.
+export const RECOVERY_EVENTS = ["2024-10", "2025-10"];

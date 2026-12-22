@@ -714,6 +714,67 @@ def find_corpus_gaps(
     return [(a, b) for a, b in zip(times, times[1:]) if b - a > min_gap_seconds]
 
 
+def find_community_gaps(
+    conn: sqlite3.Connection,
+    table: str = "posts",
+    now: Optional[int] = None,
+    lookback_days: int = 90,
+    since: Optional[int] = None,
+    min_rate: float = 0,
+) -> "dict[str, list[tuple[int, int]]]":
+    """Silences too long for that one community, keyed by lower-case name.
+
+    find_corpus_gaps() sees a hole only while EVERY community is silent. When
+    an archive comes back and one community's request fails, the others fill
+    the hole and the failed one would never be asked for again.
+
+    A silence counts when it is longer than a day and longer than the time in
+    which the community would normally have posted 30 times, going by its last
+    28 days with posts. Over the 90 days to 2026-12-17 no community's posts
+    crossed that line. Communities with under 14 such days are skipped.
+    `min_rate` limits it to communities averaging at least that many rows a day;
+    comments need it, because in a small community they come in bursts.
+    """
+    if table not in ("posts", "comments"):
+        raise ValueError(f"unexpected table: {table}")
+    now = int(time.time()) if now is None else now
+    since = now - lookback_days * 86400 if since is None else since
+    load_from = since - 60 * 86400  # history, to know each one's usual pace
+    daily: dict = {}
+    newest: dict = {}
+    for name, day, n, last in conn.execute(
+            f"SELECT LOWER(subreddit), created_utc / 86400, COUNT(*), MAX(created_utc) FROM {table} "
+            "WHERE created_utc >= ? AND created_utc <= ? GROUP BY 1, 2", (load_from, now)):
+        daily.setdefault(name, {})[int(day)] = n
+        newest[name] = max(last, newest.get(name, 0))
+    silences = [tuple(r) for r in conn.execute(
+        "SELECT name, prev, ts FROM (SELECT LOWER(subreddit) AS name, created_utc AS ts, "
+        "LAG(created_utc) OVER (PARTITION BY LOWER(subreddit) ORDER BY created_utc) AS prev "
+        f"FROM {table} WHERE created_utc >= ? AND created_utc <= ?) "
+        "WHERE ts - prev > 86400 AND ts > ?", (load_from, now, since))]
+    silences += [(name, last, now) for name, last in newest.items() if now - last > 86400]
+    gaps: dict = {}
+    for name, start, end in silences:
+        before = [d for d in sorted(daily[name]) if d <= start // 86400][-28:]
+        if len(before) < 14:
+            continue
+        rate = sum(daily[name][d] for d in before) / (before[-1] - before[0] + 1)
+        if rate >= min_rate and end - start > 30 / rate * 86400:
+            gaps.setdefault(name, []).append((start, end))
+    return {name: sorted(g) for name, g in gaps.items()}
+
+
+# A silence that is still going after this long is a community that closed.
+CLOSED_AFTER_DAYS = 35
+
+
+def _silent_days(gaps, now: int) -> set:
+    """UTC days ("YYYY-MM-DD") lying entirely inside one community's gaps."""
+    gaps = [g for g in gaps if g[1] < now or now - g[0] <= CLOSED_AFTER_DAYS * 86400]
+    return {datetime.fromtimestamp(d * 86400, timezone.utc).date().isoformat()
+            for start, end in gaps for d in range(-(-start // 86400), end // 86400)}
+
+
 def reconcile_outage_snapshots(
     conn: sqlite3.Connection,
     today: Optional[date] = None,
@@ -728,6 +789,9 @@ def reconcile_outage_snapshots(
     community was not observed: its counts become NULL, and so do contributor
     figures whose 7-day window includes such a day.
 
+    The same goes for one community that stayed silent while the others were
+    refilled (find_community_gaps).
+
     Runs both ways: once the archive refills a day, its rows are recomputed.
     Only touches data_source='arctic_shift' rows. Run it after post and comment
     collection and after the day's contributor metrics.
@@ -741,38 +805,43 @@ def reconcile_outage_snapshots(
         (epoch(first), epoch(today + timedelta(days=1))),
     )}
     days = [first + timedelta(days=i) for i in range(lookback_days + 1)]
-    empty = {d for d in days if d.isoformat() not in seen}
+    empty = {d.isoformat() for d in days if d.isoformat() not in seen}
+    silent = {name: _silent_days(gaps, epoch(today)) for name, gaps in find_community_gaps(
+        conn, now=epoch(today), lookback_days=lookback_days).items()}
     arctic = "snapshot_date = ? AND data_source = 'arctic_shift'"
+
+    def unobserved(sub, day):
+        return day in empty or day in silent.get(sub.lower(), ())
 
     blanked = refilled = 0
     for d in days:
-        key = (d.isoformat(),)
-        if d in empty:
-            blanked += conn.execute(
-                "UPDATE subreddit_snapshots SET posts_today = NULL, unique_authors = NULL "
-                f"WHERE {arctic} AND posts_today IS NOT NULL", key).rowcount
-        else:
-            subs = [r[0] for r in conn.execute(
-                f"SELECT subreddit FROM subreddit_snapshots WHERE {arctic} "
-                "AND posts_today IS NULL", key)]
-            if subs:
-                # Nothing in these rows but NULLs: rebuild them from the posts table.
-                conn.executemany(
-                    f"DELETE FROM subreddit_snapshots WHERE {arctic} AND subreddit = ?",
-                    [(d.isoformat(), s) for s in subs])
-                refilled += create_arctic_snapshot_rows(d, subs, conn=conn)
-                if (today - d).days >= 6:
-                    update_arctic_comment_averages(d, conn=conn)
+        key = d.isoformat()
+        rows = conn.execute(
+            "SELECT subreddit, posts_today, unique_contributors_7d "
+            f"FROM subreddit_snapshots WHERE {arctic}", (key,)).fetchall()
+        blank = [r[0] for r in rows if r[1] is not None and unobserved(r[0], key)]
+        conn.executemany(
+            "UPDATE subreddit_snapshots SET posts_today = NULL, unique_authors = NULL "
+            f"WHERE {arctic} AND subreddit = ?", [(key, s) for s in blank])
+        blanked += len(blank)
+        refill = [r[0] for r in rows if r[1] is None and not unobserved(r[0], key)]
+        if refill:
+            # Nothing in these rows but NULLs: rebuild them from the posts table.
+            conn.executemany(
+                f"DELETE FROM subreddit_snapshots WHERE {arctic} AND subreddit = ?",
+                [(key, s) for s in refill])
+            refilled += create_arctic_snapshot_rows(d, refill, conn=conn)
+            if (today - d).days >= 6:
+                update_arctic_comment_averages(d, conn=conn)
 
-        if any(d - timedelta(days=i) in empty for i in range(7)):
-            conn.execute(
-                "UPDATE subreddit_snapshots SET unique_post_authors_7d = NULL, "
-                "unique_comment_authors_7d = NULL, unique_contributors_7d = NULL "
-                f"WHERE {arctic}", key)
-        elif conn.execute(
-                f"SELECT 1 FROM subreddit_snapshots WHERE {arctic} "
-                "AND unique_contributors_7d IS NULL LIMIT 1", key).fetchone():
+        week = [(d - timedelta(days=i)).isoformat() for i in range(7)]
+        no_week = [r[0] for r in rows if any(unobserved(r[0], w) for w in week)]
+        if any((r[2] is None or r[0] in refill) and r[0] not in no_week for r in rows):
             update_contributor_metrics_for_date(d, conn=conn)
+        conn.executemany(
+            "UPDATE subreddit_snapshots SET unique_post_authors_7d = NULL, "
+            "unique_comment_authors_7d = NULL, unique_contributors_7d = NULL "
+            f"WHERE {arctic} AND subreddit = ?", [(key, s) for s in no_week])
     conn.commit()
     return {"unobserved_days": len(empty), "rows_blanked": blanked, "rows_refilled": refilled}
 
@@ -825,6 +894,61 @@ def update_arctic_comment_averages(
             _conn.close()
 
 
+# Months are checked for missing days from here on. Every earlier month had
+# posts on every day when the check was written (2026-12-21).
+COVERAGE_CHECKED_FROM = date(2026, 11, 1)
+# A community averaging this many posts a day has never had a day without one
+# (150 days to 2026-12-17), so an empty day means its posts weren't collected.
+BUSY_POSTS_PER_DAY = 20
+
+
+def incomplete_months(conn: sqlite3.Connection, today: Optional[date] = None) -> list:
+    """Finished months ("YYYY-MM") with a day the record doesn't cover.
+
+    A day is missing if no community has a post on it, or if a busy, active
+    community has none: when the archive returns, one failed request for
+    r/CharacterAI would otherwise leave every rate wrong while each day looked
+    covered. These months are left out of every chart and table.
+    """
+    today = today or date.today()
+    epoch = lambda d: int(datetime(d.year, d.month, d.day, tzinfo=timezone.utc).timestamp())
+    start, now = epoch(COVERAGE_CHECKED_FROM), epoch(today)
+    seen = {r[0] for r in conn.execute(
+        "SELECT DISTINCT date(created_utc, 'unixepoch') FROM posts "
+        "WHERE created_utc >= ? AND created_utc < ?", (start, now))}
+    if not seen:
+        return []  # a fresh or test database
+    active = {r[0].lower() for r in conn.execute(
+        "SELECT subreddit FROM subreddit_config WHERE is_active = 1")}
+    silent = set()
+    for name, gaps in find_community_gaps(
+            conn, now=now, since=start, min_rate=BUSY_POSTS_PER_DAY).items():
+        if name in active:
+            silent |= _silent_days(gaps, now)
+    days = (COVERAGE_CHECKED_FROM + timedelta(days=i)
+            for i in range((today.replace(day=1) - COVERAGE_CHECKED_FROM).days))
+    return sorted({d.strftime("%Y-%m") for d in days
+                   if d.isoformat() not in seen or d.isoformat() in silent})
+
+
+def last_complete_month(conn: sqlite3.Connection, today: Optional[date] = None) -> str:
+    """The newest calendar month ("YYYY-MM") the record covers in full.
+
+    Every chart and export stops here. Until 2026-12-21 they stopped at "the
+    month before this one", which assumes the data is current: with the archive
+    down from 2026-12-17, December would have been drawn on 1 January as a
+    finished month holding 17 days of posts, a fall of about 45% that never
+    happened. A month left incomplete before this one is dropped from the
+    middle of a series instead (incomplete_months).
+    """
+    today = today or date.today()
+    skip = set(incomplete_months(conn, today))
+    month_end = today.replace(day=1) - timedelta(days=1)
+    while month_end.strftime("%Y-%m") in skip:
+        month_end = month_end.replace(day=1) - timedelta(days=1)
+    return month_end.strftime("%Y-%m")
+
+
 def export_site_meta_json(
     output_path: Optional[Path] = None,
     conn: Optional[sqlite3.Connection] = None,
@@ -842,6 +966,8 @@ def export_site_meta_json(
             "total_posts": total_posts,
             "date_start": date_range[0] if date_range else None,
             "date_end": date_range[1] if date_range else None,
+            "last_complete_month": last_complete_month(_conn),
+            "incomplete_months": incomplete_months(_conn),
         }
         path.write_text(json.dumps(meta, indent=2))
     finally:
@@ -924,7 +1050,12 @@ def export_subreddits_json(
             ORDER BY s.subreddit ASC
             """
         ).fetchall()
-        path.write_text(json.dumps([dict(r) for r in rows], indent=2))
+        # `counted`: does this community feed the theme lines? Taken from the one
+        # function that decides it, so the site never keeps a second list.
+        from src.config import load_keyword_communities
+        counted = {c["subreddit"].lower() for c in load_keyword_communities()}
+        out = [{**dict(r), "counted": r["subreddit"].lower() in counted} for r in rows]
+        path.write_text(json.dumps(out, indent=2))
     finally:
         if conn is None:
             _conn.close()
@@ -990,18 +1121,19 @@ def export_community_activity_json(
             """
         ).fetchall()
         START = "2023-01"
-        current_month = date.today().strftime("%Y-%m")
+        last_month = last_complete_month(_conn)
         counts: dict = {}
         max_month = START
         for r in rows:
             m = r["month"]
-            # Drop pre-2023 (sparse) and the in-progress month (partial).
-            if not m or m < START or m >= current_month:
+            # Drop pre-2023 (sparse) and any trailing month not fully covered.
+            if not m or m < START or m > last_month:
                 continue
             counts.setdefault(r["sub"], {})[m] = r["n"]
             if m > max_month:
                 max_month = m
-        months = _month_range(START, max_month)
+        skip = set(incomplete_months(_conn))
+        months = [m for m in _month_range(START, max_month) if m not in skip]
         activity = {
             sub: [counts.get(sub.lower(), {}).get(m, 0) for m in months]
             for sub in subs
@@ -1071,6 +1203,8 @@ def export_keyword_trends_json(
     path = output_path or DATA_DIR / "keyword_trends.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     _conn = conn or get_connection()
+    last_month = last_complete_month(_conn)
+    skip_months = set(incomplete_months(_conn))
 
     excluded_authors_placeholders = ",".join("?" * len(EXCLUDED_AUTHORS))
     try:
@@ -1209,8 +1343,6 @@ def export_keyword_trends_json(
     # representative of real discourse. See docs/validation_v8_2_expansion_2026-05-12.md
     # and the agent-derived calibration analysis from 2026-05-13.
     COVERAGE_THRESHOLD = 5
-    from datetime import date as _date
-    current_month = _date.today().strftime("%Y-%m")
     coverage_start: dict[str, Optional[str]] = {}
     for category, entries in result.items():
         if category.startswith("_"):
@@ -1226,7 +1358,7 @@ def export_keyword_trends_json(
         # Sort months chronologically
         months = sorted(monthly_post_only.keys())
         # Find first month where this month and every subsequent COMPLETE
-        # calendar month clears the threshold (current month excluded). Walk
+        # calendar month clears the threshold (see last_complete_month). Walk
         # the full calendar range — a month with zero tags is absent from
         # monthly_post_only and must count as 0, not be skipped.
         def _month_range(start: str, end: str):
@@ -1238,7 +1370,9 @@ def export_keyword_trends_json(
                 if m == 13:
                     m, y = 1, y + 1
 
-        completed = [m for m in months if m != current_month]
+        # A month the archive never delivered is a hole, not a quiet month: a
+        # zero there would restart every theme after it.
+        completed = [m for m in months if m <= last_month and m not in skip_months]
         chosen: Optional[str] = None
         if completed:
             last_complete = completed[-1]
@@ -1246,7 +1380,7 @@ def export_keyword_trends_json(
                 if monthly_post_only[month] < COVERAGE_THRESHOLD:
                     continue
                 if all(monthly_post_only.get(m, 0) >= COVERAGE_THRESHOLD
-                       for m in _month_range(month, last_complete)):
+                       for m in _month_range(month, last_complete) if m not in skip_months):
                     chosen = month
                     break
         # Convert YYYY-MM to YYYY-MM-01 for ISO consistency

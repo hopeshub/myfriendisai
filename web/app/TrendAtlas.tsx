@@ -1,16 +1,18 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import type { ThemeData } from "./themeData";
 import { THEMES, EVENTS, type ThemeEvent, type ThemeId, type ThemeMeta } from "./themes";
 import { textColor } from "./styles";
+import { monthSpan } from "@/lib/metrics";
+import { useWidth } from "@/lib/useWidth";
 
 // ── Trend Atlas: six channels ────────────────────────────────────────────────
 // The six themes as six wide, short strips stacked on ONE shared time axis,
 // like the channels of a chart recorder. Each strip has its own gain: it is
 // scaled to its own range in the current view, and its gutter states that
-// range ("full scale N per 1,000") instead of carrying y-axis ticks. Detection
+// range ("top of scale: N in 1,000") instead of carrying y-axis ticks. Detection
 // sensitivity differs ~10x between themes, so a line's height is never
 // comparable with another strip's; its shape and timing against the shared
 // axis are.
@@ -31,9 +33,9 @@ type Tick = { idx: number; label: string; major: boolean };
 type Hover = { idx: number; theme: ThemeId } | null;
 
 // ── Geometry (px) ────────────────────────────────────────────────────────────
-const GUTTER = 176; // desktop left gutter: theme name + full scale
+const GUTTER = 224; // desktop left gutter: theme name, definition, full scale
 const VALUE_COL = 72; // desktop right column: the month's value
-const ROW_H = 76; // desktop strip row, including its 1px top rule
+const ROW_H = 92; // desktop strip row, including its 1px top rule
 const STRIP_H_MOBILE = 60; // mobile strip, under its own header line
 const AXIS_H = 26;
 const PAD_X = 6; // first/last month sit this far in from the plot edges
@@ -44,7 +46,6 @@ const PAD_BOTTOM = 1.5; // zero sits on the rule that closes the strip
 const RULE = "#2A2D3A"; // strip rules (also each strip's zero line)
 const GUIDE = "#1C1F28"; // very light chart-paper guides
 const EVENT = "#C2974D";
-const EVENT_TEXT = "#D4A862";
 const CURSOR = "#475569";
 const BG = "#0F1117";
 // A strip's own background (it lightens on hover), for halos that must
@@ -72,22 +73,27 @@ function fmtMonthShort(d: string): string {
  *  per month, so this is a pass-through; it stays so the component still
  *  behaves if it is ever handed a daily series. */
 function monthlySeries(
-  points: { date: string; hitsPerK: number }[],
-): { date: string; value: number }[] {
-  const buckets: Record<string, { sum: number; n: number }> = {};
+  points: { date: string; hitsPerK: number; value: number }[],
+): { date: string; value: number; posts: number }[] {
+  const buckets: Record<string, { sum: number; n: number; posts: number }> = {};
   for (const p of points) {
     const m = p.date.slice(0, 7) + "-01";
-    if (!buckets[m]) buckets[m] = { sum: 0, n: 0 };
+    if (!buckets[m]) buckets[m] = { sum: 0, n: 0, posts: 0 };
     buckets[m].sum += p.hitsPerK;
     buckets[m].n += 1;
+    buckets[m].posts += p.value;
   }
   return Object.keys(buckets)
     .sort()
-    .map((m) => ({ date: m, value: buckets[m].sum / buckets[m].n }));
+    .map((m) => ({
+      date: m,
+      value: buckets[m].sum / buckets[m].n,
+      posts: buckets[m].posts,
+    }));
 }
 
 // Full scale is the visible maximum rounded up to a round number, so the
-// gutter reads "full scale 9", not "full scale 8.37".
+// gutter reads "top of scale: 9", not "8.37".
 const NICE_STEPS = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 function niceCeil(v: number): number {
   if (!(v > 0)) return 1;
@@ -128,26 +134,6 @@ function buildTicks(months: string[], range: TimeRange): Tick[] {
   return out;
 }
 
-/** Measure an element's width (sub-pixel) before first paint and keep it in
- *  sync — the same approach as MeasuredChart, for a box whose height is set
- *  by its own content. */
-function useWidth(): [(el: HTMLDivElement | null) => void, number] {
-  const [el, setEl] = useState<HTMLDivElement | null>(null);
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    if (!el) return;
-    const measure = () => {
-      const w = el.getBoundingClientRect().width;
-      setWidth((prev) => (Math.abs(prev - w) < 0.01 ? prev : w));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [el]);
-  return [setEl, width];
-}
-
 // ── Event legend ─────────────────────────────────────────────────────────────
 // Events visible in the selected range are numbered 1..n in chronological
 // order, so the legend never shows a gap (e.g. "3, 4, 5"). Numbers re-index
@@ -161,7 +147,6 @@ function EventLegend({
   mobile: boolean;
   style?: React.CSSProperties;
 }) {
-  const hasMethodology = events.some((e) => e.methodology);
   // ≤768px: 14px mobile font floor.
   const fs = mobile ? 14 : 12;
   const smallFs = mobile ? 14 : 11;
@@ -188,9 +173,8 @@ function EventLegend({
                 fontSize: smallFs === 14 ? 12 : 11,
                 fontWeight: 700,
                 flexShrink: 0,
-                color: e.methodology ? EVENT_TEXT : BG,
-                backgroundColor: e.methodology ? "transparent" : EVENT,
-                border: e.methodology ? `1px dashed ${EVENT}` : "none",
+                color: BG,
+                backgroundColor: EVENT,
               }}
             >
               {e.num}
@@ -200,12 +184,6 @@ function EventLegend({
           </span>
         ))}
       </div>
-      {hasMethodology && (
-        <div style={{ fontSize: smallFs, color: textColor.caption, marginTop: 6 }}>
-          A hollow marker is a change to the keyword set, applied back across
-          the whole record — a measurement change, not a real-world event.
-        </div>
-      )}
     </div>
   );
 }
@@ -259,15 +237,13 @@ function EventBand({
               y2={height}
               stroke={EVENT}
               strokeOpacity={0.7}
-              strokeDasharray={e.methodology ? "2 3" : "5 3"}
+              strokeDasharray="5 3"
             />
             <circle
               cx={cx}
               cy={cy}
-              r={e.methodology ? r - 0.5 : r}
-              fill={e.methodology ? BG : EVENT}
-              stroke={e.methodology ? EVENT : "none"}
-              strokeDasharray={e.methodology ? "2 2" : undefined}
+              r={r}
+              fill={EVENT}
             />
             <text
               x={cx}
@@ -276,7 +252,7 @@ function EventBand({
               dominantBaseline="central"
               fontSize={mobile ? 12 : 11}
               fontWeight={700}
-              fill={e.methodology ? EVENT_TEXT : BG}
+              fill={BG}
             >
               {e.num}
             </text>
@@ -352,6 +328,8 @@ function TimeAxis({
 type StripModel = {
   theme: ThemeMeta;
   values: (number | null)[];
+  /** Posts behind each month's rate, aligned with `values`. */
+  posts: number[];
   /** First month index the theme is measurable in this view (n if none). */
   startIdx: number;
   fullScale: number;
@@ -380,7 +358,7 @@ function StripPlot({
   onHover: (h: Hover) => void;
   mobile: boolean;
 }) {
-  const { theme, values, startIdx, fullScale } = model;
+  const { theme, values, posts, startIdx, fullScale } = model;
   const n = months.length;
   const yOf = (v: number) =>
     PAD_TOP + (1 - v / fullScale) * (height - PAD_TOP - PAD_BOTTOM);
@@ -473,7 +451,9 @@ function StripPlot({
             <span style={{ color: textColor.heading, fontWeight: 600 }}>
               {hv.toFixed(1)}
             </span>
-            <span style={{ color: textColor.lead }}> per 1,000 posts</span>
+            <span style={{ color: textColor.lead }}>
+              {" "}per 1,000 ({posts[hi].toLocaleString("en-US")} posts)
+            </span>
           </>
         ) : (
           <span style={{ color: textColor.lead }}>
@@ -540,7 +520,7 @@ function StripPlot({
             y2={height}
             stroke={EVENT}
             strokeOpacity={0.7}
-            strokeDasharray={e.methodology ? "2 3" : "5 3"}
+            strokeDasharray="5 3"
           />
         ))}
         {/* Over the event marks, on a halo of background, so a mark that
@@ -616,14 +596,15 @@ export default function TrendAtlas({
 
   // Each theme's monthly series and the shared month domain for the view.
   const { perTheme, months } = useMemo(() => {
-    const series: Record<string, { date: string; value: number }[]> = {};
+    const series: Record<string, ReturnType<typeof monthlySeries>> = {};
     const monthSet = new Set<string>();
     for (const t of THEMES) {
       const s = monthlySeries(themeData[t.id] ?? []);
       series[t.id] = s;
       for (const r of s) monthSet.add(r.date);
     }
-    let domain = [...monthSet].sort();
+    // Every month in the span, so one left out for missing days shows as a gap.
+    let domain = monthSpan([...monthSet].sort());
     if (timeRange !== "ALL" && domain.length) {
       const back = timeRange === "2Y" ? 24 : timeRange === "1Y" ? 12 : 6;
       const last = new Date(domain[domain.length - 1] + "T00:00:00Z");
@@ -643,7 +624,11 @@ export default function TrendAtlas({
       THEMES.map((theme) => {
         const series = perTheme[theme.id] ?? [];
         const byDate: Record<string, number> = {};
-        for (const r of series) byDate[r.date] = r.value;
+        const postsByDate: Record<string, number> = {};
+        for (const r of series) {
+          byDate[r.date] = r.value;
+          postsByDate[r.date] = r.posts;
+        }
         const themeStart = series[0]?.date;
         const startIdx = themeStart ? months.findIndex((m) => m >= themeStart) : -1;
         const values = months.map((m) =>
@@ -653,6 +638,7 @@ export default function TrendAtlas({
         return {
           theme,
           values,
+          posts: months.map((m) => postsByDate[m] ?? 0),
           startIdx: startIdx < 0 ? n : startIdx,
           fullScale: niceCeil(max),
         };
@@ -703,8 +689,8 @@ export default function TrendAtlas({
     const from = s.startIdx < n ? fmtMonth(months[s.startIdx]) : null;
     const latest = s.values[n - 1];
     return from
-      ? `${s.theme.label}: validated-keyword mentions per 1,000 posts, by month, ${from} to ${fmtMonth(months[n - 1])}, on its own scale (full scale ${fmtScale(s.fullScale)} per 1,000). ${fmtMonth(months[n - 1])}: ${latest == null ? "no record" : latest.toFixed(1)}. ${s.theme.blurb}`
-      : `${s.theme.label}: not yet measurable in this time range. ${s.theme.blurb}`;
+      ? `${s.theme.label}, ${s.theme.definition}: posts using this theme's words per 1,000 posts, by month, ${from} to ${fmtMonth(months[n - 1])}, on its own scale (full scale ${fmtScale(s.fullScale)} per 1,000). ${fmtMonth(months[n - 1])}: ${latest == null ? "no record" : latest.toFixed(1)}.`
+      : `${s.theme.label}: not yet measurable in this time range.`;
   };
 
   const grid = `${GUTTER}px minmax(0, 1fr) ${VALUE_COL}px`;
@@ -748,7 +734,7 @@ export default function TrendAtlas({
         const value = s.values[readIdx] ?? null;
         const scaleText =
           s.startIdx < n
-            ? `full scale ${fmtScale(s.fullScale)} per 1,000`
+            ? `top of scale: ${fmtScale(s.fullScale)} in 1,000`
             : "not measurable in this range";
         const plot = (
           <StripPlot
@@ -789,10 +775,12 @@ export default function TrendAtlas({
                 className="flex items-baseline"
                 style={{ gap: 8, paddingTop: 6, paddingBottom: 2, minHeight: 26 }}
               >
-                <span style={{ fontSize: 14, fontWeight: 600, color: s.theme.color }}>
+                <span style={{ fontSize: 15, fontWeight: 600, color: s.theme.color }}>
                   {s.theme.label}
+                  <span aria-hidden style={{ marginLeft: 6, fontWeight: 400, color: textColor.caption }}>
+                    &rarr;
+                  </span>
                 </span>
-                <span style={{ fontSize: 12, color: textColor.caption }}>{scaleText}</span>
                 <span className="ml-auto" style={{ whiteSpace: "nowrap" }}>
                   <span style={{ fontSize: 12, color: textColor.caption }}>
                     {n ? MONTH_NAMES[Number(months[readIdx].slice(5, 7)) - 1] : ""}{" "}
@@ -808,6 +796,12 @@ export default function TrendAtlas({
                     {fmtValue(value)}
                   </span>
                 </span>
+              </div>
+              <div style={{ fontSize: 14, lineHeight: 1.4, color: textColor.lead }}>
+                {s.theme.definition}
+              </div>
+              <div style={{ fontSize: 12, lineHeight: 1.5, color: textColor.caption }}>
+                {scaleText}
               </div>
               {plot}
             </Link>
@@ -845,9 +839,12 @@ export default function TrendAtlas({
                   &rarr;
                 </span>
               </div>
+              <div style={{ marginTop: 2, fontSize: 12, lineHeight: "16px", color: textColor.lead }}>
+                {s.theme.definition}
+              </div>
               <div
                 style={{
-                  marginTop: 3,
+                  marginTop: 2,
                   fontSize: 12,
                   lineHeight: "16px",
                   color: textColor.caption,

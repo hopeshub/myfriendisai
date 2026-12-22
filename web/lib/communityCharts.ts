@@ -12,13 +12,16 @@ export type MonthPoint = { date: string; value: number };
 export type CommunityChartData = {
   /** Latest non-null subscriber count (Reddit-only; frozen since mid-2026). */
   subscribers: number | null;
-  /** Latest non-null 7-day contributor count. */
-  contributors: number | null;
-  /** Latest measured comment average, or null (see lastCommentAverage). */
-  avgComments: number | null;
+  /**
+   * Latest non-null count of people who posted in 7 days. Posters only: people
+   * who comment were added to the combined count in March 2026, and more
+   * completely in June, so that series steps up where nothing happened
+   * (r/KindroidAI 72 to 329 while its posters stayed near 70).
+   */
+  posters: number | null;
   /** Last month ("YYYY-MM") the page has any snapshot for. */
   dataEndMonth: string;
-  contributorsMonthly: MonthPoint[];
+  postersMonthly: MonthPoint[];
   commentsMonthly: MonthPoint[];
   scoreMonthly: MonthPoint[];
 };
@@ -30,6 +33,7 @@ export type CommunityChartData = {
 // being collected ends its line where it stopped instead of running on.
 function monthlyMean(
   data: Snapshot[],
+  lastMonth: string,
   value: (s: Snapshot) => number | null,
 ): MonthPoint[] {
   const buckets: Record<string, { sum: number; n: number }> = {};
@@ -37,6 +41,7 @@ function monthlyMean(
     const v = value(s);
     if (v == null) continue;
     const m = s.snapshot_date.slice(0, 7);
+    if (m > lastMonth) continue;
     if (!buckets[m]) buckets[m] = { sum: 0, n: 0 };
     buckets[m].sum += v;
     buckets[m].n += 1;
@@ -49,13 +54,14 @@ function monthlyMean(
 /** Returns null when the community has no snapshot rows at all. */
 export function buildCommunityChartData(
   snapshots: Snapshot[],
+  lastMonth: string,
 ): CommunityChartData | null {
   if (snapshots.length === 0) return null;
 
   // Per-field latest non-null: archive-sourced snapshot rows legitimately
-  // lack Reddit-only observables (subscribers; comment averages mature with
-  // a 6-day lag), so each card shows its most recent known value rather
-  // than blanking whenever the newest row has a hole.
+  // lack Reddit-only observables such as subscribers, so each card shows its
+  // most recent known value rather than blanking whenever the newest row has
+  // a hole.
   const lastKnown = (key: keyof Snapshot): number | null => {
     for (let i = snapshots.length - 1; i >= 0; i--) {
       const v = snapshots[i][key];
@@ -64,34 +70,19 @@ export function buildCommunityChartData(
     return null;
   };
 
-  // Avg comments: same walk-back for the collection lag, but it stops at the
-  // newest row that reported anything at all. The collector writes a 0 for
-  // communities whose comment threads it never gathers, and that 0 means "no
-  // reading" — publishing it, or reaching past it for a months-old figure
-  // from a different collection regime, would both be wrong.
-  const lastCommentAverage = (): number | null => {
-    for (let i = snapshots.length - 1; i >= 0; i--) {
-      if (snapshots[i].avg_comments_per_post == null) continue;
-      return hasCommentAverage(snapshots[i])
-        ? snapshots[i].avg_comments_per_post
-        : null;
-    }
-    return null;
-  };
-
-  const dataEndMonth = snapshots
+  const newestMonth = snapshots
     .reduce((max, s) => (s.snapshot_date > max ? s.snapshot_date : max), "")
     .slice(0, 7);
+  const dataEndMonth = newestMonth < lastMonth ? newestMonth : lastMonth;
 
   return {
     subscribers: lastKnown("subscribers"),
-    contributors: lastKnown("unique_contributors_7d"),
-    avgComments: lastCommentAverage(),
+    posters: lastKnown("unique_post_authors_7d"),
     dataEndMonth,
-    contributorsMonthly: monthlyMean(snapshots, (s) => s.unique_contributors_7d),
-    commentsMonthly: monthlyMean(snapshots, (s) =>
+    postersMonthly: monthlyMean(snapshots, lastMonth, (s) => s.unique_post_authors_7d),
+    commentsMonthly: monthlyMean(snapshots, lastMonth, (s) =>
       hasCommentAverage(s) ? s.avg_comments_per_post : null,
     ),
-    scoreMonthly: monthlyMean(snapshots, (s) => s.avg_score_per_post),
+    scoreMonthly: monthlyMean(snapshots, lastMonth, (s) => s.avg_score_per_post),
   };
 }

@@ -54,6 +54,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 0.7,
     },
+    {
+      url: "https://myfriendisai.com/changelog",
+      lastModified: dataDate,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
     ...themePages,
     ...communityPages,
   ];

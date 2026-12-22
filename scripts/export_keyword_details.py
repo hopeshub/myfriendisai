@@ -9,7 +9,7 @@ import os
 import re
 import sqlite3
 import sys
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import yaml
@@ -18,13 +18,25 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.config import load_keyword_communities
-from src.db.operations import measurable_post_where
+from src.db.operations import (
+    EXCLUDED_AUTHORS,
+    last_complete_month,
+    measurable_post_where,
+)
 
 # The published population is measurable posts — posts whose text survived to
 # capture (2026-09-08). A shell ('[removed]'/'[deleted]' body) is out of every
 # count on the site, so it is out of these per-keyword totals too, and a
 # title-only removed post is a poor example to show a reader besides.
-MEASURABLE = measurable_post_where("p")
+#
+# Excluded accounts are out as well, the same condition the chart export uses.
+# They were missing here until 2026-12-21, so the sex/ERP page counted 5,568
+# posts where its line counted 5,391.
+_EXCLUDED_SQL = ", ".join("'{}'".format(a.replace("'", "''")) for a in EXCLUDED_AUTHORS)
+COUNTED = (
+    f"{measurable_post_where('p')} "
+    f"AND (p.author IS NULL OR p.author NOT IN ({_EXCLUDED_SQL}))"
+)
 
 DB_PATH = PROJECT_ROOT / "data" / "tracker.db"
 DRIFT_HISTORY_PATH = PROJECT_ROOT / "analysis" / "keyword_pipeline" / "drift_history.json"
@@ -236,8 +248,48 @@ def parse_keywords_yaml(yaml_path: Path) -> dict:
     return categories
 
 
+def community_shares(
+    db: sqlite3.Connection, category: str, included_subs: list,
+    first_day: str, last_day: str,
+) -> list:
+    """Each community's share of a theme's posts between two days, inclusive.
+
+    Shares are of tagged posts, largest first, dropping communities under 1%.
+    """
+    subs = tuple(s.lower() for s in included_subs)
+    rows = db.execute(
+        f"""SELECT pkt.subreddit, COUNT(DISTINCT pkt.post_id) AS hits
+           FROM post_keyword_tags pkt
+           JOIN posts p ON p.id = pkt.post_id
+           WHERE pkt.category = ?
+             AND pkt.source = 'post'
+             AND pkt.post_date BETWEEN ? AND ?
+             AND {COUNTED}
+             AND LOWER(pkt.subreddit) IN ({",".join("?" for _ in subs)})
+           GROUP BY pkt.subreddit
+           ORDER BY hits DESC, pkt.subreddit""",
+        (category, first_day, last_day, *subs),
+    ).fetchall()
+    total = sum(r[1] for r in rows)
+    return [
+        {"name": name, "hits": hits, "pct": round(hits / total * 100, 1)}
+        for name, hits in rows
+        if hits / total >= 0.01
+    ]
+
+
+def charted_span(coverage_start: dict, category: str, last_month: str) -> tuple:
+    """(first charted day, first day of the last 12 charted months, last day)."""
+    y, m = int(last_month[:4]), int(last_month[5:7])
+    last_day = (date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1)).isoformat()
+    year_ago = date(y - 1, m, 1)
+    recent = date(year_ago.year + year_ago.month // 12, year_ago.month % 12 + 1, 1)
+    return coverage_start.get(category) or "2017-01-01", recent.isoformat(), last_day
+
+
 def build_keyword_details(
-    db: sqlite3.Connection, categories: dict, included_subs: list
+    db: sqlite3.Connection, categories: dict, included_subs: list,
+    coverage_start: "dict | None" = None, last_month: "str | None" = None,
 ) -> dict:
     """Build the full keyword_details structure from DB and parsed YAML.
 
@@ -259,6 +311,8 @@ def build_keyword_details(
     sub_params = tuple(s.lower() for s in included_subs)
     sub_ph = ",".join("?" for _ in sub_params)
     drift = load_drift_checks()
+    coverage_start = coverage_start or {}
+    last_month = last_month or last_complete_month(db)
 
     for cat_name, terms_info in categories.items():
         # --- Per-keyword stats and samples ---
@@ -273,7 +327,7 @@ def build_keyword_details(
                    JOIN posts p ON p.id = pkt.post_id
                    WHERE pkt.category = ? AND pkt.matched_term = ?
                      AND pkt.source = 'post'
-                     AND {MEASURABLE}
+                     AND {COUNTED}
                      AND LOWER(pkt.subreddit) IN ({sub_ph})""",
                 (cat_name, term, *sub_params),
             ).fetchone()
@@ -287,7 +341,7 @@ def build_keyword_details(
                        JOIN posts p ON p.id = pkt.post_id
                        WHERE pkt.category = ? AND LOWER(pkt.matched_term) = LOWER(?)
                          AND pkt.source = 'post'
-                         AND {MEASURABLE}
+                         AND {COUNTED}
                          AND LOWER(pkt.subreddit) IN ({sub_ph})""",
                     (cat_name, term, *sub_params),
                 ).fetchone()
@@ -303,7 +357,7 @@ def build_keyword_details(
                      AND pkt.source = 'post'
                      AND p.title IS NOT NULL
                      AND p.title NOT IN ('[deleted]', '[removed]', '')
-                     AND {MEASURABLE}
+                     AND {COUNTED}
                      AND LOWER(pkt.subreddit) IN ({sub_ph})
                      AND pkt.post_date >= ?
                    ORDER BY pkt.post_date DESC
@@ -322,7 +376,7 @@ def build_keyword_details(
                          AND pkt.source = 'post'
                          AND p.title IS NOT NULL
                          AND p.title NOT IN ('[deleted]', '[removed]', '')
-                         AND {MEASURABLE}
+                         AND {COUNTED}
                          AND LOWER(pkt.subreddit) IN ({sub_ph})
                        ORDER BY pkt.post_date DESC
                        LIMIT ?""",
@@ -363,40 +417,19 @@ def build_keyword_details(
         # Sort keywords by hit count descending
         keywords.sort(key=lambda k: k["hits"], reverse=True)
 
-        # --- Subreddit distribution (keyword-eligible subs only) ---
-        sub_rows = db.execute(
-            f"""SELECT pkt.subreddit, COUNT(DISTINCT pkt.post_id) as hits
-               FROM post_keyword_tags pkt
-               JOIN posts p ON p.id = pkt.post_id
-               WHERE pkt.category = ?
-                 AND pkt.source = 'post'
-                 AND {MEASURABLE}
-                 AND LOWER(pkt.subreddit) IN ({sub_ph})
-               GROUP BY pkt.subreddit
-               ORDER BY hits DESC""",
-            (cat_name, *sub_params),
-        ).fetchall()
-
-        total_hits_from_subs = sum(r[1] for r in sub_rows)
-
-        subreddits = []
-        for sub_name, sub_hits in sub_rows:
-            pct = (sub_hits / total_hits_from_subs * 100) if total_hits_from_subs else 0
-            if pct >= 1.0:  # Only include subs with ≥1% of hits
-                subreddits.append(
-                    {
-                        "name": sub_name,
-                        "hits": sub_hits,
-                        "pct": round(pct, 1),
-                    }
-                )
+        # --- Which communities the line comes from ---
+        # Two spans, because they differ: r/replika wrote most of the sex/ERP
+        # line's posts, nearly all of them in 2023, and few of the past year's.
+        start, recent, end = charted_span(coverage_start, cat_name, last_month)
+        subreddits = community_shares(db, cat_name, included_subs, start, end)
+        subreddits_12m = community_shares(db, cat_name, included_subs, recent, end)
 
         # --- Category totals (keyword-eligible subs only) ---
         total_row = db.execute(
             f"SELECT COUNT(*) FROM post_keyword_tags pkt "
             f"JOIN posts p ON p.id = pkt.post_id "
             f"WHERE pkt.category = ? AND pkt.source = 'post' "
-            f"AND {MEASURABLE} "
+            f"AND {COUNTED} "
             f"AND LOWER(pkt.subreddit) IN ({sub_ph})",
             (cat_name, *sub_params),
         ).fetchone()
@@ -406,7 +439,7 @@ def build_keyword_details(
             f"SELECT COUNT(DISTINCT pkt.post_id) FROM post_keyword_tags pkt "
             f"JOIN posts p ON p.id = pkt.post_id "
             f"WHERE pkt.category = ? AND pkt.source = 'post' "
-            f"AND {MEASURABLE} "
+            f"AND {COUNTED} "
             f"AND LOWER(pkt.subreddit) IN ({sub_ph})",
             (cat_name, *sub_params),
         ).fetchone()
@@ -415,6 +448,7 @@ def build_keyword_details(
         result[cat_name] = {
             "keywords": keywords,
             "subreddits": subreddits,
+            "subreddits_12m": subreddits_12m,
             "total_hits": total_hits,
             "unique_posts": unique_posts,
         }
@@ -444,7 +478,11 @@ def main():
         print("Querying database at", DB_PATH)
         db = sqlite3.connect(str(DB_PATH), timeout=60.0)
 
-    result = build_keyword_details(db, categories, included_subs)
+    # Where each theme's line starts, from the export this run has just written.
+    trends_path = PROJECT_ROOT / "data" / "keyword_trends.json"
+    coverage_start = json.loads(trends_path.read_text()).get("_coverage_start", {})
+
+    result = build_keyword_details(db, categories, included_subs, coverage_start)
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(OUTPUT_PATH, "w") as f:

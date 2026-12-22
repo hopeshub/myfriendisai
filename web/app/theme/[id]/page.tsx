@@ -6,120 +6,48 @@ import {
   loadThemeData,
   loadKeywordDetails,
   type CategoryDetail,
-  type SamplePost,
+  type SubredditEntry,
 } from "../../themeData";
 import ThemeChart from "./ThemeChart";
 import ThemeBackdrop from "./ThemeBackdrop";
-import { fontSize, sectionEyebrow, themeKey } from "../../styles";
+import { HelpLine } from "../../RecoverySection";
+import { getSiteMeta } from "@/lib/data";
+import { monthLabel } from "@/lib/metrics";
+import { fontSize, themeKey } from "../../styles";
 
-// ── Per-theme page ───────────────────────────────────────────────────────────
-// The deeper "what is this and why" for one theme: a full-size chart, a plain-
-// language story anchored to the events, and a few real posts. Reached by
-// clicking a strip on the homepage atlas. Each theme page also shows its own
-// keyword set with per-keyword precision, so a reader can see exactly which
-// validated terms define the theme and how clean each one tested.
+// ── Theme page ───────────────────────────────────────────────────────────────
+// One theme: what it counts, its line, how much of the subject the words
+// catch, the story, which communities the posts come from, and the words.
+// No posts are listed. A post a keyword matched is not one anybody has read,
+// and this page once linked some that should never have been shown.
 
-const MONTH_NAMES = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
-
-function fmtMonthYear(dateStr: string): string {
-  const d = new Date(dateStr + "T00:00:00Z");
-  return `${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-}
-
-function truncate(str: string, max: number): string {
-  return str.length > max ? str.slice(0, max).trimEnd() + "…" : str;
-}
-
-/**
- * Strip the Reddit markdown that rides along in a raw title or selftext
- * excerpt: backslash-escaped punctuation (sometimes escaped twice), bold and
- * underline markers, and a lone `*` wrapped around a word for emphasis. Pure
- * and deliberately conservative — it removes markup, never rewrites words, and
- * leaves anything ambiguous (list bullets, unpaired stars) alone.
- */
-function clean(text: string): string {
-  return text
-    .replace(/\\{1,2}([^A-Za-z0-9\s])/g, "$1")
-    .replace(/\*\*|__/g, "")
-    .replace(/(^|[\s("'])\*(\S(?:[^*]*\S)?)\*(?=[\s.,!?;:)"']|$)/g, "$1$2")
-    // Reddit blockquote markers ("> quoted line", sometimes HTML-escaped).
-    .replace(/(^|\s)(?:&gt;|>)\s?/g, "$1")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-}
-
-type SampleWithTerm = SamplePost & { matchedTerm: string };
-
-/**
- * Pick example posts across the theme's keywords — one per keyword first (for
- * vocabulary diversity), then filling with more. Each carries the keyword that
- * matched it; the page highlights that keyword in the post title or in a body
- * excerpt, so every example visibly shows why it was tagged. The export
- * already restricts these to post-sourced matches (keyword in the post, not a
- * comment), so an excerpt or a title hit is always available.
- */
-function pickSamplePosts(
-  keywords: CategoryDetail["keywords"],
-  limit: number,
-): SampleWithTerm[] {
-  const out: SampleWithTerm[] = [];
-  const seen = new Set<string>();
-  for (const kw of keywords) {
-    if (out.length >= limit) break;
-    const free = kw.sample_posts.find((sp) => !seen.has(sp.id));
-    if (free) {
-      out.push({ ...free, matchedTerm: kw.term });
-      seen.add(free.id);
-    }
-  }
-  if (out.length < limit) {
-    for (const kw of keywords) {
-      for (const sp of kw.sample_posts) {
-        if (out.length >= limit) break;
-        if (!seen.has(sp.id)) {
-          out.push({ ...sp, matchedTerm: kw.term });
-          seen.add(sp.id);
-        }
-      }
-      if (out.length >= limit) break;
-    }
-  }
-  return out;
-}
-
-/**
- * Index of the first whole-word, case-insensitive occurrence of `term` in
- * `text`, or -1. Mirrors the tagger (src/keyword_matching.py wraps each term
- * in \b…\b), so "relapse" is not found inside "relapsed" — a plain substring
- * search would highlight a title word that is not what the tagger matched.
- */
-function findTerm(text: string, term: string): number {
-  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const m = new RegExp(`\\b${escaped}\\b`, "i").exec(text);
-  return m ? m.index : -1;
-}
-
-/** Wrap the first whole-word occurrence of `term` in `text` in the theme colour. */
-function highlight(
-  text: string,
-  term: string,
-  color: string,
-): React.ReactNode {
-  const i = findTerm(text, term);
-  if (i < 0) return text;
+function ShareList({ label, list }: { label: string; list: SubredditEntry[] }) {
   return (
-    <>
-      {text.slice(0, i)}
-      <span style={{ color, fontWeight: 600 }}>
-        {text.slice(i, i + term.length)}
-      </span>
-      {text.slice(i + term.length)}
-    </>
+    <p style={{ fontSize: fontSize.base, lineHeight: 1.7, color: "#9AA7B8", marginTop: 8 }}>
+      {label}:{" "}
+      {list.slice(0, 4).map((s, i) => (
+        <span key={s.name}>
+          {i > 0 && ", "}
+          <Link
+            href={`/communities/${s.name}`}
+            className="underline underline-offset-2 hover:text-[#F8FAFC]"
+            style={{ color: "#C8D0DC" }}
+          >
+            r/{s.name}
+          </Link>{" "}
+          {Math.round(s.pct)}%
+        </span>
+      ))}
+      .
+    </p>
   );
 }
+
+const h2: React.CSSProperties = {
+  fontSize: fontSize.md,
+  fontWeight: 600,
+  color: "#F1F4F8",
+};
 
 // Unknown slugs get the real 404 page at build time instead of an on-demand
 // render that came back blank without JavaScript (2026-10-24 site audit).
@@ -137,10 +65,7 @@ export async function generateMetadata({
   const { id } = await params;
   const theme = THEMES.find((t) => t.id === id);
   if (!theme) return { title: "Theme not found" };
-  // Tagline plus a fixed context clause — never the story paragraph, which
-  // truncates mid-sentence in search results and social cards. The clause
-  // adds the "Reddit" / "charted over time" keywords a bare tagline lacks.
-  const description = `${theme.tagline}, tracked across AI-companion Reddit communities and charted month by month.`;
+  const description = `${theme.label}: ${theme.definition}. How often it comes up in Reddit's AI-companion communities, month by month.`;
   return {
     title: theme.label,
     description,
@@ -165,9 +90,6 @@ export async function generateMetadata({
   };
 }
 
-// Section label comes from the shared styles module.
-const SECTION_LABEL = sectionEyebrow;
-
 export default async function ThemePage({
   params,
 }: {
@@ -179,355 +101,172 @@ export default async function ThemePage({
 
   const series = loadThemeData()[id] ?? [];
   const details: CategoryDetail | undefined = loadKeywordDetails()[id];
-  const samples = details ? pickSamplePosts(details.keywords, 12) : [];
-  const topSubs = details ? details.subreddits.slice(0, 5) : [];
+  const last = getSiteMeta().last_complete_month;
+  const { about, caught, subject, more } = theme.recall;
 
   return (
     <ThemeBackdrop>
-      {/* Back to the atlas */}
       <Link
-        href="/"
-        className="text-sm transition-colors"
-        style={{ color: "#9AA7B8" }}
+        href="/#themes"
+        className="inline-flex items-center min-h-11 md:min-h-0 text-sm transition-colors text-[#9AA7B8] hover:text-[#F8FAFC]"
       >
-        &larr; All themes
+        &larr; All six themes
       </Link>
 
-      {/* Header */}
-      <div className="mt-4">
-        <h1
-          className="font-display font-semibold flex items-center gap-2.5"
-          style={{ fontSize: fontSize.xxxl, color: theme.color }}
-        >
-          {theme.label}
-        </h1>
-        <p style={{ fontSize: fontSize.base, color: "#9AA7B8", marginTop: 6 }}>
-          {theme.tagline}
-        </p>
-      </div>
+      <h1
+        className="font-display font-semibold mt-3"
+        style={{ fontSize: fontSize.xxxl, lineHeight: 1.2, color: theme.color }}
+      >
+        {theme.label}
+      </h1>
+      <p style={{ fontSize: fontSize.md, color: "#C8D0DC", marginTop: 6 }}>
+        {theme.definition.charAt(0).toUpperCase() + theme.definition.slice(1)}
+      </p>
 
       {/* The chart — breaks out wider than the text column on desktop */}
       <div
-        className="mt-5 rounded-xl theme-chart-breakout"
-        style={{
-          backgroundColor: "#1A1D27",
-          border: "1px solid #2A2D3A",
-          borderTop: `2px solid ${theme.color}`,
-          padding: "18px 20px 16px",
-        }}
+        className="mt-5 rounded-xl theme-chart-breakout px-3 py-4 sm:px-5"
+        style={{ backgroundColor: "#15171E", border: "1px solid #2A2D3A" }}
       >
-        <ThemeChart series={series} color={theme.color} />
+        <ThemeChart series={series} color={theme.color} label={theme.label} />
       </div>
 
-      {/* The story */}
       <p
-        style={{
-          fontSize: fontSize.md,
-          lineHeight: 1.7,
-          color: "#C8D0DC",
-          marginTop: 18,
-        }}
+        className="text-[14px]"
+        style={{ lineHeight: 1.65, color: "#9AA7B8", marginTop: 16 }}
       >
-        {theme.story}
+        Claude, an AI model, read 600 posts drawn at random. It found {about}{" "}
+        about {subject}, and the keywords had caught {caught} of those {about}.
+        {more && <> {more}</>}
       </p>
 
-      {/* Most active communities — one quiet line */}
-      {topSubs.length > 0 && (
-        <p style={{ fontSize: fontSize.base, color: "#9AA7B8", marginTop: 16 }}>
-          Most of this theme&apos;s posts come from a few communities &mdash;{" "}
-          {topSubs.map((s, i) => (
-            <span key={s.name}>
-              {i > 0 && ", "}
-              <Link
-                href={`/communities/${s.name}`}
-                className="underline underline-offset-2"
-                style={{ color: "#C8D0DC" }}
-              >
-                r/{s.name}
-              </Link>
-              <span style={{ color: "#7E8B9E" }}> {s.pct}%</span>
-            </span>
-          ))}
-          {" "}&mdash; so this line is a close reading of those rooms, not an
-          even sweep across Reddit.
-        </p>
+      <div style={{ marginTop: 24 }}>
+        {theme.story.map((p, i) => (
+          <p
+            key={i}
+            style={{ fontSize: fontSize.md, lineHeight: 1.7, color: "#C8D0DC", marginTop: i ? 16 : 0 }}
+          >
+            {p}
+          </p>
+        ))}
+      </div>
+
+      {theme.id === "addiction" && (
+        <div style={{ marginTop: 20 }}>
+          <HelpLine where="In r/ChatbotAddiction and r/Character_AI_Recovery" />
+        </div>
       )}
 
-      {/* The keywords that define this theme */}
+      {details && details.subreddits.length > 0 && (
+        <section style={{ marginTop: 32 }}>
+          <h2 style={h2}>Where these posts come from</h2>
+          <ShareList label="Since the line began" list={details.subreddits} />
+          {details.subreddits_12m && (
+            <ShareList
+              label={`In the 12 months to ${monthLabel(last)}`}
+              list={details.subreddits_12m}
+            />
+          )}
+        </section>
+      )}
+
       {details && details.keywords.length > 0 && (
-        <div style={{ marginTop: 30 }}>
-          <div style={SECTION_LABEL}>The keywords</div>
-          <p
-            style={{
-              fontSize: fontSize.sm,
-              color: "#7E8B9E",
-              marginTop: 6,
-              lineHeight: 1.6,
-            }}
-          >
-            This theme is defined by these {details.keywords.length}{" "}
-            validated keywords &mdash; a post counts when its text matches one
-            of them, with no AI classifier. The percentage is the share of a
-            keyword&apos;s matches that were on-theme when hand-checked.
+        <section style={{ marginTop: 32 }}>
+          <h2 style={h2}>The {details.keywords.length} keywords</h2>
+          <p style={{ fontSize: fontSize.base, lineHeight: 1.65, color: "#9AA7B8", marginTop: 8 }}>
+            A post counts when its title or text contains one of these. The
+            percentage is the share of a keyword&rsquo;s matches that were about
+            the theme, in a sample of up to 100 posts read by Claude against
+            written definitions.{" "}
+            {details.keywords.some((k) => k.drifting) && (
+              <>
+                <span style={{ color: "#D4A862" }}>Drifting</span> means it
+                fell below 60% in a recent monthly re-check. It keeps counting
+                until the next full revision of the list.{" "}
+              </>
+            )}
+            {details.keywords.some((k) => k.status === "low-volume") && (
+              <>
+                <em>Few matches</em> means too few to score well.{" "}
+              </>
+            )}
+            {details.keywords.some((k) => k.status === "researcher-accepted") && (
+              <>
+                <em>Kept anyway</em> means it scored between 60% and 80% and I
+                decided to keep it.{" "}
+              </>
+            )}
+            {details.keywords.some((k) => k.status === "audit-gate-fail") && (
+              <>
+                <em>Disputed</em> means a second reading disagreed with the
+                first.{" "}
+              </>
+            )}
+            <a href="/about#verification" className="underline underline-offset-2 hover:text-[#F8FAFC]" style={{ color: "#C8D0DC" }}>
+              How to read the lines
+            </a>
           </p>
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 6,
-              marginTop: 12,
-            }}
-          >
+          <ul style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 14, padding: 0, listStyleType: "none" }}>
             {[...details.keywords]
               .sort((a, b) => b.hits - a.hits)
               .map((kw) => (
-                <span
+                <li
                   key={kw.term}
+                  className="text-[14px] md:text-[13px]"
                   style={{
                     display: "inline-flex",
+                    flexWrap: "wrap",
                     alignItems: "baseline",
-                    gap: 6,
-                    backgroundColor: "#1A1D27",
+                    gap: "0 6px",
+                    backgroundColor: "#15171E",
                     border: "1px solid #2A2D3A",
                     borderRadius: 6,
                     padding: "3px 9px",
-                    fontSize: fontSize.sm,
                   }}
                 >
                   <span style={{ color: "#C8D0DC" }}>{kw.term}</span>
                   {kw.precision != null && (
-                    <span
-                      title="Share of matches on-theme at the keyword's last full validation"
-                      style={{ color: "#7E8B9E" }}
-                    >
-                      {Math.round(kw.precision)}%
-                      {/* Name the source when a second, lower figure follows,
-                          so the two percentages don't read as a contradiction. */}
-                      {kw.drifting && kw.drift_precision != null && " at validation"}
-                    </span>
+                    <span style={{ color: "#8A93A3" }}>{Math.round(kw.precision)}%</span>
                   )}
                   {kw.status && (
-                    <span
-                      style={{
-                        color: "#8A93A3",
-                        fontStyle: "italic",
-                        fontSize: fontSize.xs,
-                      }}
-                    >
+                    <span style={{ color: "#8A93A3", fontStyle: "italic" }}>
                       {kw.status === "audit-gate-fail"
-                        ? "· contested"
+                        ? "disputed"
                         : kw.status === "researcher-accepted"
-                        ? "· judgment call"
-                        : "· low volume"}
+                        ? "kept anyway"
+                        : "few matches"}
                     </span>
                   )}
                   {kw.drifting && kw.drift_precision != null && (
-                    <span
-                      title={`Monthly re-check${kw.drift_date ? ` (${kw.drift_date})` : ""}: ${Math.round(kw.drift_precision)}% of ${kw.drift_n ?? "sampled"} recent matches on-theme`}
-                      style={{
-                        color: "#D4A862",
-                        fontStyle: "italic",
-                        fontSize: fontSize.xs,
-                      }}
-                    >
-                      · drifting &mdash; {Math.round(kw.drift_precision)}% on re-check
+                    <span style={{ color: "#D4A862" }}>
+                      drifting, {Math.round(kw.drift_precision)}% on re-check
                     </span>
                   )}
-                </span>
-              ))}
-          </div>
-          {details.keywords.some((kw) => kw.status) && (
-            <p
-              style={{
-                fontSize: fontSize.xs,
-                color: "#7E8B9E",
-                marginTop: 10,
-                lineHeight: 1.6,
-              }}
-            >
-              A few keywords carry a note.{" "}
-              <em style={{ color: "#9AA7B8" }}>contested</em>{" "}
-              &mdash; an independent re-read didn&apos;t consistently agree its
-              matches were on-theme, so its precision is less settled than the
-              figure suggests.{" "}
-              <em style={{ color: "#9AA7B8" }}>judgment call</em>{" "}
-              &mdash; kept despite a score below the usual bar because its
-              false matches are few and predictable.{" "}
-              <em style={{ color: "#9AA7B8" }}>low volume</em>{" "}
-              &mdash; too few matches to score precisely.
-            </p>
-          )}
-          <p
-            style={{
-              fontSize: fontSize.xs,
-              color: "#7E8B9E",
-              marginTop: 10,
-              lineHeight: 1.6,
-            }}
-          >
-            Precision figures come from each keyword&apos;s last full
-            validation (all completed by May 2026). A monthly re-check re-reads a sample of
-            each keyword&apos;s recent matches; where the latest re-check read
-            at least 15 matches and fell below 60%, the keyword is marked{" "}
-            <em style={{ color: "#D4A862" }}>drifting</em> with that figure,
-            and its validation number is known to run high. A drifted keyword
-            stays in the count until the next keyword-set revision, so the
-            line is never re-cut quietly mid-version.
-          </p>
-          <p
-            style={{
-              fontSize: fontSize.xs,
-              color: "#7E8B9E",
-              marginTop: 12,
-              lineHeight: 1.6,
-            }}
-          >
-            These keywords are precision-first: when one matches, the post is
-            usually on-theme &mdash; but they also miss a lot. A hand-coded
-            audit found keyword matching catches only a minority of genuinely
-            on-theme posts &mdash; a few percent to about a third, depending on
-            the theme. Read the line as a floor, not a full count.{" "}
-            <a
-              href="/about#verification"
-              style={{ color: "#9AA7B8", textDecoration: "underline" }}
-            >
-              How this is measured &rarr;
-            </a>
-          </p>
-        </div>
-      )}
-
-      {/* Example posts: only what the export carries (see SAMPLE_LIMIT) */}
-      {samples.length > 0 && (
-      <div style={{ marginTop: 30 }}>
-        <div style={SECTION_LABEL}>Matched posts</div>
-        <p
-          style={{
-            fontSize: fontSize.sm,
-            color: "#7E8B9E",
-            marginTop: 6,
-            lineHeight: 1.6,
-          }}
-        >
-          A sample of real posts a keyword matched, with the matched term
-          highlighted.
-        </p>
-        {samples.length > 0 ? (
-          <ul
-            style={{
-              marginTop: 6,
-              listStyleType: "none",
-              padding: 0,
-            }}
-          >
-            {samples.map((sp, i) => {
-              const displayTitle = truncate(clean(sp.title), 120);
-              const displayExcerpt = sp.excerpt ? clean(sp.excerpt) : null;
-              // Test the *truncated* title — if truncation dropped the matched
-              // term, fall through to the excerpt so the post still shows its
-              // highlighted keyword rather than rendering with none.
-              const inTitle = findTerm(displayTitle, sp.matchedTerm) >= 0;
-              return (
-                <li
-                  key={sp.id}
-                  style={{
-                    padding: "12px 0",
-                    borderTop: i > 0 ? "1px solid #1E293B" : undefined,
-                  }}
-                >
-                  <a
-                    href={`https://www.reddit.com/comments/${sp.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:underline underline-offset-2 transition-colors"
-                    style={{ fontSize: fontSize.base, color: "#C8D0DC" }}
-                  >
-                    {inTitle
-                      ? highlight(displayTitle, sp.matchedTerm, theme.color)
-                      : displayTitle}
-                  </a>
-                  {!inTitle && displayExcerpt && (
-                    <div
-                      style={{
-                        fontSize: fontSize.sm,
-                        lineHeight: 1.55,
-                        color: "#9AA7B8",
-                        marginTop: 5,
-                        borderLeft: "2px solid #2A2D3A",
-                        paddingLeft: 10,
-                      }}
-                    >
-                      {highlight(displayExcerpt, sp.matchedTerm, theme.color)}
-                    </div>
-                  )}
-                  <div
-                    style={{ fontSize: fontSize.micro, color: "#7E8B9E", marginTop: 5 }}
-                  >
-                    r/{sp.subreddit} &middot; {fmtMonthYear(sp.date)}
-                  </div>
                 </li>
-              );
-            })}
+              ))}
           </ul>
-        ) : (
-          <p style={{ fontSize: fontSize.base, color: "#7E8B9E", marginTop: 6 }}>
-            No example posts available yet.
-          </p>
-        )}
-        <p
-          style={{
-            fontSize: fontSize.xs,
-            color: "#7E8B9E",
-            marginTop: 14,
-            lineHeight: 1.6,
-          }}
-        >
-          Snippets are shortened and usernames aren&apos;t shown; each link
-          opens the original public Reddit post. If one of these posts is
-          yours and you&apos;d rather it weren&apos;t here,{" "}
-          <a
-            href="https://x.com/hopes_revenge"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "#9AA7B8", textDecoration: "underline" }}
-          >
-            message me
-          </a>{" "}
-          and it comes down.{" "}
-          <a
-            href="/about#verification"
-            style={{ color: "#9AA7B8", textDecoration: "underline" }}
-          >
-            How this is measured &rarr;
-          </a>
-        </p>
-      </div>
+        </section>
       )}
 
       {/* Other themes */}
       <nav
         aria-label="Other themes"
         style={{
-          marginTop: 36,
-          paddingTop: 18,
+          marginTop: 40,
+          paddingTop: 12,
           borderTop: "1px solid #1E293B",
           display: "flex",
           flexWrap: "wrap",
-          gap: "10px 18px",
+          gap: "0 18px",
         }}
       >
         {THEMES.map((t) =>
           t.id === id ? (
             <span
               key={t.id}
-              style={{
-                fontSize: fontSize.base,
-                fontWeight: 600,
-                color: t.color,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-              }}
+              aria-current="page"
+              className="inline-flex items-center gap-1.5 min-h-11 md:min-h-7 text-sm"
+              style={{ fontWeight: 600, color: t.color }}
             >
               <span aria-hidden style={themeKey(t.color)} />
               {t.label}
@@ -536,15 +275,7 @@ export default async function ThemePage({
             <Link
               key={t.id}
               href={`/theme/${t.id}`}
-              className="transition-opacity hover:opacity-100"
-              style={{
-                fontSize: fontSize.base,
-                color: "#9AA7B8",
-                opacity: 0.85,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-              }}
+              className="inline-flex items-center gap-1.5 min-h-11 md:min-h-7 text-sm text-[#9AA7B8] hover:text-[#F8FAFC]"
             >
               <span aria-hidden style={themeKey(t.color)} />
               {t.label}

@@ -127,6 +127,7 @@ function MetricChart({
                 tickLine={false}
                 axisLine={false}
                 width={50}
+                tickCount={3}
                 tickFormatter={(v) =>
                   v >= 1_000_000
                     ? `${Number((v / 1_000_000).toFixed(1))}M`
@@ -182,12 +183,15 @@ function MetricChart({
 export default function Charts({
   data,
   postsPerDay,
+  avgComments,
   subscribersAsOf,
 }: {
   /** Monthly series + latest-known card values, aggregated at build time. */
   data: CommunityChartData | null;
   /** Mean posts per day over the last 7 complete days, derived at build time. */
   postsPerDay: number | null;
+  /** Comments per post over the last 28 measured days. */
+  avgComments: number | null;
   subscribersAsOf: string | null;
 }) {
   if (!data) {
@@ -209,44 +213,40 @@ export default function Charts({
           )}
         </div>
         <div>
-          <div className="text-2xl font-semibold tabular-nums text-[#F8FAFC]">{fmt(data.contributors)}</div>
-          <div className="text-xs text-[#9AA7B8] mt-0.5">Contributors / week</div>
+          <div className="text-2xl font-semibold tabular-nums text-[#F8FAFC]">{fmt(data.posters)}</div>
+          <div className="text-xs text-[#9AA7B8] mt-0.5">People posting, last week</div>
         </div>
         <div>
           <div className="text-2xl font-semibold tabular-nums text-[#F8FAFC]">{fmt(postsPerDay, 1)}</div>
-          <div className="text-xs text-[#9AA7B8] mt-0.5">Posts / day (7-day avg)</div>
+          <div className="text-xs text-[#9AA7B8] mt-0.5">Posts a day</div>
         </div>
         <div>
-          <div className="text-2xl font-semibold tabular-nums text-[#F8FAFC]">{fmt(data.avgComments, 1)}</div>
-          <div className="text-xs text-[#9AA7B8] mt-0.5">Avg comments / post</div>
+          <div className="text-2xl font-semibold tabular-nums text-[#F8FAFC]">{fmt(avgComments, 1)}</div>
+          <div className="text-xs text-[#9AA7B8] mt-0.5">Comments per post</div>
         </div>
       </div>
 
       <div className="mt-10">
         <p className="text-xs text-[#7E8B9E] mb-6">
-          Monthly averages across the collected history — the current figures
-          are in the cards above.
+          Monthly averages. The current figures are in the cards above.
         </p>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <MetricChart
-            monthly={data.contributorsMonthly}
-            label="Contributors / week"
+            monthly={data.postersMonthly}
+            label="People posting per week"
             dataEndMonth={dataEndMonth}
-            color="#e8692a"
           />
           <MetricChart
             monthly={data.commentsMonthly}
-            label="Avg comments per post"
+            label="Comments per post"
             dataEndMonth={dataEndMonth}
-            color="#8b5cf6"
             decimals={1}
             markLiveListing
           />
           <MetricChart
             monthly={data.scoreMonthly}
-            label="Avg score per post"
+            label="Score per post"
             dataEndMonth={dataEndMonth}
-            color="#10b981"
             markLiveListing
           />
         </div>

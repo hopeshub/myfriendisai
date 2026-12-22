@@ -6,16 +6,6 @@
   --muted: #9AA7B8;
   --border: #2A2D3A;
   --card: #1A1D27;
-  /* Section label size (styles.ts `sectionEyebrow`): 12px on desktop,
-     raised to the 14px mobile floor below. A variable, so the inline style
-     object works unchanged in every server component that spreads it. */
-  --eyebrow-size: 12px;
-}
-
-@media (max-width: 768px) {
-  :root {
-    --eyebrow-size: 14px;
-  }
 }
 
 @theme inline {
@@ -40,7 +30,7 @@ body {
   stroke: #2A2D3A;
 }
 
-.recharts-text {
+.recharts-cartesian-axis-tick-value {
   fill: #7E8B9E;
   font-size: 12px;
 }
@@ -76,33 +66,6 @@ a:focus-visible {
 @media (max-width: 768px) {
   html, body {
     overflow-x: hidden;
-  }
-}
-
-/* Theme Health snapshot grid: single column on mobile, 2-col on tablet+.
-   Prevents long values like "r/ChatGPTcomplaints (61%)" from wrapping
-   awkwardly on iPhone-sized viewports. */
-.theme-health-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 640px) {
-  .theme-health-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Verification example cards: header metadata stacks below the verdict pill
-   on small viewports so theme/keyword/sub don't collide on one row. */
-.verification-card-header {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-}
-@media (min-width: 640px) {
-  .verification-card-header {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 0;
   }
 }
 

@@ -1,53 +1,47 @@
 // ── Activity sparkline ───────────────────────────────────────────────────────
-// A tiny inline trend line for the Communities table — one community's monthly
-// post volume, normalized to its own min/max so the shape stays readable
-// whatever the community's size. Direction-only: read the shape, not the
-// height. Plain SVG, not Recharts — the table renders one per live community,
-// so it must stay light.
-//
-// The series starts at the community's first active month: the zeros before a
-// community was founded would otherwise draw a long flat line and a cliff.
+// A tiny inline trend line for the Communities table: one community's monthly
+// post volume. Every row covers the same months, so a peak in one row lines up
+// with the same month in the next, and a community founded later simply starts
+// further right. Height starts at zero and is scaled to that community's own
+// busiest month. Plain SVG, not Recharts: the table renders one per community.
 
 import { fromFirstActiveMonth } from "@/lib/metrics";
 
 // Below this monthly peak a community has too little volume for its shape to
-// mean anything — normalizing would turn an eight-posts-ever community into a
-// dramatic "boom". These sparklines render faint, so they read as negligible
-// rather than as a real trend.
+// mean anything, so its line renders faint.
 const LOW_VOLUME_PEAK = 10;
 
 export default function Sparkline({
   values,
-  width = 76,
-  height = 22,
+  width = 96,
+  height = 24,
 }: {
+  /** Posts per month on the shared month axis, zeros before the first post. */
   values: number[];
   width?: number;
   height?: number;
 }) {
-  const clean = fromFirstActiveMonth(values ?? []).filter(
-    (v): v is number => v != null && Number.isFinite(v),
-  );
-  const peak = clean.length ? Math.max(...clean) : 0;
-  if (clean.length < 2 || peak === 0) {
+  const months = values ?? [];
+  const active = fromFirstActiveMonth(months);
+  const peak = Math.max(0, ...months);
+  const drawn = active
+    .map((v, i) => ({ v, i }))
+    .filter((p): p is { v: number; i: number } => p.v != null && Number.isFinite(p.v));
+
+  if (drawn.length < 2 || peak === 0) {
     return (
-      <span aria-hidden style={{ color: "#3F4654", fontSize: 12 }}>
+      <span aria-hidden style={{ color: "#7E8B9E", fontSize: 12 }}>
         —
       </span>
     );
   }
 
   const lowVolume = peak < LOW_VOLUME_PEAK;
-  const min = Math.min(...clean);
-  const range = peak - min || 1;
-  const n = clean.length;
   const pad = 1.5;
-  const x = (i: number) => pad + (i / (n - 1)) * (width - pad * 2);
-  const y = (v: number) =>
-    height - pad - ((v - min) / range) * (height - pad * 2);
-  const points = clean
-    .map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`)
-    .join(" ");
+  const x = (i: number) =>
+    pad + (i / (months.length - 1)) * (width - pad * 2);
+  const y = (v: number) => height - pad - (v / peak) * (height - pad * 2);
+  const last = drawn[drawn.length - 1];
 
   return (
     <svg
@@ -57,8 +51,18 @@ export default function Sparkline({
       aria-hidden
       style={{ display: "block", overflow: "visible" }}
     >
+      <line
+        x1={pad}
+        x2={width - pad}
+        y1={height - pad}
+        y2={height - pad}
+        stroke="#2A2D3A"
+        strokeWidth={1}
+      />
       <polyline
-        points={points}
+        points={drawn
+          .map((p) => `${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`)
+          .join(" ")}
         fill="none"
         stroke="#7C9CD0"
         strokeOpacity={lowVolume ? 0.3 : 1}
@@ -67,7 +71,7 @@ export default function Sparkline({
         strokeLinecap="round"
       />
       {!lowVolume && (
-        <circle cx={x(n - 1)} cy={y(clean[n - 1])} r={1.7} fill="#7C9CD0" />
+        <circle cx={x(last.i)} cy={y(last.v)} r={1.7} fill="#7C9CD0" />
       )}
     </svg>
   );

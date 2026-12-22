@@ -6,7 +6,7 @@ assumes no access to the live site, the repository, or any other document.*
 
 **Project:** My Friend Is AI — <https://myfriendisai.com>
 **Code and validation records:** <https://github.com/hopeshub/myfriendisai>
-**Document version:** 1.2 · 2026-09-08, revised 2026-11-20
+**Document version:** 1.3 · 2026-12-21 (who read the samples, corrected; recall re-audit added)
 **Instrument version:** keyword set v8 (92 keywords, locked)
 
 ---
@@ -103,7 +103,7 @@ appear to mean.
 One name on the list looks out of place and is deliberate: **r/ChatGPTcomplaints**
 is tracked as a companion community because of what its members write, not what
 it is called. It was the organizing hub for the #Keep4o protests when OpenAI
-retired GPT-4o, and a large share of its posts read as rupture-grief for a model
+retired GPT-4o, and some of its posts read as rupture-grief for a model
 people had built a relationship with.
 
 ### 2.3 Exclusions from theme measurement
@@ -215,12 +215,18 @@ years, COVID-era growth, and the ChatGPT precondition era. As of late
 chart line still begins only where its vocabulary becomes measurable.
 
 **Communities added after launch were backfilled, not forward-only.** Each
-addition was pulled back to the community's own start at the time it was added
-and its whole history keyword-tagged in the same pass — r/ILoveMyReplika to
-2022-10, r/NectarAI to 2023-05, r/aipartners to 2025-12, r/MyBoyfriendIsAI_Open
-to 2025-08, r/ReplikaLovers from its creation on 2026-04-19, and all nine
-ambient-tier communities across 2022–2025. So there is no step artifact at the
-date each community joined. What backfilling does instead is change the
+addition was collected back to its first available post when it was added, and
+its whole history keyword-tagged in the same pass — r/NectarAI to 2023-05,
+r/MyBoyfriendIsAI_Open to 2025-08, and all nine ambient-tier communities added
+in May 2026 across 2022–2025. **Three of the five companion communities added
+in May 2026 are the exception.** r/aipartners, r/ReplikaLovers and
+r/ILoveMyReplika were first pulled with a 500-post limit, so their earliest
+posts are missing. In this record r/aipartners begins on 2025-12-29; it may be
+older on Reddit. The archive has been down since 2026-12-17, so they cannot be filled in now. The
+likely effect on the theme rates is small, but it has not been measured.
+
+Apart from those three, no community starts at
+the date it was added. What backfilling does instead is change the
 composition of every earlier month; §6.5 gives the size of that effect.
 
 ### 2.8 Which posts count
@@ -293,7 +299,9 @@ series therefore do not sum to anything meaningful.
 
 ### 3.3 No language model in any published number
 
-Every published figure is a deterministic, manually-validated keyword count.
+Every charted figure is a deterministic count of posts containing a validated
+keyword. No language model takes part in the counting. One did take part in
+choosing the keywords: §4.1 says who read what.
 
 This is a deliberate trade. A language model would classify more flexibly, but
 it introduces model drift, hidden judgment calls, version dependency, and
@@ -305,8 +313,8 @@ because a model was retrained.
 The gain forgone was measured, not assumed: an LLM re-check layer over each
 keyword match was built and evaluated in May 2026. It raised precision from
 roughly 80% to 88% and did nothing at all for the posts the keywords never
-matched. It was dropped. The only LLM code retained in the project is the
-drift-check sampler (§8), which never touches a published number.
+matched. It was dropped. The only LLM code in the repository is the drift-check sampler
+(§8), which never touches a charted number.
 
 ---
 
@@ -326,6 +334,16 @@ if it is thematically about the theme, even without graphic or first-person
 detail. Per-theme definitions are recorded in the repository alongside the
 scoring sheets.
 
+**Who did the reading.** Claude, a language model made by Anthropic, read and
+classified the validation samples, working from those written definitions. The
+researcher set the definitions and thresholds and decided every keyword in the
+60–79% band. The same is true of the precision re-measurement (§4.4), both
+recall audits (§5), the therapy and addiction overlap reading (§11) and the
+monthly drift check (§8). The one sample the researcher coded is the 72-post
+check described in §4.4. Versions of this document before 1.3, and earlier
+versions of the site, described these readings as done by hand or by the
+researcher. That was wrong.
+
 ### 4.2 Thresholds
 
 | Relevance | Outcome |
@@ -333,7 +351,7 @@ scoring sheets.
 | ≥ 80% | **KEEP** |
 | 60–79% | **REVIEW** — researcher decides |
 | < 60% | **CUT** |
-| < 10 hits | **LOW VOLUME** — held out |
+| < 10 hits | **LOW VOLUME** — too few to score well; some are kept, marked "few matches" on the site |
 
 ### 4.3 The researcher-accepted band
 
@@ -356,8 +374,15 @@ Current researcher-accepted keywords: `we broke up` (romance),
 
 ### 4.4 Measured precision
 
-Per-theme topical precision, re-measured 2026-05-16 by full-census
-re-measurement plus a 72-post human gold anchor:
+Per-theme topical precision, re-measured 2026-05-16 by Claude: every matched
+post for therapy and consciousness, and samples of about 240 posts for each of
+the other four themes.
+
+As a check on the model, the researcher coded 72 therapy and consciousness
+posts without seeing its answers. Three could not be coded. On the other 69 the
+two agreed on 56 (81%). The researcher called 87% of them on-theme and the
+model 83%, so the model was, if anything, slightly strict. The other four
+themes have had no such check.
 
 | Theme | Post precision |
 |---|---|
@@ -388,16 +413,16 @@ the rebuild ships, the theme's precision and its volume will both move, and that
 will be a versioned change with a changelog entry.
 
 **How firm any one of these numbers is.** Each keyword-level validation figure
-underneath the table comes from a 100-post read by a single coder — the
-researcher. Treat any individual figure as roughly ±8 points. Posts the coder
+underneath the table comes from one read of up to 100 posts by a language
+model. Treat any individual figure as roughly ±8 points. Posts the coder
 could not decide were dropped from the denominator rather than counted against
 the keyword.
 
 **The drift check measures something else, and its numbers differ.** The monthly
-drift check (§8) re-samples recent matches and re-classifies them with a
-language-model classifier. It exists to answer "has this keyword's meaning
+drift check (§8) re-samples matches and classifies them again, under written
+conventions that have changed over time. It exists to answer "has this keyword's meaning
 moved?", so it is read as change across cycles; it is robust to a constant
-classifier bias but is not calibrated against the human coding above. Its
+classifier bias but is not calibrated against the researcher's check above. Its
 current per-theme post-level values ship in `theme_health.json` with the rest of
 the aggregate exports (audit dated 2026-08-27):
 
@@ -415,7 +440,8 @@ directions and by as much as 13 points: addiction and sex/ERP read about 12–13
 points *lower* on the drift instrument, rupture about 8 points *higher*, romance
 and consciousness within 3. The two instruments have not been reconciled against
 each other. Which to use: for "what share of the posts on this line belong to
-the theme?", use the census table — it rests on human coding. For "is this
+the theme?", use the census table, whose therapy and consciousness figures were
+checked against the researcher's own coding. For "is this
 keyword still measuring what it used to?", use the drift series, and read the
 movement rather than the level.
 
@@ -432,7 +458,7 @@ Precision was bought with recall, and the price was measured.
 
 **Method.** A stratified random sample of 400 posts from T1–T3 (200 random
 across all communities, 40 each from five theme-rich communities) was
-hand-classified for all six themes under the topical reading. Recall =
+classified by Claude for all six themes under the topical reading. Recall =
 (classified-YES ∩ keyword-tagged) / classified-YES.
 
 **Result (2026-05-13):**
@@ -453,7 +479,7 @@ point estimates with that uncertainty.
 categories:
 
 1. **Image or title-only posts** — the title in a companion community
-   establishes the theme for a human reader, but the body is empty or removed,
+   establishes the theme for a reader, but the body is empty or removed,
    so there is nothing to match.
 2. **Naturalistic everyday language** — "she said something cute today", a
    five-year relationship update. The romance keyword set requires explicit
@@ -464,7 +490,7 @@ categories:
    compulsion via context, not vocabulary.
 
 In r/MyBoyfriendIsAI — a community literally about AI boyfriends — the keyword
-set tags roughly 5% of posts as romance where a human reader classifies ~95%.
+set tags roughly 5% of posts as romance where the reading classified ~95%.
 That gap *is* the precision-first trade-off, quantified.
 
 **What follows for reading the chart:**
@@ -475,13 +501,31 @@ That gap *is* the precision-first trade-off, quantified.
   tagged posts reflects a real spike in clearly-worded posts, but the amount of
   matchable text in the corpus has itself risen over the years, which bears on
   long climbs rather than on spikes.
-- **Within-theme comparison across time works** — same keyword set, same
-  precision standard, applied across years — again subject to §9.3.
+- **Within-theme comparison across time works, except for sex/ERP** — same
+  keyword set, same precision standard, applied across years, subject to §9.3.
+  Sex/ERP recall fell (below), so its later years read lower than they should.
 - **Cross-theme height comparison does not work.** Themes with distinctive
   vocabulary read higher than themes written in ordinary language, whatever the
   truth beneath. This bias runs in one direction and cannot be corrected for.
 
-The recall audit is scheduled for re-run around 2026-11.
+**Re-run in November 2026, by year.** Claude classified 600 more measurable
+posts, 150 from each year from 2023 to 2026, once each, without seeing their
+tags or dates:
+
+| Theme | Recall, all years | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|
+| addiction | 10/27 (37%) | 0/2 | 1/2 | 4/7 | 5/16 |
+| sexual_erp | 11/36 (31%) | 9/16 | 2/6 | 0/6 | 0/8 |
+| romance | 5/48 (10%) | 2/12 | 0/9 | 2/19 | 1/8 |
+| rupture | 6/60 (10%) | 1/19 | 1/10 | 1/9 | 3/22 |
+| therapy | 1/22 (5%) | 1/4 | 0/3 | 0/6 | 0/9 |
+| consciousness | 1/7 | 0/1 | – | 0/2 | 1/4 |
+
+The floor stands. **Recall for sex/ERP fell**: 9 of 16 in 2023 against 0 of 14
+in 2025–26 (Fisher exact p ≈ 0.001). Most of the 2023 posts come from the
+Replika crisis and use its vocabulary; later ones sit in other communities and
+use other words. So part of that line's long fall is the keyword list. For the
+other themes the samples are too small to show a change either way.
 
 ---
 
@@ -539,8 +583,10 @@ validated keyword.
 One count over one denominator. There is no smoothing step, because the monthly
 bucket is the smoothing. It is the same number the public dataset publishes as
 `rate_per_1k` and the same number the site's own sentences describe, so the
-chart, the dataset and the prose are one figure. The in-progress month is
-clipped, so the last point on every line is a complete month.
+chart, the dataset and the prose are one figure. Charts stop at the last
+complete month, and an earlier month with missing days is left out. A day is
+missing if no community has a post on it, or if an active community that averages
+20 or more posts a day has none. Months are checked this way from November 2026.
 
 **Before 2026-09-08 the chart plotted something else.** The old estimator took
 the mean, over the month's days, of a daily rate whose numerator and denominator
@@ -583,7 +629,7 @@ to analyse.
 
 The denominator is post-volume-weighted, not community-equal. One community —
 r/CharacterAI — was 70–90% of total post volume through most of 2023–2025 and
-roughly 40–65% in 2026, so it dominates the aggregate.
+roughly 35–65% in 2026, so it dominates the aggregate.
 This is a documented posture, not a bug: the alternative (weighting each
 community equally) gives every small community outsized influence and produces a
 line that swings on the arrival of a new sub.
@@ -669,8 +715,8 @@ until it spread into roleplay memes and stopped marking genuine belief;
 insult aimed at preachy AI. Every model release and content-policy change sends
 a fresh wave of vocabulary through these communities.
 
-So a **monthly per-keyword drift check** re-samples recent matches for each
-keyword and re-classifies them, tracking *relative* agreement over time. Relative
+So a **monthly per-keyword drift check** draws a new random sample of each
+keyword's matches, from the whole record, and classifies them again, tracking *relative* agreement over time. Relative
 agreement is the right statistic here because it is robust to a constant
 classifier bias — the check answers "has this keyword's meaning moved?", not
 "what is its absolute precision today?".
@@ -680,10 +726,10 @@ half is run manually. Results accumulate in a drift history file in the
 repository, and a per-theme health export (precision, concentration metrics,
 noisy-keyword flags) is regenerated on every collection run for audit.
 
-The drift check is the only component of the project that uses a language model,
-and it feeds no published number — it flags keywords for human review.
+The classification is done by a language model (Claude). It feeds no charted
+number: it flags keywords for the researcher to review.
 
-### 8.1 What the latest recorded cycle found (October 2026)
+### 8.1 What the latest recorded cycle found (November 2026)
 
 **How the cycles relate.** The September 2026 cycle was classified but not
 recorded. Its raters applied several edge-case rules more strictly than
@@ -890,10 +936,9 @@ post had more years in which to be deleted before the archive ever saw it. Part
 of it is a real change in how these communities post — more text, fewer
 screenshots.
 
-Either way, the instrument had more to read in 2026 than in 2022. **And whether
-recall is constant over time has never been tested.** The 2026-05-13 recall
-audit (§5) drew an all-time random sample with no period stratification, and the
-drift check (§8) measures precision drift only, not recall.
+Either way, the instrument had more to read in 2026 than in 2022. Whether recall
+is constant over time was first tested in November 2026 (§5). It fell for
+sex/ERP. For the other five themes the yearly samples are too small to say.
 
 What has been tested is how much the published shapes depend on it. Restricting
 the corpus to body-bearing posts — a test run against the wider pre-2026-09-08
@@ -910,7 +955,7 @@ everywhere; and romance's long climb is the weakest claim on the site.**
 
 ## 10. Provenance labels
 
-Every displayed metric is tagged with how it was obtained:
+Metrics fall into three kinds, by how they were obtained:
 
 - **Direct** — taken straight from the source response (subscribers,
   active users, post fields).
@@ -929,17 +974,16 @@ composite looks authoritative and is fragile.
 1. **It counts language, not people or feelings.** A rising addiction line means
    addiction-related language appears more often. It does not establish that
    more people are addicted, nor how they feel about it.
-2. **Every line is a floor.** Measured recall is 0–32% per theme (§5):
-   consciousness caught none of the eight posts a human classified as on-theme.
-   That is a small sample — its Wilson interval reaches about 32% — but the
-   point estimate is zero, not 3%. Magnitude is a clear undercount.
+2. **Every line is a floor.** Measured recall was 0–32% per theme in May 2026 and
+   5–37% in November (§5), on samples as small as seven posts for consciousness.
+   Magnitude is a clear undercount.
 3. **Theme heights are not comparable to each other.** Vocabularies catch
    unevenly, in one direction: blunt, deliberate vocabulary reads higher than
    ordinary language.
 4. **Therapy and addiction are one behaviour in two framings, and the
    instrument cannot measure the overlap.** Both track leaning on an AI to get
    through something hard, separated only by the writer's valence. Measured
-   co-tagging is only ~1.9% — but hand-reading 90 addiction-only posts found
+   co-tagging is only ~1.9% — but Claude's reading of 90 addiction-only posts found
    ~24% carried an unmatched help frame. The overlap is real and large; keyword
    co-occurrence cannot see it. **Do not read the gap between the two lines as a
    help-versus-problem balance.**
@@ -950,8 +994,7 @@ composite looks authoritative and is fragile.
 6. **Private and invite-only communities are unreachable** (§2.5).
 7. **The amount of matchable text is not constant over time** (§9.3). Posts
    carrying body text went from 20% of the measurable corpus in 2022 to 76% in
-   2026, and nothing in the validation programme has tested whether recall is
-   flat across that change. Restricted to body-bearing posts, five themes keep their charted
+   2026, and recall across that change has been tested only on small samples (§5). Restricted to body-bearing posts, five themes keep their charted
    direction; romance's climb since 2023 largely does not.
 8. **Posts whose text did not survive are not counted** (§2.8). A post the
    archive holds only as a title, because it was removed or deleted, is out of
@@ -973,7 +1016,7 @@ composite looks authoritative and is fragile.
     every count — numerator and denominator alike — under one rule: platform,
     moderator or promotional template content is not community discourse. The first is
     a platform-operator account posting product announcements into the sex/ERP
-    theme (`SoulmateAI_Dev`, 2023 Soulmate patch notes, about 0.8% of the
+    theme (2023 Soulmate patch notes, about 0.8% of the
     theme; excluded May 2026). The second, found in the 2026-09-08 audit, is
     r/NomiAI's community-manager account, whose weekly "collab" thread template
     contains the phrase *"NSFW content is not blanket excluded…"* and so
@@ -996,6 +1039,10 @@ composite looks authoritative and is fragile.
     prompts across accounts, the network behind r/AICompanionZone). None of
     their 20 posts carried a theme tag, so the effect is denominator-only:
     0.1–0.2% on every theme in October and November 2026.
+    **One such account is still counted:** it posts a companion company's
+    release notes in r/KindroidAI, about 335 posts, six of them tagged. The
+    effect on any line is very small, and it is listed for the next keyword
+    revision.
 12. **Exact duplicates and crossposts are about 8% of the eligible corpus**
     (varying 3–9% by year) and about 2% of tagged posts. They are not
     de-duplicated. This wobbles the denominator slightly; it is not corrected.
@@ -1073,6 +1120,14 @@ relationships, and the site is built accordingly.
   export.
 - **Every quoted post links to the public original**, so a reader can see the
   context rather than a fragment chosen to make a point.
+- **No post is shown because a keyword matched it.** Until December 2026 theme
+  pages listed matched posts picked by a script, which nobody had read first.
+  They were removed. Posts are quoted only after being read. Quotes are word for word; most are
+  extracts, and each links to the full post.
+- **Figures about people are totals.** Where the site says how many people moved
+  between communities, or posted in more than one, a script matched public
+  account names. Only totals are published, never for groups under 20. People who
+  changed accounts, or who only read, are missed.
 - **If a quoted post is yours and you want it off the page, it comes down.**
   Message the project's author on X at
   [@hopes_revenge](https://x.com/hopes_revenge). No explanation needed.

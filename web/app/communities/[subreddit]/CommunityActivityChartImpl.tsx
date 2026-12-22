@@ -8,9 +8,10 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
+  ReferenceLine,
 } from "recharts";
 import MeasuredChart from "@/app/MeasuredChart";
-import { fromFirstActiveMonth } from "@/lib/metrics";
+import { axisTicks, fromFirstActiveMonth, shortCount } from "@/lib/metrics";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 // ── Community activity chart ─────────────────────────────────────────────────
@@ -32,17 +33,15 @@ function fmtMonth(m: string): string {
   return `${MONTH_NAMES[parseInt(mo, 10) - 1]} ${y}`;
 }
 
-function fmtCount(n: number): string {
-  if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k`;
-  return String(n);
-}
-
 export default function CommunityActivityChart({
   months,
   values,
+  events,
 }: {
   months: string[];
   values: number[];
+  /** This community's own events, oldest first; numbered on the chart. */
+  events: { month: string; label: string }[];
 }) {
   // No time-range toggle on this chart — it animates once on mount only.
   const reducedMotion = usePrefersReducedMotion();
@@ -76,7 +75,11 @@ export default function CommunityActivityChart({
     );
   }
 
+  const yTicks = axisTicks(Math.max(0, ...values));
+  const marked = events.filter((e) => months.includes(e.month));
+
   return (
+    <>
     <MeasuredChart
       style={{ height: 220 }}
       role="img"
@@ -87,7 +90,7 @@ export default function CommunityActivityChart({
           width={width}
           height={height}
           data={rows}
-          margin={{ top: 8, right: 8, bottom: 2, left: 0 }}
+          margin={{ top: marked.length ? 20 : 8, right: 8, bottom: 2, left: 0 }}
           accessibilityLayer={false}
         >
           <defs>
@@ -113,7 +116,9 @@ export default function CommunityActivityChart({
             tick={{ fill: "#7E8B9E", fontSize: 11 }}
             tickLine={false}
             axisLine={false}
-            tickFormatter={fmtCount}
+            tickFormatter={shortCount}
+            ticks={yTicks}
+            domain={[0, yTicks[yTicks.length - 1]]}
           />
           <Tooltip
             cursor={{ stroke: "#475569", strokeWidth: 1 }}
@@ -157,8 +162,35 @@ export default function CommunityActivityChart({
             animationDuration={700}
             animationEasing="ease-out"
           />
+          {marked.map((e, i) => (
+            <ReferenceLine
+              key={e.month}
+              x={e.month}
+              stroke="#D4A862"
+              strokeOpacity={0.55}
+              strokeDasharray="3 3"
+              label={{
+                value: String(i + 1),
+                position: "top",
+                fill: "#D4A862",
+                fontSize: 12,
+                fontWeight: 600,
+              }}
+            />
+          ))}
         </AreaChart>
       )}
     </MeasuredChart>
+    {marked.length > 0 && (
+      <ol className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-sm md:text-xs text-[#9AA7B8]">
+        {marked.map((e, i) => (
+          <li key={e.month}>
+            <span className="font-semibold text-[#D4A862]">{i + 1}</span>{" "}
+            {e.label}, {fmtMonth(e.month)}
+          </li>
+        ))}
+      </ol>
+    )}
+    </>
   );
 }
