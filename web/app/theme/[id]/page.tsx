@@ -11,8 +11,9 @@ import {
 } from "../../themeData";
 import ThemeChart from "./ThemeChart";
 import ThemeBackdrop from "./ThemeBackdrop";
+import ViewLink from "../../ViewLink";
 import { HelpLine } from "../../RecoverySection";
-import { getSiteMeta } from "@/lib/data";
+import { getSiteMeta, getSubreddits } from "@/lib/data";
 import { monthLong } from "@/lib/metrics";
 import { fontSize, textColor, themeKey } from "../../styles";
 
@@ -153,6 +154,8 @@ export default async function ThemePage({
   if (!theme) notFound();
 
   const series = loadThemeData()[id] ?? [];
+  const seriesExclCai = loadThemeData("composition_trends.json")[id] ?? [];
+  const counted = getSubreddits().filter((s) => s.counted).length;
   const details: CategoryDetail | undefined = loadKeywordDetails()[id];
   const last = getSiteMeta().last_complete_month;
   const { about, caught, subject, tooFew, more } = theme.recall;
@@ -161,12 +164,13 @@ export default async function ThemePage({
 
   return (
     <ThemeBackdrop>
-      <Link
-        href="/#themes"
+      <ViewLink
+        href="/"
+        hash="#themes"
         className="inline-flex items-center min-h-11 md:min-h-0 text-sm transition-colors text-[#9AA7B8] hover:text-[#F8FAFC]"
       >
         &larr; All six themes
-      </Link>
+      </ViewLink>
 
       <h1
         className="font-display font-semibold mt-3"
@@ -185,6 +189,8 @@ export default async function ThemePage({
       >
         <ThemeChart
           series={series}
+          seriesExclCai={seriesExclCai}
+          counted={counted}
           color={theme.color}
           label={theme.label}
           explain4o={!theme.story.some((p) => p.includes("4o"))}
@@ -313,14 +319,14 @@ export default async function ThemePage({
         </h2>
         <div className="flex flex-wrap gap-2" style={{ marginTop: 12 }}>
           {THEMES.filter((t) => t.id !== id).map((t) => (
-            <Link
+            <ViewLink
               key={t.id}
               href={`/theme/${t.id}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#2A2D3A] px-3 py-1 min-h-11 md:min-h-8 text-sm text-[#C8D0DC] transition-colors hover:border-[#3F4351] hover:bg-[#15171E] hover:text-[#F1F4F8]"
             >
               <span aria-hidden style={themeKey(t.color)} />
               {t.label}
-            </Link>
+            </ViewLink>
           ))}
         </div>
       </nav>

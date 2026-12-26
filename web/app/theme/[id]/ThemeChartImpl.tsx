@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo } from "react";
 import {
   LineChart,
   Line,
@@ -15,6 +15,7 @@ import { EVENTS } from "../../themes";
 import { fontSize, textColor } from "../../styles";
 import { useBreakpoint } from "../../useBreakpoint";
 import { axisTicks, monthSpan } from "@/lib/metrics";
+import { useView, type TimeRange } from "../../useView";
 
 // A single line chart for one theme's page. Same honest series as the homepage
 // atlas strip (posts per 1,000 using the theme's words, pooled by month), with
@@ -31,8 +32,6 @@ function fmtMonth(d: string): string {
   return `${MONTH_NAMES[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
 }
 
-type TimeRange = "6M" | "1Y" | "2Y" | "ALL";
-const noWatch = () => () => {};
 const RANGES: { id: TimeRange; months: number; says: string }[] = [
   { id: "6M", months: 6, says: "the last 6 months" },
   { id: "1Y", months: 12, says: "the last year" },
@@ -100,32 +99,35 @@ function EventMark({
   );
 }
 
+type Point = { date: string; hitsPerK: number; value: number };
+
 export default function ThemeChart({
   series,
+  seriesExclCai,
+  counted,
   color,
   label,
   explain4o,
 }: {
-  series: { date: string; hitsPerK: number; value: number }[];
+  series: Point[];
+  /** The same line with r/CharacterAI left out of the posts counted. */
+  seriesExclCai: Point[];
+  /** How many communities feed the line. */
+  counted: number;
   color: string;
   label: string;
   /** Say what 4o is under the events, for pages whose text never does. */
   explain4o: boolean;
 }) {
-  // Opens on the full record, like the homepage chart, unless the reader came
-  // from a strip there with a shorter window chosen (?range=6M), so opening a
-  // theme doesn't change the window they were looking at. Read from the
-  // address, not useSearchParams, so the page stays statically generated.
-  const asked = useSyncExternalStore(
-    noWatch,
-    () => new URLSearchParams(window.location.search).get("range"),
-    () => null,
-  );
-  const [picked, setRange] = useState<TimeRange | null>(null);
+  // The months shown and whether r/CharacterAI is counted come from the
+  // address, the same way as on the homepage chart, so opening a theme keeps
+  // the view the reader had there and going back keeps it too.
+  const [asked, scope, setView] = useView();
+  const active = scope === "excl-cai" && seriesExclCai.length ? seriesExclCai : series;
   // loadThemeData already emits one point per month.
   const monthly = useMemo(
-    () => series.map((p) => ({ date: p.date, value: p.hitsPerK, posts: p.value })),
-    [series],
+    () => active.map((p) => ({ date: p.date, value: p.hitsPerK, posts: p.value })),
+    [active],
   );
   // ≤768px: lift non-axis text to the 14px mobile font floor. Desktop unchanged.
   const mobile = useBreakpoint().isMobileStrip === true;
@@ -133,8 +135,7 @@ export default function ThemeChart({
 
   // A range as long as the line would draw the same chart as ALL.
   const ranges = RANGES.filter((r) => r.months < monthly.length);
-  const range: TimeRange =
-    picked ?? ranges.find((r) => r.id === asked)?.id ?? "ALL";
+  const range: TimeRange = ranges.find((r) => r.id === asked)?.id ?? "ALL";
 
   // Apply the selected time window: 6M is the last six months, not seven.
   const data =
@@ -180,16 +181,59 @@ export default function ThemeChart({
 
   return (
     <div>
+      {/* Which communities are counted: the same switch as on the homepage chart. */}
+      {seriesExclCai.length > 0 && (
+        <div className="flex items-center gap-2.5 mb-3 flex-wrap">
+          <span style={{ fontSize: fs(12), color: "#7E8B9E" }}>Communities:</span>
+          <div
+            role="group"
+            aria-label="Community scope"
+            style={{
+              display: "inline-flex",
+              padding: 2,
+              borderRadius: 8,
+              border: "1px solid #2A2D3A",
+              backgroundColor: "#13151C",
+            }}
+          >
+            {(
+              [
+                ["all", `All ${counted}`],
+                ["excl-cai", "Without r/CharacterAI"],
+              ] as const
+            ).map(([s, text]) => (
+              <button
+                key={s}
+                onClick={() => setView(asked, s)}
+                aria-pressed={scope === s}
+                className="min-h-11 md:min-h-0 px-3 py-1.5 text-sm md:text-xs font-medium rounded-md transition-colors"
+                style={{
+                  backgroundColor: scope === s ? "#252834" : "transparent",
+                  color: scope === s ? "#F1F4F8" : "#9AA7B8",
+                }}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+          {scope === "excl-cai" && (
+            <span style={{ fontSize: fs(12), color: "#7E8B9E" }}>
+              The rest of this page describes the line with all {counted}.
+            </span>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mb-3">
         <p style={{ fontSize: fs(13), lineHeight: 1.5, color: textColor.lead, margin: 0 }}>
           Posts using this theme&rsquo;s words, in every 1,000 posts that month
+          {scope === "excl-cai" && seriesExclCai.length > 0 ? ", leaving out r/CharacterAI" : ""}
         </p>
         {/* Time range selector */}
         <div className="flex gap-1">
           {ranges.map((r) => (
             <button
               key={r.id}
-              onClick={() => setRange(r.id)}
+              onClick={() => setView(r.id, scope)}
               aria-pressed={range === r.id}
               aria-label={`Show ${r.says}`}
               className="px-3 h-11 md:h-8 text-sm md:text-xs font-medium rounded-md transition-colors"
