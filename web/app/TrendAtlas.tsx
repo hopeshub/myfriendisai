@@ -472,10 +472,13 @@ function countOf(posts: number, total: number): string {
 export default function TrendAtlas({
   themeData,
   timeRange,
+  query,
   isMobileStrip: mobile,
 }: {
   themeData: ThemeData;
   timeRange: TimeRange;
+  /** The reader's view as a query string, carried into each theme's page. */
+  query: string;
   /** ≤768px — gutter stacks above each strip; 14px mobile font floor. */
   isMobileStrip: boolean;
 }) {
@@ -575,8 +578,7 @@ export default function TrendAtlas({
     );
   };
 
-  const themeHref = (id: string) =>
-    timeRange === "ALL" ? `/theme/${id}` : `/theme/${id}?range=${timeRange}`;
+  const themeHref = (id: string) => `/theme/${id}${query}`;
 
   const grid = `${GUTTER}px minmax(0, 1fr) ${VALUE_COL}px`;
 

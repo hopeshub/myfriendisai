@@ -969,8 +969,8 @@ and someone who only reads is not counted.
 
 **Where a community's first people came from.** The script takes the first 100
 accounts to post in a community and checks how many had already posted in
-another counted community. The chart joins two communities only when at least 20
-of the first 100 had posted in the older one.
+another counted community. The chart, on the Communities page, joins two
+communities only when at least 20 of the first 100 had posted in the older one.
 
 **Change inside the same communities.** Where the page says how much a theme
 rose inside the same communities, each community is compared only with itself

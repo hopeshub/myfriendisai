@@ -1,10 +1,11 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import type { ThemeData } from "./themeData";
 import { useBreakpoint } from "./useBreakpoint";
 import { measure } from "./styles";
+import { RANGES, useView, viewQuery, type Scope } from "./useView";
 
 // Lazy-loaded so the atlas is not in the homepage's initial JS bundle.
 // The chart measures its container width on the client and cannot
@@ -20,57 +21,31 @@ const TrendAtlas = dynamic(() => import("./TrendAtlas"), {
   ),
 });
 
-type TimeRange = "6M" | "1Y" | "2Y" | "ALL";
-
 type Props = {
   /** How many communities feed the lines. */
   counted: number;
   themeData: ThemeData;
   themeDataExclCai: ThemeData;
 };
-type Scope = "all" | "excl-cai";
 
-// The reader's view lives in the address (?range=6M&without=CharacterAI), so
-// Back from a theme page and a shared link both restore it. It is read here
-// rather than with useSearchParams, which would take the page out of static
-// generation. The server renders the default view.
-const RANGES: TimeRange[] = ["6M", "1Y", "2Y", "ALL"];
-const watchers = new Set<() => void>();
-function watchAddress(onChange: () => void) {
-  watchers.add(onChange);
-  window.addEventListener("popstate", onChange);
-  return () => {
-    watchers.delete(onChange);
-    window.removeEventListener("popstate", onChange);
-  };
-}
-
-function useView(): [TimeRange, Scope, (range: TimeRange, scope: Scope) => void] {
-  const search = useSyncExternalStore(
-    watchAddress,
-    () => window.location.search,
-    () => "",
-  );
-  const params = new URLSearchParams(search);
-  const range = RANGES.find((r) => r === params.get("range")) ?? "ALL";
-  const scope: Scope = params.get("without") === "CharacterAI" ? "excl-cai" : "all";
-  const setView = (nextRange: TimeRange, nextScope: Scope) => {
-    const url = new URL(window.location.href);
-    if (nextRange === "ALL") url.searchParams.delete("range");
-    else url.searchParams.set("range", nextRange);
-    if (nextScope === "all") url.searchParams.delete("without");
-    else url.searchParams.set("without", "CharacterAI");
-    // With a #section left in the address, Back would return to that section
-    // instead of to where the reader was.
-    url.hash = "";
-    window.history.replaceState(null, "", url);
-    watchers.forEach((w) => w());
-  };
-  return [range, scope, setView];
-}
+let firstLoad = true;
 
 export default function TrendsExplorer({ themeData, themeDataExclCai, counted }: Props) {
   const [timeRange, scope, setView] = useView();
+
+  // A link someone was sent (?range=6M) should open on the chart, not at the
+  // top of a long page. Only on a fresh load: a reload or Back keeps the
+  // reader where the browser puts them, and a link with a #section goes there.
+  useEffect(() => {
+    if (!firstLoad) return;
+    firstLoad = false;
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (nav && nav.type !== "navigate") return;
+    if (!window.location.search || window.location.hash || window.scrollY > 40) return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("range") && !params.has("without")) return;
+    document.getElementById("themes")?.scrollIntoView();
+  }, []);
   const { isMobileStrip: rawMobileStrip } = useBreakpoint();
   // Default to desktop during SSR/hydration to avoid layout flash
   const isMobileStrip = rawMobileStrip ?? false;
@@ -171,6 +146,7 @@ export default function TrendsExplorer({ themeData, themeDataExclCai, counted }:
         <TrendAtlas
           themeData={activeData}
           timeRange={timeRange}
+          query={viewQuery(timeRange, scope)}
           isMobileStrip={isMobileStrip}
         />
       </section>

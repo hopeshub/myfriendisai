@@ -11,6 +11,16 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "December 2026",
+    title: "The homepage shortened, and filters kept between pages",
+    items: [
+      "The homepage is shorter in the middle. The dated list is now a list of links, the 2023 and 2024 sections were tightened, and the chart of where each community’s first posters came from moved to the Communities page with the figures that went with it.",
+      "After the two posts quoted from the end of 4o, the page now says what I take from the second one: people don’t have to think of an AI as a partner to become attached to how it talks to them. None of the six themes counts that.",
+      "A theme’s page now has the “Without r/CharacterAI” switch too, and keeps the choice of communities and months made on the six-theme chart. It used to keep the months and drop the communities, so the same month could show two different numbers. A link to the homepage with a choice in it now opens at the chart.",
+      "No figure changed.",
+    ],
+  },
+  {
+    date: "December 2026",
     title: "The homepage reordered, and loose wording corrected",
     items: [
       "The homepage now opens on the day counts themselves, then who is posting and what they write about. The history follows, told once instead of three times, with the end of 4o last, and the page ends on what a count like this misses. The six-theme chart comes after the essay. Claims about companies now link to a source.",

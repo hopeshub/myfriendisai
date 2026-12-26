@@ -9,6 +9,7 @@ import {
 } from "@/lib/data";
 import { lastKnown } from "@/lib/communityCharts";
 import AmbientSection from "../AmbientSection";
+import LineageSection from "./LineageSection";
 import { SHARE_IMAGE } from "../shareImage";
 import { textColor } from "../styles";
 import CommunitiesTable from "./CommunitiesTable";
@@ -85,6 +86,10 @@ export default function Communities() {
         <Link href="#arguing-about-ai" className={link}>
           Their charts are below the table
         </Link>
+        , after a chart of{" "}
+        <Link href="#lineage" className={link}>
+          where the newer communities’ first posters came from
+        </Link>
         .
       </p>
       <CommunitiesTable
@@ -93,6 +98,7 @@ export default function Communities() {
         metrics={metrics}
         peopleWeek={dayShort(peopleDate)}
       />
+      <LineageSection />
       <AmbientSection />
     </div>
   );
