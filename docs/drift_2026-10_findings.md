@@ -109,7 +109,7 @@ borderline, not as demonstrated meaning shifts.
 
 **Cleared since August.** `screen time` (68%), `I was hooked` (60%),
 `emotional support` (80%) and `therapeutic` (76%). `I was hooked` is still
-weak: its false positives are enthusiasm ("after 3 days I was hooked").
+weak: its false positives are enthusiasm for a new app, not dependence.
 
 **Weak at comment level only** (v9 pile; the published line is post-only):
 - `as a therapist` 48%
@@ -121,7 +121,7 @@ weak: its false positives are enthusiasm ("after 3 days I was hooked").
 ## New content in the corpus
 
 **Character.AI's reported Chapter 11 filing.** r/CharacterAI has discussed it
-heavily since 2026-10-13 ("Character AI has filed for bankruptcy"). The
+heavily since 2026-10-13. The
 project has not independently confirmed the filing. This is the month's real
 event in the discourse. It produces fresh rupture true positives: `taken away`, `mourn`,
 `mourning`, `saying goodbye`, plus early goodbyes. It also coincides with

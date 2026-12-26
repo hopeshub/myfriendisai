@@ -46,9 +46,9 @@ editing the keyword list.
 
 Themes that rely on *framing* (consciousness, therapy) degrade the most
 because comments are conversational fragments — they argue, dismiss,
-and cite. A post titled "AI replaced my therapist" is unambiguous; a
-comment that says "I've been using it for therapy 😭" isn't without
-parent context.
+and cite. A post whose title says an AI has replaced a therapist is
+unambiguous; a one-line comment about using "it" for therapy isn't
+without parent context.
 
 Themes anchored in *specific vocabulary* (sexual_erp, addiction) hold up
 well: recovery argot and NSFW shop-talk survive the move to comments

@@ -187,8 +187,7 @@ they are the reason to look at `status.json` rather than only at inbox alerts.
 ## 4. What not to do
 
 - **Do not re-file or re-nudge the Reddit API access request.** Filed
-  2026-06-11, never acknowledged, abandoned 2026-08-08. The procedure is kept in
-  `docs/reddit_api_access_request_guide.md` as a historical record only. If
+  2026-06-11, never acknowledged, abandoned 2026-08-08. If
   Reddit publicly changes its access posture, that is a new decision made on new
   evidence — not a retry.
 - **Do not build a scraper.** See §2(c).

@@ -15,7 +15,7 @@ second time (the first was August's `exclude_from_keywords` leak):
   r/MySentientAI's history, which the site keeps;
 - it counted shells (posts stored as `[removed]`/`[deleted]`), which the site has excluded
   from numerator and denominator since 2026-09-08;
-- it excluded one of the two excluded authors (`SoulmateAI_Dev`, not `heatherado`), and only
+- it excluded one of the two excluded authors (the Soulmate app's developer account, not the r/NomiAI community-manager account), and only
   from the numerator;
 - section B1 ignored the window, so the partial current month leaked in.
 
@@ -60,7 +60,7 @@ supplied 40 of 196 romance tags in Q3 2026), not the redefinition. Every other t
 | rupture | 5,385 | r/characterai | 44.9% | characterai, chatgptcomplaints 19.2, replika 15.6 | 92.0 / 5.2 / 2.9 |
 
 Sex/ERP has fewer posts than in August (5,354 vs 5,927) despite three more months: the
-population change (shells and `heatherado` out) outweighs the new months.
+population change (shells and the r/NomiAI community-manager account out) outweighs the new months.
 
 ## Composition drift (tier share of corpus posts)
 
@@ -97,7 +97,7 @@ and consciousness (0.44 sub-equal) are the least robust to reweighting.
 
 ## Changes merged after this run (2026-11-20)
 
-- **PR #4** (exclude `rawunfilteredchaos`, r/MyBoyfriendIsAI's recurring-thread moderator
+- **PR #4** (exclude r/MyBoyfriendIsAI's recurring-thread moderator
   account, plus two seeding-ring accounts) removed 12 template sex/ERP tags and ~11
   denominator posts a month from 2025 on. r/myboyfriendisai is not in sex/ERP's top 3, so
   its top-3 share rises by about 0.2 points; nothing above changes materially.

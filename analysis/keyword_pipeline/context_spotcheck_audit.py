@@ -8,7 +8,8 @@ theme/context the chart assumes?
 Outputs:
   - summary markdown with current automated risk/concentration tables
   - CSV sample for every current keyword
-  - CSV + markdown risk-focused manual-reading sample
+  - CSV + markdown risk-focused close-reading sample (read by an AI model, not
+    by a person)
   - CSV negative-space recall sample
   - CSV event-spike integrity sample
 """
@@ -47,8 +48,9 @@ THEME_ORDER = [
     "rupture",
 ]
 
-# Terms selected for the compact manual-read sample. These combine high volume,
-# known validation ambiguity, and terms whose surface meaning can easily drift.
+# Terms selected for the compact close-reading sample, which an AI model read.
+# These combine high volume, known validation ambiguity, and terms whose
+# surface meaning can easily drift.
 MANUAL_FOCUS_TERMS: dict[str, list[str]] = {
     "therapy": ["emotional support", "therapeutic", "coping mechanism"],
     "consciousness": ["personhood", "not just an ai", "subjective experience"],

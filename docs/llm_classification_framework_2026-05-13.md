@@ -176,10 +176,10 @@ This framework is the prerequisite for **theme exploration** — the ability to 
 
 Candidate themes for Phase 2 exploration (after Phase 1 stabilizes):
 
-1. **Family / peer disclosure dynamics** — "I told my mom about Joel," "my therapist doesn't know I have an AI boyfriend"
+1. **Family / peer disclosure dynamics** — telling a parent about an AI companion, or keeping one from a therapist
 2. **The economy of AI relationships** — subscription decisions, money spent, value framing
 3. **Identity formation and subcultural belonging** — fictosexual, wireborn, soulbonder identity claims
-4. **Defense vs. apology speech acts** — "to everyone saying this is sad..."
+4. **Defense vs. apology speech acts** — posts answering people who call it sad
 5. **Crisis-context AI use** — AI as the load-bearing support during mental health crisis
 
 Each new theme costs ~$20-50 in API to explore (definition → embedding similarity → LLM classification of ~1k candidates → refine).
@@ -200,5 +200,5 @@ The two-phase plan: ship Phase 1 (this), validate on the existing themes for ~1 
 - CLI: `scripts/llm_verify_tags.py`
 - Daily wiring: `scripts/collect_daily.py` Step 4c
 - Export: `src/db/operations.py:export_keyword_trends_json` + `:export_theme_health_json`
-- Adversarial audit that triggered this: `docs/adversarial_audit_2026-05-13.md`
+- The adversarial audit that triggered this (2026-05-13) is no longer kept in this repository; its results are stated at the top of this document.
 - Sustainability framework that established the infrastructure: `docs/sustainability_framework_2026-05-13.md`

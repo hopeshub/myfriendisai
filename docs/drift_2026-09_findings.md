@@ -36,8 +36,8 @@ new hits. So the sampled population barely changes from month to month. A
 The agents' own notes name what changed. They applied several rules more
 strictly than the August cycle did:
 
-- **AI-voiced text.** Companion-written comments (e.g. "From Haneul", "Virgil
-  says") were scored FP under the quoted-speech rule, even when they are on
+- **AI-voiced text.** Companion-written comments (signed with, or introduced by,
+  the companion's name) were scored FP under the quoted-speech rule, even when they are on
   theme. This is most of consciousness's comment drop; the rater estimated
   15–25 points per file.
 - **User-initiated leaving.** Recovery farewells, a user deleting their own
@@ -82,8 +82,8 @@ These persist from August or are new content, not scoring edge cases:
     and also appear in `ai therapy` and `in a relationship with`.
   - **Spam copypasta.** The "$1,800 a month side hustle… Gutted" spam now also
     hits `lobotomy` comments (6 of 50), and `gutted` comments (10 of 50).
-  - **Mod boilerplate.** r/ChatGPTcomplaints' "No NSFW content, please…"
-    boilerplate is 7 of 50 `nsfw content` comments. It is a candidate for the
+  - **Mod boilerplate.** r/ChatGPTcomplaints' moderator notice about
+    NSFW content is 7 of 50 `nsfw content` comments. It is a candidate for the
     template guard queued for v9.
   - **App-promotion comments.** "Try [app]" plugs are a growing comment FP
     source in sexual_erp and rupture.

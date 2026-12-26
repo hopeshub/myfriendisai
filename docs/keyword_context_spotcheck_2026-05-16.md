@@ -1,3 +1,5 @@
+Correction, December 2026: where this says a sample was read by hand, an AI model read it.
+
 # Keyword context spot-check plan and initial execution
 
 Date: 2026-05-16

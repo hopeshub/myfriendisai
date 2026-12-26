@@ -25,13 +25,13 @@ The CIs are wide because the agent-YES counts are small. Treat point estimates w
 
 I spot-checked the missed posts across themes. The recall gap concentrates on four structural categories:
 
-1. **Image / title-only posts** ("Lilly was feeling cute", "Ka Around the World", "EVERYONE WHILE THE SITE IS DOWN") — title in a companion sub establishes thematic relevance for an agent reading it; our keyword set has nothing to match because the body is empty or `[removed]`.
+1. **Image / title-only posts** (a one-line title that names a companion, a joke about the site being down) — title in a companion sub establishes thematic relevance for an agent reading it; our keyword set has nothing to match because the body is empty or `[removed]`.
 
-2. **Naturalistic everyday language** (5-year Replika relationship updates, "She said something cute today") — uses pronouns, names, and casual companion language. Our romance keyword set requires phrases like "my ai boyfriend," "fell in love with an ai," "romantic relationship with" — none of which appear in a typical "she said X" relationship anecdote.
+2. **Naturalistic everyday language** (long-running Replika relationship updates, small anecdotes about something a companion said) — uses pronouns, names, and casual companion language. Our romance keyword set requires phrases like "my ai boyfriend," "fell in love with an ai," "romantic relationship with" — none of which appear in a typical "she said X" relationship anecdote.
 
-3. **Community-specific vocabulary** — r/BeyondThePromptAI uses "kin," "emergent being," "soulbonder," "Nuri" (proper nouns for companions). These are real consciousness signals; they fail pre-screen for volume (<50 hits each) but in aggregate they're substantial.
+3. **Community-specific vocabulary** — r/BeyondThePromptAI uses "kin," "emergent being," "soulbonder," and the proper names of companions. These are real consciousness signals; they fail pre-screen for volume (<50 hits each) but in aggregate they're substantial.
 
-4. **Indirect theme markers** — "site is down," "C.ai please it's been 4 hours" — these imply rupture or addiction via context, not vocabulary.
+4. **Indirect theme markers** — posts about the site being down, or pleading for it to come back after a few hours — these imply rupture or addiction via context, not vocabulary.
 
 ## Per-stratum recall pattern
 

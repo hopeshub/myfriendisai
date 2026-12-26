@@ -4,7 +4,7 @@
 # Changes from v5:
 #   - Therapy Round 2: Added 3 new keywords ("as a therapist" 73%,
 #     "therapeutic" 69%, "for therapy" 63.5%). Theme volume jumps
-#     from 56 → 412 unique posts. All 6 keywords Walker-accepted.
+#     from 56 → 412 unique posts. All 6 keywords researcher-accepted.
 #     R2 also tested and CUT: "therapy bot" (25% — Replika pejorative),
 #     "therapist bot" (40%), "my mental health" (19% — addiction discourse),
 #     "coping mechanism" (16% — addiction discourse), "emotional support"
@@ -25,11 +25,11 @@
 #   EXCLUDED: T0 general AI subs
 #
 # VALIDATION STATUS KEY:
-#   (no tag)          = KEEP — validated ≥80% relevance, or Walker-
+#   (no tag)          = KEEP — validated ≥80% relevance, or researcher-
 #                       accepted with relevance noted in comment
 #   # REVALIDATE      = REVIEW keyword, pending retest without
 #                       JanitorAI/SillyTavern
-#   # REVIEW          = Retested, 60-79% relevance, pending Walker decision
+#   # REVIEW          = Retested, 60-79% relevance, pending researcher decision
 #   # REVIEW-THIN     = ≥60% relevance but very low volume (<15 hits)
 #   # REVIEW-T3       = ≥60% relevance but signal concentrated in T3
 
