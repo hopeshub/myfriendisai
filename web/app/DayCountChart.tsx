@@ -1,10 +1,12 @@
+import Link from "next/link";
 import { textColor } from "./styles";
 
 // ── How far the day counts go ────────────────────────────────────────────────
 // People in the quitting communities post counts of days without the app in
 // their titles. For each person, the furthest count they posted. Fixed figures
 // from quitting.json (scripts/homepage_figures.py --write): totals only, and
-// no group under 20. Plain HTML bars, so it needs no script to draw.
+// no group under 20. Counts given in weeks or months are turned into days.
+// Plain HTML bars, so it needs no script to draw.
 
 export type DayBin = { from: number; to: number | null; people: number };
 
@@ -13,27 +15,36 @@ const label = (b: DayBin) => (b.to == null ? `Day ${b.from} or later` : `Days ${
 export default function DayCountChart({
   bins,
   people,
-  posts,
+  through,
   color,
 }: {
   bins: DayBin[];
   people: number;
-  posts: number;
+  /** The last day of posts the figures cover, in words. */
+  through: string;
   color: string;
 }) {
   if (!bins.length) return null;
   const max = Math.max(...bins.map((b) => b.people));
+  const sub = "underline underline-offset-2 hover:text-[#C8D0DC]";
   return (
     <figure style={{ margin: 0, maxWidth: 680 }}>
-      <div style={{ fontSize: 14, fontWeight: 600, color: textColor.heading }}>
-        The furthest day count each person posted
+      <div style={{ fontSize: 15, fontWeight: 600, color: textColor.heading, lineHeight: 1.35 }}>
+        The furthest count each person posted
       </div>
       <figcaption
         className="text-[14px] md:text-[13px]"
-        style={{ color: textColor.caption, marginTop: 2, lineHeight: 1.5 }}
+        style={{ color: textColor.caption, marginTop: 3, lineHeight: 1.5 }}
       >
-        {people.toLocaleString("en-US")} people who put a count of days without
-        the app in a post title, in {posts.toLocaleString("en-US")} posts.
+        {people.toLocaleString("en-US")} people who put a count of days in a post title in{" "}
+        <Link href="/communities/Character_AI_Recovery" className={sub}>
+          r/Character_AI_Recovery
+        </Link>{" "}
+        or{" "}
+        <Link href="/communities/ChatbotAddiction" className={sub}>
+          r/ChatbotAddiction
+        </Link>
+        , up to {through}.
       </figcaption>
       <ol style={{ listStyleType: "none", padding: 0, margin: "12px 0 0" }}>
         {bins.map((b) => (

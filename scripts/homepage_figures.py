@@ -480,6 +480,45 @@ def main():
     show("  furthest count within the first week", f"{week} of {len(furthest)} = {week / len(furthest):.0%}")
     quitting = {"day_counts": {"posts": counted_posts, "people": len(furthest),
                                "bins": [{"from": lo, "to": hi, "people": k} for (lo, hi), k in zip(bins, in_bin)]}}
+    show("  share of everyone who has posted in the two communities", f"{len(furthest):,} of {len(q_first):,} = {len(furthest) / len(q_first):.0%}")
+    unnamed = sum(1 for _, author, _, _, title in quit_posts if author not in q_first and DAYS.search(title))
+    show("  day-count titles with no account name left", f"{unnamed}")
+    by_year = defaultdict(lambda: [0, set()])
+    for _, author, created, _, title in quit_posts:
+        if DAYS.search(title):
+            by_year[utc_day(created).year][0] += 1
+            if author in q_first:
+                by_year[utc_day(created).year][1].add(author)
+    for year in sorted(by_year):
+        show(f"  day-count titles in {year}; people", f"{by_year[year][0]}; {len(by_year[year][1])}")
+    # The commonest shapes of a day-count title, with the number taken out.
+    # Shapes only, and only those used by 20 or more people.
+    shape = defaultdict(set)
+    for _, author, _, _, title in quit_posts:
+        if author in q_first and DAYS.search(title):
+            s = re.sub(r"\d+", "N", title.lower())
+            s = re.sub(r"[^a-z N]+", " ", s)
+            shape[" ".join(s.split())].add(author)
+    for s, who in sorted(shape.items(), key=lambda kv: -len(kv[1])):
+        if len(who) >= 20:
+            show(f"  title shape '{s}'", f"{len(who)} people")
+    for year in (2024, 2026):
+        k = sum(posts[p][0] in QUIT and d(year, 9, 1) <= day[p] <= d(year, 11, 30) for p in posts)
+        show(f"posts in the two communities, Sep-Nov {year}", f"{k:,}")
+    for year in (2024, 2025, 2026):
+        for q in range(4):
+            lo = d(year, 3 * q + 1, 1)
+            hi = d(year + (q == 3), (3 * q + 4 - 1) % 12 + 1, 1) - timedelta(1)
+            if hi > d(2026, 11, 30):
+                continue
+            who = {named[p] for p in named if posts[p][0] in QUIT and lo <= day[p] <= hi}
+            n_posts = sum(posts[p][0] in QUIT and lo <= day[p] <= hi for p in posts)
+            show(f"  people posting; posts, {year} Q{q + 1}", f"{len(who):,}; {n_posts:,}")
+    for year in (2023, 2024, 2025, 2026):
+        hi = d(year, 12, 31) if year < 2026 else d(2026, 11, 30)
+        a = sum(posts[p][0] != "CharacterAI" and d(year, 1, 1) <= day[p] <= hi for p in posts)
+        b = sum(posts[p][0] not in ("CharacterAI", "ChatGPTcomplaints") and d(year, 1, 1) <= day[p] <= hi for p in posts)
+        show(f"posts outside r/CharacterAI, {year}; also without r/ChatGPTcomplaints", f"{a:,}; {b:,}")
     elsewhere = lambda s: s not in QUIT and s != "CharacterAI"  # noqa: E731
     show("addiction words outside r/CharacterAI and the quitting communities, 2024", per_k(rate("addiction", d(2024, 1, 1), d(2024, 12, 31), elsewhere)))
     show("  the same, Jul 2025 to Nov 2026", per_k(rate("addiction", d(2025, 7, 1), d(2026, 11, 30), elsewhere)))
