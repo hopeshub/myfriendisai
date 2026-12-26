@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
+import { measure, textColor } from "./styles";
 
 export default function Error({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     console.error(error);
@@ -15,31 +17,31 @@ export default function Error({
 
   return (
     // A <div>, not a <main>: the root layout already wraps this in <main>.
-    <div style={{
-      minHeight: "60vh",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: "2rem",
-      textAlign: "center",
-      gap: "1rem",
-    }}>
-      <h1 style={{ fontSize: "1.5rem", fontWeight: 600 }}>This page didn&rsquo;t load</h1>
-      <p style={{ opacity: 0.7, maxWidth: "40ch" }}>
-        The page hit an unexpected error while loading. Try again — if it keeps happening, the daily data export may be mid-update.
+    <div
+      className="mx-auto px-4 sm:px-6 py-10 sm:py-14"
+      style={{ maxWidth: measure + 48, fontSize: 16, lineHeight: 1.7, color: textColor.body }}
+    >
+      <h1
+        className="font-display text-foreground text-balance text-[28px] sm:text-[34px]"
+        style={{ fontWeight: 600, lineHeight: 1.2 }}
+      >
+        This page didn&rsquo;t load
+      </h1>
+      <p style={{ marginTop: 16 }}>
+        Something went wrong while loading this page. Try again, or go back to the{" "}
+        <Link
+          href="/"
+          className="text-foreground underline underline-offset-2 hover:opacity-80 transition-opacity"
+        >
+          homepage
+        </Link>
+        .
       </p>
       <button
-        onClick={reset}
-        style={{
-          padding: "0.5rem 1rem",
-          border: "1px solid currentColor",
-          borderRadius: "0.375rem",
-          background: "transparent",
-          color: "inherit",
-          cursor: "pointer",
-          minHeight: "44px",
-        }}
+        type="button"
+        onClick={() => retry()}
+        className="inline-flex items-center min-h-11 px-4 text-sm rounded-md border border-border text-foreground hover:bg-card transition-colors"
+        style={{ marginTop: 20 }}
       >
         Try again
       </button>

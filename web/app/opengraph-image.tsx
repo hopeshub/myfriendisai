@@ -1,104 +1,102 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import subreddits from "../data/subreddits.json";
+import quitting from "../data/quitting.json";
+import { SHARE_IMAGE } from "./shareImage";
+import { textColor } from "./styles";
+import { THEMES } from "./themes";
 
-export const runtime = "edge";
-export const alt = "My Friend Is AI: how people on Reddit talk about their AI companions";
-export const size = { width: 1200, height: 630 };
+// The card people see when a link is shared. Drawn once, at build time.
+
+export const alt = SHARE_IMAGE.alt;
+export const size = { width: SHARE_IMAGE.width, height: SHARE_IMAGE.height };
 export const contentType = "image/png";
 
-const THEMES = [
-  { label: "Romance", color: "#FF69B4" },
-  { label: "Sex / ERP", color: "#f87171" },
-  { label: "Consciousness", color: "#C084FC" },
-  { label: "Therapy", color: "#60A5FA" },
-  { label: "Addiction", color: "#fd7112" },
-  { label: "Rupture", color: "#22C55E" },
-];
+const ADDICTION = THEMES.find((t) => t.id === "addiction")!.color;
 
-// Read from the build-time data export so the count cannot go stale.
-const COUNTED = (subreddits as Array<{ counted?: boolean }>).filter((s) => s.counted).length;
+// The image renderer can't read the site's woff2 files. These are the same
+// fonts, unpacked to TrueType (Inter at its regular weight).
+const font = (file: string) => readFile(join(process.cwd(), "app", "fonts", file));
 
 export default async function Image() {
+  const [regular, semibold, inter] = await Promise.all([
+    font("newsreader-latin-400-normal.ttf"),
+    font("newsreader-latin-600-normal.ttf"),
+    font("inter-latin-400-normal.ttf"),
+  ]);
+
   return new ImageResponse(
     (
       <div
         style={{
-          background: "#0F1117",
           width: "100%",
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center",
-          padding: "60px 80px",
+          justifyContent: "space-between",
+          padding: "56px 72px 52px",
+          backgroundColor: "#0F1117",
+          fontFamily: "Inter",
+          color: textColor.lead,
         }}
       >
-        {/* Site name */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", fontFamily: "Newsreader", fontSize: 40 }}>
+            <span>My Friend Is</span>
+            <span style={{ marginLeft: 10, fontWeight: 600, color: textColor.title }}>AI</span>
+          </div>
+          <span style={{ fontSize: 26 }}>myfriendisai.com</span>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <span style={{ fontSize: 28 }}>Reddit · two communities for quitting</span>
+          <span
+            style={{
+              marginTop: 14,
+              fontFamily: "Newsreader",
+              fontWeight: 600,
+              fontSize: 84,
+              lineHeight: 1.08,
+              letterSpacing: "-0.01em",
+              color: textColor.title,
+            }}
+          >
+            People are counting their days clean from AI chatbots
+          </span>
+        </div>
+
         <div
           style={{
             display: "flex",
-            fontSize: 32,
-            letterSpacing: "-0.02em",
-            marginBottom: 24,
+            alignItems: "center",
+            borderTop: "2px solid #2A2D3A",
+            paddingTop: 26,
           }}
         >
-          <span style={{ color: "rgba(255,255,255,0.5)", fontWeight: 300 }}>
-            My Friend Is
+          <span
+            style={{
+              fontFamily: "Newsreader",
+              fontWeight: 600,
+              fontSize: 124,
+              lineHeight: 1,
+              color: ADDICTION,
+            }}
+          >
+            {quitting.day_counts.posts.toLocaleString("en-US")}
           </span>
-          <span style={{ color: "#F8FAFC", fontWeight: 700, marginLeft: 8 }}>
-            AI
+          <span style={{ marginLeft: 32, width: 620, fontSize: 34, lineHeight: 1.35, color: textColor.body }}>
+            post titles count the days since someone last used a chatbot
           </span>
-        </div>
-
-        {/* Tagline */}
-        <div
-          style={{
-            fontSize: 48,
-            fontWeight: 600,
-            color: "#F8FAFC",
-            textAlign: "center",
-            lineHeight: 1.2,
-            marginBottom: 48,
-          }}
-        >
-          When the AI is the relationship, not the tool
-        </div>
-
-        {/* Theme pills */}
-        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
-          {THEMES.map((t) => (
-            <div
-              key={t.label}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                padding: "10px 20px",
-                borderRadius: 8,
-                backgroundColor: "#1A1D27",
-                borderLeft: `3px solid ${t.color}`,
-              }}
-            >
-              <span style={{ fontSize: 18, color: t.color, fontWeight: 500 }}>
-                {t.label}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* Footer */}
-        <div
-          style={{
-            position: "absolute",
-            bottom: 40,
-            fontSize: 18,
-            color: "#94A3B8",
-          }}
-        >
-          {`myfriendisai.com · six themes in ${COUNTED} Reddit communities, month by month`}
         </div>
       </div>
     ),
-    { ...size },
+    {
+      ...size,
+      fonts: [
+        { name: "Newsreader", data: regular, weight: 400, style: "normal" },
+        { name: "Newsreader", data: semibold, weight: 600, style: "normal" },
+        { name: "Inter", data: inter, weight: 400, style: "normal" },
+      ],
+    },
   );
 }

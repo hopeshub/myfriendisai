@@ -3,7 +3,8 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { getSiteMeta } from "@/lib/data";
-import { dayLabel, isStale, monthLabel } from "@/lib/metrics";
+import { isStale, monthLong } from "@/lib/metrics";
+import HeaderNav from "./HeaderNav";
 import StaleDataBanner from "./StaleDataBanner";
 import { loadCountedPosts } from "./themeData";
 import "./globals.css";
@@ -32,15 +33,19 @@ const newsreader = localFont({
   adjustFontFallback: "Times New Roman",
 });
 
+// What a page says about itself in search results and link previews when it
+// sets nothing of its own.
+const DESCRIPTION =
+  "How people in Reddit’s AI-companion communities talk, counted month by month across six themes.";
+
 export const metadata: Metadata = {
   // `default` shows on the homepage (template is not applied to it); every
   // other page passes a bare segment and the template adds the suffix.
   title: {
-    default: "My Friend Is AI — How people on Reddit talk about their AI companions",
+    default: "My Friend Is AI — AI companions on Reddit, month by month",
     template: "%s — My Friend Is AI",
   },
-  description:
-    "How people in Reddit's AI-companion communities talk about love, sex, consciousness, support, addiction and loss, counted month by month.",
+  description: DESCRIPTION,
   metadataBase: new URL("https://myfriendisai.com"),
   applicationName: "My Friend Is AI",
   authors: [{ name: "My Friend Is AI" }],
@@ -51,9 +56,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "My Friend Is AI",
-    // Kept short so the last sentence survives truncation on social cards.
-    description:
-      "How people in Reddit's AI-companion communities talk, month by month. It counts posts, not people.",
+    description: DESCRIPTION,
     url: "https://myfriendisai.com",
     siteName: "My Friend Is AI",
     type: "website",
@@ -62,8 +65,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "My Friend Is AI",
-    description:
-      "How people in Reddit's AI-companion communities talk, month by month. It counts posts, not people.",
+    description: DESCRIPTION,
   },
   robots: {
     index: true,
@@ -87,32 +89,19 @@ export default function RootLayout({
 
   return (
     <html lang="en">
-      <body className={`antialiased ${inter.className} ${newsreader.variable}`}>
+      {/* A full-height column, so the footer sits at the bottom of short pages. */}
+      <body className={`antialiased min-h-dvh flex flex-col ${inter.className} ${newsreader.variable}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@graph": [
-                {
-                  "@type": "WebSite",
-                  "@id": "https://myfriendisai.com/#website",
-                  url: "https://myfriendisai.com",
-                  name: "My Friend Is AI",
-                  description:
-                    "How people in Reddit's AI-companion communities talk, counted month by month across six themes.",
-                  publisher: { "@id": "https://myfriendisai.com/#org" },
-                  inLanguage: "en-US",
-                },
-                {
-                  "@type": "Organization",
-                  "@id": "https://myfriendisai.com/#org",
-                  name: "My Friend Is AI",
-                  url: "https://myfriendisai.com",
-                  description:
-                    "One person's project, made with Claude, counting how AI-companion communities on Reddit talk.",
-                },
-              ],
+              "@type": "WebSite",
+              "@id": "https://myfriendisai.com/#website",
+              url: "https://myfriendisai.com",
+              name: "My Friend Is AI",
+              description: DESCRIPTION,
+              inLanguage: "en-US",
             }),
           }}
         />
@@ -120,13 +109,12 @@ export default function RootLayout({
         {meta.date_end && (
           <StaleDataBanner
             dataThrough={meta.date_end}
-            dataThroughLabel={dayLabel(meta.date_end)}
-            chartsThroughLabel={monthLabel(meta.last_complete_month)}
+            chartsThrough={monthLong(meta.last_complete_month)}
             staleAtBuild={isStale(meta.date_end)}
           />
         )}
         <header className="border-b border-border">
-          <div className="max-w-[1080px] mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-3 sm:gap-0">
+          <div className="max-w-[1080px] mx-auto px-4 sm:px-8 pt-4 pb-1 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-1 sm:gap-0">
             <Link
               href="/"
               className="font-display text-lg tracking-tight whitespace-nowrap hover:opacity-80 transition-opacity"
@@ -135,49 +123,25 @@ export default function RootLayout({
               {" "}
               <span style={{ fontWeight: 600, color: "#F8FAFC", fontStyle: "normal" }}>AI</span>
             </Link>
-            <nav aria-label="Primary" className="flex gap-6 text-sm text-muted">
-              <Link
-                href="/#themes"
-                className="inline-flex items-center min-h-11 md:min-h-0 hover:text-foreground transition-colors"
-              >
-                Themes
-              </Link>
-              <Link
-                href="/communities"
-                className="inline-flex items-center min-h-11 md:min-h-0 hover:text-foreground transition-colors"
-              >
-                Communities
-              </Link>
-              <Link
-                href="/about"
-                className="inline-flex items-center min-h-11 md:min-h-0 hover:text-foreground transition-colors"
-              >
-                About
-              </Link>
-              <a
-                href="https://github.com/hopeshub/myfriendisai"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center min-h-11 md:min-h-0 whitespace-nowrap hover:text-foreground transition-colors"
-              >
-                GitHub ↗
-              </a>
-            </nav>
+            <HeaderNav />
           </div>
         </header>
 
-        <main id="main" tabIndex={-1}>{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1">{children}</main>
 
         <footer className="border-t border-border mt-20">
           <div className="max-w-[1080px] mx-auto px-4 sm:px-8 py-8 text-sm text-muted flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-col gap-1 max-w-[620px]">
               <span>
-                One person&rsquo;s project, made with Claude, an AI model from
-                Anthropic, which competes with OpenAI.
+                One person&rsquo;s project, made with Claude.
               </span>
               <span>
-                {counted > 0 && <>About {counted.toLocaleString("en-US")} posts behind the theme charts. </>}
-                {meta.date_end && <>Data through {dayLabel(meta.date_end)}.</>}
+                {counted > 0 && (
+                  <>
+                    About {counted.toLocaleString("en-US")} posts behind the theme charts,
+                    through {monthLong(meta.last_complete_month)}.
+                  </>
+                )}
               </span>
             </div>
             <nav aria-label="Footer" className="flex flex-wrap gap-x-5">

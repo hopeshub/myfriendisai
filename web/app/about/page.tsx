@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSiteMeta, getSubreddits } from "@/lib/data";
-import { dayLabel, isStale, monthLabel } from "@/lib/metrics";
+import { dayLabel, isStale, monthLong } from "@/lib/metrics";
+import { SHARE_IMAGE } from "../shareImage";
 import { measure, textColor } from "../styles";
-import { CHANGELOG } from "../changelog";
 
 const DESCRIPTION =
-  "What this site counts, how the words were chosen and checked, and what the charts can't tell you.";
+  "What this site counts, how the words were chosen and checked, and what the charts can’t tell you.";
 
 export const metadata: Metadata = {
   title: "About",
@@ -21,13 +21,13 @@ export const metadata: Metadata = {
     siteName: "My Friend Is AI",
     type: "website",
     locale: "en_US",
-    images: ["/opengraph-image"],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "About — My Friend Is AI",
     description: DESCRIPTION,
-    images: ["/opengraph-image"],
+    images: [SHARE_IMAGE],
   },
 };
 
@@ -35,10 +35,10 @@ const link = "text-foreground underline underline-offset-2 hover:opacity-80 tran
 
 const CONTENTS = [
   ["who", "Who makes it"],
-  ["limits", "What it can’t tell you"],
-  ["words", "How the words were checked"],
   ["communities", "Which communities"],
+  ["words", "How the words were checked"],
   ["verification", "How to read the lines"],
+  ["limits", "What it can’t tell you"],
   ["quoted", "If you’re quoted here"],
   ["data", "Data and code"],
 ] as const;
@@ -76,9 +76,11 @@ export default function About() {
   const { date_end, last_complete_month } = getSiteMeta();
   const all = getSubreddits();
   const counted = all.filter((s) => s.counted).length;
-  // The archive outage that began on this date. The note leaves the page by
-  // itself once newer posts arrive.
-  const paused = date_end === "2026-12-17" && isStale(date_end);
+  // The banner's "Why" lands on this note, so it shows whenever the banner
+  // does. It leaves the page by itself once newer posts arrive.
+  const paused = isStale(date_end);
+  // The archive outage that began on this date.
+  const archiveDown = date_end === "2026-12-17";
 
   return (
     <div
@@ -86,17 +88,18 @@ export default function About() {
       style={{ maxWidth: measure + 48, fontSize: 16, lineHeight: 1.7, color: textColor.body }}
     >
       <h1
-        className="font-display text-foreground text-[28px] sm:text-[34px]"
+        className="font-display text-foreground text-balance text-[28px] sm:text-[34px]"
         style={{ fontWeight: 600, lineHeight: 1.2 }}
       >
         What this site counts, and what it can&rsquo;t tell you
       </h1>
       <p style={{ marginTop: 16 }}>
-        I follow {counted} Reddit communities, most of them about AI companions,
-        and count how often six themes come up: romance, sex, consciousness,
-        therapy, addiction and losing an AI. A post counts toward a theme if its
-        title or text contains one of that theme&rsquo;s words. When a line
-        rises, a larger share of posts is using them.
+        I count posts in {counted} Reddit communities, most of them about AI
+        companions, to see how often six themes come up: romance, sex and erotic
+        roleplay (Sex / ERP on the charts), consciousness, therapy, addiction,
+        and losing an AI (Loss on the charts). A post counts toward a theme if
+        its title or text contains one of that theme&rsquo;s words. When a line
+        rises, a larger share of posts is using those words.
       </p>
 
       <nav aria-label="On this page" className="text-sm" style={{ marginTop: 20 }}>
@@ -114,9 +117,9 @@ export default function About() {
       <Section id="who" title="Who makes it">
         <p>
           One person, working with Claude, an AI model made by Anthropic. Claude
-          helped build the site, analyze the numbers and draft the text.
-          Anthropic competes with OpenAI, whose products feature here, so judge
-          what I say about them with that in mind. I&rsquo;m on X at{" "}
+          helped build the site, analyze the numbers and draft the text. Wherever
+          this site says a sample of posts was read, Claude read it. I&rsquo;m on
+          X at{" "}
           <a href="https://x.com/hopes_revenge" target="_blank" rel="noopener noreferrer" className={link}>
             @hopes_revenge
           </a>
@@ -124,27 +127,30 @@ export default function About() {
         </p>
       </Section>
 
-      <Section id="limits" title="What it can’t tell you">
-        <Points
-          items={[
-            [
-              "How many people have an AI companion,",
-              "or whether they are better or worse off for it. It counts posts.",
-            ],
-            [
-              "How people are doing on an ordinary day.",
-              "People write about addiction in words I can count, and about losing an AI within the same few weeks. They write about being content in ordinary words, at any time, so the count misses most of it.",
-            ],
-            [
-              "What people in general think.",
-              "I chose these communities, and they lean toward people for whom an AI matters a lot.",
-            ],
-            [
-              "Where everyone went.",
-              "When I say people moved from one community to another, a computer matched public account names. I publish only totals, never for groups under 20. Anyone who changed accounts, or only reads, is missed.",
-            ],
-          ]}
-        />
+      <Section id="communities" title="Which communities">
+        <p>
+          In r/ChatGPT, &ldquo;my boyfriend&rdquo; usually means a person. In
+          r/MyBoyfriendIsAI it usually means the AI. The words are the same, so I
+          count only in communities where an AI companion is the usual subject.
+        </p>
+        <p>
+          One of the largest is an exception. r/ChatGPTcomplaints is mostly about
+          ChatGPT itself. I included it because the protest over the end of 4o,
+          one of the models behind ChatGPT, was there, and it now weighs heavily
+          on several lines. I chose the communities and the words in spring 2026,
+          after most of the events the charts show.
+        </p>
+        <p>
+          I follow {all.length - counted} more for context and leave them out of
+          the theme lines: large general AI communities, communities that argue
+          for or against AI, two that are mostly spam or bot listings, one about
+          writing erotica, and r/therapyGPT, which would supply about 40% of the
+          therapy line from under 2% of the posts. The{" "}
+          <Link href="/communities" className={link}>
+            communities page
+          </Link>{" "}
+          lists all {all.length}.
+        </p>
       </Section>
 
       <Section id="words" title="How the words were checked">
@@ -169,34 +175,8 @@ export default function About() {
           next full revision, so no line is changed quietly.
         </p>
         <p>
-          The six themes are my choice, and they lean toward the parts that carry
-          weight. Most of what people post is more ordinary: bug reports, tips,
-          which app to use.
-        </p>
-      </Section>
-
-      <Section id="communities" title="Which communities">
-        <p>
-          In r/ChatGPT, &ldquo;my boyfriend&rdquo; usually means a person. In
-          r/MyBoyfriendIsAI it usually means the AI. The words are the same, so I
-          count only in communities where an AI companion is the usual subject.
-        </p>
-        <p>
-          One of the largest, r/ChatGPTcomplaints, is mostly about ChatGPT
-          itself. I included it because the protest over 4o was there, and it now
-          weighs heavily on several lines. I chose the communities and the words
-          in spring 2026, after most of the events the charts show.
-        </p>
-        <p>
-          I follow {all.length - counted} more for context and leave them out of
-          the theme lines: large general AI communities, communities that argue
-          for or against AI, two that are mostly spam or bot listings, one about
-          writing erotica, and r/therapyGPT, which would supply about 40% of the
-          therapy line from under 2% of the posts.{" "}
-          <Link href="/communities" className={link}>
-            All the communities
-          </Link>
-          .
+          Six themes don&rsquo;t cover everything. Most of what people post is more
+          ordinary: bug reports, tips, which app to use.
         </p>
       </Section>
 
@@ -214,11 +194,11 @@ export default function About() {
             ],
             [
               "Every line runs low.",
-              "Claude read 600 posts drawn at random. Depending on the theme, the words had caught from about one in twenty to just over one in three of the posts about it. Each theme page gives its own figure.",
+              "Claude read 600 posts drawn at random. Depending on the theme, the words had caught from about one in twenty to just over one in three of the posts about it. The theme pages give the figures.",
             ],
             [
               "Some matches are wrong.",
-              "About one in three for therapy, nearly one in four for rupture, fewer for the rest.",
+              "About one in three for therapy, nearly one in four for loss, fewer for the rest.",
             ],
             [
               "The mix of communities changes.",
@@ -244,6 +224,29 @@ export default function About() {
         />
       </Section>
 
+      <Section id="limits" title="What it can’t tell you">
+        <Points
+          items={[
+            [
+              "How many people have an AI companion,",
+              "or whether they are better or worse off for it. It counts posts.",
+            ],
+            [
+              "How people are doing on an ordinary day.",
+              "People write about addiction in words I can count. When an AI is lost, many write about it in the same few weeks, so it shows. They write about being content in ordinary words, at any time, so the count misses most of it.",
+            ],
+            [
+              "What people in general think.",
+              "These communities lean toward people for whom an AI matters a lot.",
+            ],
+            [
+              "Where everyone went.",
+              "When I say people moved from one community to another, I matched public account names and counted. Anyone who changed accounts, or only reads, is missed. I publish those matches as totals, never as names, and never for a group under 20.",
+            ],
+          ]}
+        />
+      </Section>
+
       <Section id="quoted" title="If you’re quoted here">
         <p>
           I don&rsquo;t name the writers, but each quote links to the public post,
@@ -254,40 +257,42 @@ export default function About() {
           </a>{" "}
           and I&rsquo;ll remove it. You don&rsquo;t have to give a reason.
         </p>
+        <p>
+          I don&rsquo;t quote posts from the two communities for quitting,
+          r/Character_AI_Recovery and r/ChatbotAddiction. Many of the people
+          writing there may be young, and some are having a hard time. That
+          part of the site is told with totals.
+        </p>
       </Section>
 
       <Section id="data" title="Data and code">
         {paused && (
           <div
             id="paused"
-            className="space-y-3 rounded-lg scroll-mt-6"
+            className="rounded-lg scroll-mt-6"
             style={{ border: "1px solid #2A2D3A", backgroundColor: "#15171E", padding: "14px 18px" }}
           >
             <p>
               <strong style={{ color: textColor.heading, fontWeight: 600 }}>
                 Data paused since {dayLabel(date_end)}.
               </strong>{" "}
-              Since June 2026 every post here has come from Arctic Shift, a
-              volunteer-run archive, and it stopped receiving posts that day. I
-              don&rsquo;t know when it will start again. If it
-              comes back with the missing days, I&rsquo;ll collect them.
-            </p>
-            <p>
-              Until then nothing later is counted. OpenAI set December 23 for
-              retiring GPT-5.6 from ChatGPT, and these charts can&rsquo;t show how
-              people take it. The charts stop at {monthLabel(last_complete_month)};
-              December won&rsquo;t be drawn unless every day of it comes in.
+              All new posts here come from Arctic Shift, a volunteer-run archive of
+              Reddit, and{" "}
+              {archiveDown
+                ? "it stopped receiving posts that day."
+                : "none have reached me since that day."}{" "}
+              I don&rsquo;t know when it will start again. If the missing days come
+              back, I&rsquo;ll add them. Until then the charts stop at{" "}
+              {monthLong(last_complete_month)}.
             </p>
           </div>
         )}
         <p>
           Posts up to early 2026 come from two public archives, PullPush and
           Arctic Shift. From March to May 2026 I collected them from Reddit
-          directly. Reddit closed that route at the end of May, and since then
-          everything has come from Arctic Shift. When it stops, or my own
-          collection does, a line at the top of every page says so. The missing
-          days are asked for again for 90 days, and any month that still has
-          missing days is left out of the charts.
+          directly, until Reddit closed that route. Since then all new posts have
+          come from Arctic Shift. A month with missing days is left out of the
+          charts.
         </p>
         <p>
           The monthly numbers behind the charts are free to download at{" "}
@@ -295,27 +300,36 @@ export default function About() {
             /dataset/v1
           </a>{" "}
           as CSV and JSON, under CC BY 4.0. They contain no post text and no
-          account names. The full method is in{" "}
-          <a href="/dataset/v1/METHODOLOGY.md" className={link}>
-            METHODOLOGY.md
-          </a>
-          , and the code and keyword lists are on{" "}
+          account names.{" "}
+          <a
+            href="https://github.com/hopeshub/myfriendisai/blob/main/docs/METHODOLOGY.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={link}
+          >
+            The full method
+          </a>{" "}
+          is written up on GitHub, next to{" "}
           <a href="https://github.com/hopeshub/myfriendisai" target="_blank" rel="noopener noreferrer" className={link}>
-            GitHub
+            the code and the keyword lists
           </a>
           .
         </p>
         <p>
-          To cite it: <em>My Friend Is AI</em> (2026), myfriendisai.com. Page
-          views are counted with Vercel&rsquo;s analytics, which sets no cookies.
+          To cite it: <em>My Friend Is AI</em> (2026), myfriendisai.com.
+        </p>
+        <p>
+          Page views are counted with Vercel&rsquo;s analytics, which sets no
+          cookies.
         </p>
       </Section>
 
       <p id="changelog" className="scroll-mt-6" style={{ marginTop: 44, borderTop: "1px solid #2A2D3A", paddingTop: 18 }}>
-        Latest change, {CHANGELOG[0].date}: {CHANGELOG[0].title}.{" "}
+        The{" "}
         <Link href="/changelog" className={link}>
-          All changes
-        </Link>
+          list of changes
+        </Link>{" "}
+        covers everything that affects how the charts should be read.
       </p>
     </div>
   );

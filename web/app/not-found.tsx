@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { measure, textColor } from "./styles";
 
 // A bare segment — the root layout's title template adds the site suffix, the
 // same way every other page composes its title.
@@ -12,20 +13,35 @@ export const metadata: Metadata = {
   alternates: { canonical: null },
 };
 
+const link = "text-foreground underline underline-offset-2 hover:opacity-80 transition-opacity";
+
 export default function NotFound() {
   return (
-    <div className="max-w-xl mx-auto px-4 py-24 text-center">
-      <h1 className="text-4xl font-bold mb-4">404</h1>
-      <p className="text-muted mb-8">
-        There&rsquo;s no page at this address. The home page has the tracker;
-        the about page explains how it all works.
-      </p>
-      <Link
-        href="/"
-        className="inline-block px-5 py-2.5 text-sm font-medium rounded-lg bg-card border border-border hover:bg-[#1F2233] transition-colors"
+    <div
+      className="mx-auto px-4 sm:px-6 py-10 sm:py-14"
+      style={{ maxWidth: measure + 48, fontSize: 16, lineHeight: 1.7, color: textColor.body }}
+    >
+      <h1
+        className="font-display text-foreground text-balance text-[28px] sm:text-[34px]"
+        style={{ fontWeight: 600, lineHeight: 1.2 }}
       >
-        Back to home
-      </Link>
+        Page not found
+      </h1>
+      <p style={{ marginTop: 16 }}>
+        There&rsquo;s no page at this address. Try the{" "}
+        <Link href="/" className={link}>
+          homepage
+        </Link>
+        , the{" "}
+        <Link href="/communities" className={link}>
+          communities
+        </Link>{" "}
+        or{" "}
+        <Link href="/about" className={link}>
+          About
+        </Link>
+        .
+      </p>
     </div>
   );
 }

@@ -19,6 +19,11 @@ function getDataDate(): string {
 export default function sitemap(): MetadataRoute.Sitemap {
   const subreddits = getSubreddits();
   const dataDate = getDataDate();
+  // The pages that are mostly text change when I rewrite them, not when new
+  // posts arrive, so during an archive outage the data date would tell search
+  // engines there is nothing new to read. They use the build date instead.
+  const builtOn = new Date().toISOString().slice(0, 10);
+  const textDate = dataDate > builtOn ? dataDate : builtOn;
 
   const communityPages = subreddits.map((s) => ({
     url: `https://myfriendisai.com/communities/${s.subreddit}`,
@@ -38,13 +43,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: "https://myfriendisai.com",
-      lastModified: dataDate,
+      lastModified: textDate,
       changeFrequency: "daily",
       priority: 1,
     },
     {
       url: "https://myfriendisai.com/about",
-      lastModified: dataDate,
+      lastModified: textDate,
       changeFrequency: "weekly",
       priority: 0.8,
     },
@@ -56,7 +61,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: "https://myfriendisai.com/changelog",
-      lastModified: dataDate,
+      lastModified: textDate,
       changeFrequency: "monthly",
       priority: 0.4,
     },
