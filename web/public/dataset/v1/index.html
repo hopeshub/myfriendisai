@@ -3,69 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Friend Is AI — public aggregate dataset (v1)</title>
-<meta name="description" content="Downloadable aggregate dataset behind the charts at myfriendisai.com: monthly per-theme keyword counts and monthly per-community post volumes.">
+<title>Dataset — My Friend Is AI</title>
+<meta name="description" content="The monthly numbers behind the charts at myfriendisai.com, as CSV and JSON: six themes and every community’s posts per month.">
+<link rel="canonical" href="https://myfriendisai.com/dataset/v1">
+<meta property="og:title" content="Dataset — My Friend Is AI">
+<meta property="og:description" content="The monthly numbers behind the charts, as CSV and JSON: six themes and every community’s posts per month.">
+<meta property="og:url" content="https://myfriendisai.com/dataset/v1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Friend Is AI">
+<meta property="og:image" content="https://myfriendisai.com/opengraph-image">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root { color-scheme: dark; }
+  * { box-sizing:border-box; }
   body { background:#0F1117; color:#C4CEDB; margin:0;
-         font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
-  main { max-width:720px; margin:0 auto; padding:40px 20px 64px; }
-  h1 { color:#F8FAFC; font-size:26px; font-weight:600; margin:0 0 6px; }
-  .eyebrow { color:#F59E0B; font-size:12px; letter-spacing:.08em;
-             text-transform:uppercase; margin-bottom:10px; }
+         font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:728px; margin:0 auto; padding:32px 24px 64px; }
+  h1, h2 { color:#F8FAFC; font-family:Newsreader,Georgia,"Times New Roman",serif; font-weight:600; }
+  h1 { font-size:32px; line-height:1.2; margin:28px 0 14px; }
+  h2 { font-size:22px; line-height:1.3; margin:40px 0 8px; }
+  h3 { color:#F1F4F8; font-size:16px; font-weight:600; line-height:1.4; margin:0; }
   p { margin:0 0 16px; }
-  a { color:#F1F4F8; }
-  table { border-collapse:collapse; width:100%; margin:0 0 24px; font-size:15px; table-layout:fixed; }
-  td, th { overflow-wrap:anywhere; }
-  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid #1E293B;
-           vertical-align:top; }
-  th { color:#9AA7B8; font-weight:500; font-size:13px; }
-  td.n { font-variant-numeric:tabular-nums; white-space:nowrap; color:#9AA7B8; }
-  .note { color:#7E8B9E; font-size:14px; }
-  hr { border:0; border-top:1px solid #1E293B; margin:28px 0; }
+  a { color:#F1F4F8; text-underline-offset:2px; }
+  a:hover { opacity:.8; }
+  a:focus-visible { outline:2px solid #F59E0B; outline-offset:3px; border-radius:2px; }
+  ul { list-style:none; margin:14px 0 0; padding:0; }
+  li { display:grid; grid-template-columns:minmax(0,1fr) 264px; gap:4px 28px;
+       padding:16px 0; border-top:1px solid #2A2D3A; }
+  li p { margin:4px 0 0; font-size:15px; line-height:1.55; }
+  .files { display:flex; flex-direction:column; align-items:flex-start; gap:4px; font-size:14px; }
+  .rows { color:#9AA7B8; }
+  .home { display:inline-block; }
+  @media (max-width:640px) {
+    main { padding:16px 16px 48px; }
+    h1 { font-size:28px; margin-top:12px; }
+    li { grid-template-columns:minmax(0,1fr); }
+    .files { gap:0; margin-top:4px; }
+    .files a, .home { display:inline-flex; align-items:center; min-height:44px; }
+    .rows { padding:6px 0; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <div class="eyebrow">Public dataset v1</div>
-  <h1>My Friend Is AI — aggregate dataset</h1>
-  <p>The numbers behind the charts at <a href="/">myfriendisai.com</a>, as plain
-  CSV and JSON. Data through <strong>2026-11</strong>; the in-progress
-  calendar month is excluded.</p>
-  <p>Derived counts only — no post text, no titles, no usernames, no post IDs.</p>
+  <a class="home" href="/">My Friend Is AI</a>
+  <h1>The numbers behind the charts</h1>
+  <p>Monthly numbers for the six theme lines and for every community, as plain
+  CSV and JSON. They hold counts and rates only: no post text, no titles, no
+  account names.</p>
+  <p>Data through November 2026. A month is added once every day of it has
+  been collected.</p>
 
-  <table>
-    <thead><tr><th>File</th><th>Rows</th><th>What it is</th></tr></thead>
-    <tbody>
-      <tr><td><a href="/dataset/v1/monthly_theme_counts.csv">monthly_theme_counts.csv</a> ·
-              <a href="/dataset/v1/monthly_theme_counts.json">.json</a></td>
-          <td class="n">262</td>
-          <td>Per theme per month: published keyword count, denominator, rate per 1,000.</td></tr>
-      <tr><td><a href="/dataset/v1/monthly_community_volumes.csv">monthly_community_volumes.csv</a> ·
-              <a href="/dataset/v1/monthly_community_volumes.json">.json</a></td>
-          <td class="n">1,974</td>
-          <td>Per tracked community per month: post volume, with tier.</td></tr>
-      <tr><td><a href="/dataset/v1/README.md">README.md</a></td><td class="n">—</td>
-          <td>Column-by-column schema, provenance, and how to read the numbers.</td></tr>
-      <tr><td><a href="/dataset/v1/METHODOLOGY.md">METHODOLOGY.md</a></td><td class="n">—</td>
-          <td>Standalone statement of scope, method, validation, and limits.</td></tr>
-      <tr><td><a href="/dataset/v1/manifest.json">manifest.json</a></td><td class="n">—</td>
-          <td>Version, generation timestamp, row counts, SHA-256 hashes.</td></tr>
-    </tbody>
-  </table>
+  <h2>Files</h2>
+  <ul>
+    <li>
+      <div>
+        <h3>The six themes, month by month</h3>
+        <p>How many posts used each theme’s words, how many posts were counted,
+        and the rate per 1,000. The site shows the rupture theme as “Loss”; its
+        name in the files is still <em>rupture</em>.</p>
+      </div>
+      <div class="files">
+        <a href="/dataset/v1/monthly_theme_counts.csv" download>monthly_<wbr>theme_<wbr>counts.csv</a>
+        <a href="/dataset/v1/monthly_theme_counts.json" download>monthly_<wbr>theme_<wbr>counts.json</a>
+        <span class="rows">262 rows</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h3>The communities, month by month</h3>
+        <p>Posts per month in each community I follow, and whether its posts are
+        counted in the theme lines.</p>
+      </div>
+      <div class="files">
+        <a href="/dataset/v1/monthly_community_volumes.csv" download>monthly_<wbr>community_<wbr>volumes.csv</a>
+        <a href="/dataset/v1/monthly_community_volumes.json" download>monthly_<wbr>community_<wbr>volumes.json</a>
+        <span class="rows">1,974 rows</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h3>What each column means</h3>
+        <p>Every column, what the zeros mean, and a history of corrections.</p>
+      </div>
+      <div class="files">
+        <a href="https://github.com/hopeshub/myfriendisai/blob/main/web/public/dataset/v1/README.md" aria-label="Read on GitHub: README.md">Read on GitHub</a>
+        <a href="/dataset/v1/README.md" download>Download README.md</a>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h3>The full method</h3>
+        <p>Which communities, how the words were tested, how much they miss, and
+        what the numbers can’t show.</p>
+      </div>
+      <div class="files">
+        <a href="https://github.com/hopeshub/myfriendisai/blob/main/docs/METHODOLOGY.md" aria-label="Read on GitHub: METHODOLOGY.md">Read on GitHub</a>
+        <a href="/dataset/v1/METHODOLOGY.md" download>Download METHODOLOGY.md</a>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h3>Checksums</h3>
+        <p>The version, row counts, and a SHA-256 hash of each file, to check a
+        download.</p>
+      </div>
+      <div class="files">
+        <a href="/dataset/v1/manifest.json" download>manifest.json</a>
+      </div>
+    </li>
+  </ul>
 
-  <hr>
-  <p class="note"><strong>Read these as a floor, not a ceiling.</strong> The
-  keyword instrument is precision-first: in a reading of 600 random posts the
-  keywords had caught between 5% and 37% of the posts on each theme. Shape and timing are approximately honest; magnitude
-  is an undercount, and it is uneven across themes, so theme heights are not
-  comparable to each other. <a href="/dataset/v1/METHODOLOGY.md">METHODOLOGY.md</a> and the
-  site's <a href="/about">About page</a> state the limits in full.</p>
-  <p class="note">Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-  Cite as: <em>My Friend Is AI</em> (2026). <em>Reddit discourse tracker for
-  AI companionship communities</em> — public aggregate dataset v1.
-  myfriendisai.com. Code and validation records:
-  <a href="https://github.com/hopeshub/myfriendisai">github.com/hopeshub/myfriendisai</a>.</p>
+  <h2>Before you use them</h2>
+  <p>Every count runs low. When Claude, an AI model, read 600 posts drawn at
+  random, the keywords had caught between 5% and 37% of the posts on each theme.
+  Some themes are easier to catch than others, so compare a line with itself over
+  time, not one theme with another. The <a href="/about">About page</a> says what
+  else the numbers can’t tell you.</p>
+
+  <h2>License</h2>
+  <p>Free to use with credit, under
+  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cite as:
+  <em>My Friend Is AI</em> (2026). <em>Reddit discourse tracker for AI
+  companionship communities</em> — public aggregate dataset v1.
+  myfriendisai.com.</p>
 </main>
 </body>
 </html>
