@@ -45,11 +45,10 @@ export default function Sparkline({
 
   return (
     <svg
-      width={width}
-      height={height}
       viewBox={`0 0 ${width} ${height}`}
       aria-hidden
-      style={{ display: "block", overflow: "visible" }}
+      // Narrower on a phone, which leaves the community's name room to fit.
+      className="block overflow-visible w-[72px] h-[18px] sm:w-[96px] sm:h-[24px]"
     >
       <line
         x1={pad}
