@@ -8,8 +8,8 @@ import type { Lane, LineageEvent } from "./lineageShared";
 // scripts/homepage_figures.py --write: who a community's first 100 posters were
 // doesn't change from day to day.
 
-/** Ten of the counted communities, each new one under the community its first
- *  posters came from. The rest are on /communities. */
+/** Ten of the counted communities. One that drew its first posters mostly from
+ *  another sits below it. The rest are on /communities. */
 const LANES = [
   "replika", "SoulmateAI", "Paradot", "NomiAI", "KindroidAI",
   "CharacterAI", "CharacterAIrunaways",
@@ -17,7 +17,7 @@ const LANES = [
 ];
 
 export const LINEAGE_EVENTS: LineageEvent[] = [
-  { date: "2023-02-03", label: "Replika changes" },
+  { date: "2023-02-03", label: "Replika’s companions change" },
   { date: "2023-09-30", label: "The Soulmate app closes" },
   { date: "2024-09-24", label: "Character.AI retires its old website" },
   { date: "2025-08-07", label: "OpenAI removes 4o for the first time" },

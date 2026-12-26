@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import type { ThemeData } from "./themeData";
 import { useBreakpoint } from "./useBreakpoint";
@@ -11,13 +11,12 @@ import { measure } from "./styles";
 // server-render at a real width anyway, so ssr:false loses nothing.
 const TrendAtlas = dynamic(() => import("./TrendAtlas"), {
   ssr: false,
-  // Holds the space of the default view (1Y, three events) so nothing below
-  // jumps when the chunk lands: six strips + marker band + axis, with the
-  // event legend above the stack on desktop and below it at ≤768px. Heights
-  // measured from the rendered atlas: the legend wraps an extra line below
-  // 360px and between 769 and 800px.
+  // Holds the space of the default view (ALL, every event) so nothing below
+  // jumps when the chunk lands. Heights measured from the rendered atlas: they
+  // step down where a definition or an event label stops wrapping, and at 769px
+  // where the labels move beside the strips.
   loading: () => (
-    <div className="min-h-[815px] min-[360px]:min-h-[773px] min-[540px]:min-h-[725px] min-[769px]:min-h-[580px] min-[801px]:min-h-[563.5px]" />
+    <div className="min-h-[1255px] min-[340px]:min-h-[1216px] min-[360px]:min-h-[1176px] min-[375px]:min-h-[1117px] min-[420px]:min-h-[1093px] min-[768px]:min-h-[996px] min-[769px]:min-h-[742px] min-[900px]:min-h-[717.5px]" />
   ),
 });
 
@@ -25,12 +24,53 @@ type TimeRange = "6M" | "1Y" | "2Y" | "ALL";
 
 type Props = {
   /** How many communities feed the lines. */
-  counted: number; themeData: ThemeData; themeDataExclCai: ThemeData };
+  counted: number;
+  themeData: ThemeData;
+  themeDataExclCai: ThemeData;
+};
 type Scope = "all" | "excl-cai";
 
+// The reader's view lives in the address (?range=6M&without=CharacterAI), so
+// Back from a theme page and a shared link both restore it. It is read here
+// rather than with useSearchParams, which would take the page out of static
+// generation. The server renders the default view.
+const RANGES: TimeRange[] = ["6M", "1Y", "2Y", "ALL"];
+const watchers = new Set<() => void>();
+function watchAddress(onChange: () => void) {
+  watchers.add(onChange);
+  window.addEventListener("popstate", onChange);
+  return () => {
+    watchers.delete(onChange);
+    window.removeEventListener("popstate", onChange);
+  };
+}
+
+function useView(): [TimeRange, Scope, (range: TimeRange, scope: Scope) => void] {
+  const search = useSyncExternalStore(
+    watchAddress,
+    () => window.location.search,
+    () => "",
+  );
+  const params = new URLSearchParams(search);
+  const range = RANGES.find((r) => r === params.get("range")) ?? "ALL";
+  const scope: Scope = params.get("without") === "CharacterAI" ? "excl-cai" : "all";
+  const setView = (nextRange: TimeRange, nextScope: Scope) => {
+    const url = new URL(window.location.href);
+    if (nextRange === "ALL") url.searchParams.delete("range");
+    else url.searchParams.set("range", nextRange);
+    if (nextScope === "all") url.searchParams.delete("without");
+    else url.searchParams.set("without", "CharacterAI");
+    // With a #section left in the address, Back would return to that section
+    // instead of to where the reader was.
+    url.hash = "";
+    window.history.replaceState(null, "", url);
+    watchers.forEach((w) => w());
+  };
+  return [range, scope, setView];
+}
+
 export default function TrendsExplorer({ themeData, themeDataExclCai, counted }: Props) {
-  const [timeRange, setTimeRange] = useState<TimeRange>("ALL");
-  const [scope, setScope] = useState<Scope>("all");
+  const [timeRange, scope, setView] = useView();
   const { isMobileStrip: rawMobileStrip } = useBreakpoint();
   // Default to desktop during SSR/hydration to avoid layout flash
   const isMobileStrip = rawMobileStrip ?? false;
@@ -74,7 +114,7 @@ export default function TrendsExplorer({ themeData, themeDataExclCai, counted }:
           ).map(([s, label]) => (
             <button
               key={s}
-              onClick={() => setScope(s)}
+              onClick={() => setView(timeRange, s)}
               aria-pressed={scope === s}
               className="min-h-11 md:min-h-0 px-3 py-1.5 text-sm md:text-xs font-medium rounded-md transition-colors"
               style={{
@@ -98,10 +138,10 @@ export default function TrendsExplorer({ themeData, themeDataExclCai, counted }:
 
       {/* Time range selector */}
       <div className="flex gap-1 mb-3">
-        {(["6M", "1Y", "2Y", "ALL"] as TimeRange[]).map((range) => (
+        {RANGES.map((range) => (
           <button
             key={range}
-            onClick={() => setTimeRange(range)}
+            onClick={() => setView(range, scope)}
             aria-pressed={timeRange === range}
             aria-label={`Show ${range === "ALL" ? "all time" : `last ${range}`}`}
             className="flex-1 sm:flex-none h-11 md:h-auto px-3 py-1 text-sm md:text-xs font-medium rounded-md transition-colors"
@@ -117,7 +157,7 @@ export default function TrendsExplorer({ themeData, themeDataExclCai, counted }:
       </div>
 
       {/* Trend Atlas — six channels on one time axis. A plain section, not
-          a figure/role="img": the strips are links and must stay
+          a figure/role="img": the theme names are links and must stay
           discoverable in the accessibility tree (role="img" would collapse
           them into one opaque image). */}
       <section aria-label="Six themes over time">
@@ -125,7 +165,8 @@ export default function TrendsExplorer({ themeData, themeDataExclCai, counted }:
           Six line charts stacked on one shared time axis, one per theme. Each
           shows how many posts in every 1,000 used that theme&rsquo;s words, by
           month, on its own scale. Each line begins where its theme can first
-          be measured, and links to that theme&rsquo;s page.
+          be measured. Each theme&rsquo;s name links to its page, and the
+          numbers are in the table below.
         </p>
         <TrendAtlas
           themeData={activeData}
@@ -134,41 +175,32 @@ export default function TrendsExplorer({ themeData, themeDataExclCai, counted }:
         />
       </section>
 
-      <ul
+      <div
         style={{
           fontSize: isMobileStrip ? 14 : 13,
           color: "#9AA7B8",
-          marginTop: 18,
-          marginBottom: 0,
+          marginTop: 14,
           maxWidth: measure,
           lineHeight: 1.6,
-          listStyleType: "disc",
-          paddingLeft: 18,
         }}
       >
-        <li>
-          Don&rsquo;t compare one line&rsquo;s height with another&rsquo;s.
+        <p>
+          Read each line against itself, not against the others.
           &ldquo;Relapse&rdquo; is easy to count, but &ldquo;I love him&rdquo;
           could be about anyone.
-        </li>
-        <li style={{ marginTop: 6 }}>
-          The words miss most posts on every theme. Some matches are wrong too:
-          about one in three for therapy, nearly one in four for rupture.
-        </li>
-        <li style={{ marginTop: 6 }}>
-          Consciousness and therapy rest on few posts a month, and Sex / ERP
-          has thinned to a few dozen, so judge those over six months or more.
-        </li>
-        <li style={{ marginTop: 6 }}>
-          An event being marked doesn&rsquo;t mean a line moved.{" "}
+        </p>
+        <p style={{ marginTop: 8 }}>
+          The words miss most of the posts on each theme, and some matches are
+          wrong. Consciousness, therapy and Sex / ERP rest on few posts a
+          month, so judge those over six months or more.{" "}
           <a
             href="/about#verification"
             style={{ color: "#C8D0DC", textDecoration: "underline", textUnderlineOffset: 2 }}
           >
             How to read the lines
           </a>
-        </li>
-      </ul>
+        </p>
+      </div>
     </div>
   );
 }
