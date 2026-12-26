@@ -11,36 +11,56 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "December 2026",
-    title: "The homepage now leads with what is changing",
+    title: "The homepage reordered, and loose wording corrected",
+    items: [
+      "The homepage now opens on the day counts themselves, then who is posting and what they write about. The history follows, told once instead of three times, with the end of 4o last, and the page ends on what a count like this misses. The six-theme chart comes after the essay. Claims about companies now link to a source.",
+      "The theme the charts called Rupture is now shown as Loss. Its name in the downloadable files is still rupture.",
+      "Several sentences said “communities I follow” where the figure covered only the 22 communities I count. I follow 42 and count 22, and the text now keeps the two words apart.",
+      "The homepage said the talk outside r/CharacterAI “didn’t shrink.” That rested on r/ChatGPTcomplaints, which opened in October 2025 and is mostly about ChatGPT itself. Without it, those communities wrote about 43,000 posts in 2025 and again in the first eleven months of 2026, against 53,000 in 2023. The page now gives both.",
+      "The homepage said half of the people who wrote a loss post when 4o was retired had never posted in these communities. It meant before January 29, 2026, the day the retirement was announced, and now says so.",
+      "“It is no longer one app” compared Character.AI’s share of the quitting posts with its highest half-year. Measured from the second half of 2024, it went from about four posts in ten to a little over a third. The section now says that, and leads with the other apps being named more.",
+      "A numbered event now carries the same number on the homepage and on every theme page. On the six-theme chart, the markers for 4o’s launch and for April 2025 were replaced by the closing of the Soulmate app and the retirement of Character.AI’s old website, which the homepage describes.",
+      "On the theme charts, “6M,” “1Y” and “2Y” each showed one month too many. The six-theme chart now keeps the range and the choice of communities when you open a theme and come back, and each month’s figures can be read by touch or keyboard.",
+      "The communities pages were redrawn. Each community has one chart of its posts a month, with dated events, and smaller charts only where there is enough to draw. Communities where most recent posts were stored as removed, such as r/ChaiApp and r/FuckAI, are marked in the table.",
+      "Three smaller wordings were tightened. The homepage said about four posts in ten in the communities for quitting talk about roleplay; the figure is 37 in 100, and it now says more than a third. About and the Addiction page said that, with each community held at its late-2025 share, the addiction rate stayed roughly level after spring 2026; it eased a little. About said keyword samples are re-read every month; it is most months.",
+      "The footer’s count of posts behind the theme charts now stops at the last complete month, like the charts: about 823,000, where it said 827,000.",
+      "On theme pages, a keyword marked “kept anyway” is now marked “borderline,” and a line explains why a keyword’s first test can score higher than the later reading of the whole line.",
+      "The method document was shortened and reordered, with past corrections gathered in one section. It used to say the post database was available on request. It isn’t: it holds people’s posts and account names. The monthly figures stay public.",
+      "No charted number changed, and the downloadable figures are the same.",
+    ],
+  },
+  {
+    date: "December 2026",
+    title: "The homepage leads with the communities for quitting",
     items: [
       "The homepage now opens on the two communities for quitting AI chatbots, which keep growing while r/CharacterAI shrinks. It counts the words people there use, the day counts they post, and which apps they name. These are plain word counts in those two communities’ posts, separate from the six theme lines.",
       "Under that, the four years before in order: a dated list of nine turns, a new chart of where each community’s first posters came from (a line joins a new community to an older one when at least 20 of the new one’s first 100 posters had already posted in the older one), and the four times a company changed or closed an AI, with who turned up where afterwards.",
-      "Figures about people match public account names across the communities I follow. They are totals only, never for a group under 20, and they miss anyone who changed accounts, only reads, or went somewhere I don’t follow. The query behind each one is in the repository.",
+      "Figures about people match public account names across the communities I count. They are totals only, never for a group under 20, and they miss anyone who changed accounts, only reads, or went somewhere I don’t follow. The query behind each one is in the repository.",
       "Nothing about the six theme lines changed, and no charted number moved. Three charts left the homepage because the new ones cover the same ground.",
     ],
   },
   {
     date: "December 2026",
-    title: "The text rewritten, and who read what corrected",
+    title: "A correction about who read the samples, and the text rewritten",
     items: [
       "Earlier versions of this site said I read the test posts for every keyword by hand. That was wrong. Claude, an AI model, read them, against written definitions; I decided the borderline words and sorted about 70 posts myself as a check on the model. The random samples used to estimate how much the keywords miss were read by Claude too. The site, the methodology document and the dataset notes now say so. The counting itself has never used AI, and no number changed because of this.",
       "The homepage, theme pages and About page were rewritten. They now say which jumps have no known cause, how the lines look without r/ChatGPTcomplaints, and that the communities and words were chosen after most of the events shown. Two claims are gone because the data didn’t support them: that the sharpest movements never come from slow change, and that the anti-AI communities share an attitude with people who are trying to quit.",
       "Theme pages no longer list matched posts. They were picked automatically, and nobody had read them. Several quotes on the homepage were removed as well, including some that had been shortened without a mark. The quotes that remain are word for word. Most are extracts, and each links to the full post.",
       "A month with missing days is now left out of the charts, so one cut short by an outage is never drawn as a finished month. The archive this site reads from stopped updating on December 17, 2026.",
       "Theme pages now count the same posts as the lines. They had included posts by accounts that are left out of the charts; the sex/ERP page counted 177 too many. No charted number changed.",
-      "The marker for the May 2026 change to the rupture word list was removed from the charts, because nothing happened that day outside this site. Character.AI retiring its older chat styles that month was added.",
+      "The marker for the May 2026 change to the word list for loss posts was removed from the charts, because nothing happened that day outside this site. Character.AI retiring its older chat styles that month was added.",
     ],
   },
   {
     date: "November 2026",
     title: "Theme stories corrected for a shift in who is posting",
     items: [
-      "Much of the 2026 rise in the addiction and romance lines comes from a change in which communities are posting. r/CharacterAI, which carries little of either vocabulary, fell from about two thirds of the counted posts to under half, while the recovery rooms kept growing and r/aipartners arrived. Held at the late-2025 mix of communities, addiction rose about a quarter into early 2026 and has been level since. The addiction and romance stories and the About page now say this. These are wording changes; they move no number on the chart.",
+      "Much of the 2026 rise in the addiction and romance lines comes from a change in which communities are posting. r/CharacterAI, which carries little of either vocabulary, fell from about two thirds of the counted posts to under half, while the communities for quitting kept growing and r/aipartners arrived. Held at the late-2025 mix of communities, addiction rose about a quarter into early 2026 and has been level since. The addiction and romance stories and the About page now say this. These are wording changes; they move no number on the chart.",
       "The sex/ERP story now notes that the keywords catch less of that talk than they used to: in a sample of 600 posts, read by Claude, they found 9 of 16 sexual posts from 2023 and none of 14 from 2025–26. Part of that line’s long fall is the instrument.",
-      "Character.AI’s bankruptcy filing on October 12, 2026 is now marked as an event. On the monthly chart it is a small bump. By week, r/CharacterAI’s rupture rate tripled in the week of the filing, before anything about the product had changed.",
-      "The homepage line on r/replika emptying out now adds that part of the Replika conversation moved to Replika’s official subreddit, which this tracker doesn’t follow.",
+      "Character.AI’s bankruptcy filing on October 12, 2026 is now marked as an event. On the monthly chart it is a small bump. By week, r/CharacterAI’s rate of loss posts tripled in the week of the filing, before anything about the product had changed.",
+      "The homepage line on r/replika emptying out now adds that part of the Replika conversation moved to Replika’s official subreddit, which this site doesn’t follow.",
       "Three more accounts are excluded from every count. One is r/MyBoyfriendIsAI’s moderator account, whose weekly image-thread invitation contains “a steamy scene” and so counted as sex/ERP; removing it lowers the sex/ERP line by about 3–9% from May 2026 on. That is the correction, not a change in the discourse. The other two belong to a ring that posts identical template prompts across communities; none of their posts was tagged.",
-      "Three communities were added as context: r/Ai_art_is_not_art and r/cogsuckers in the anti-AI cluster on the homepage, and r/therapyGPT, where people use general chatbots as a therapist. r/therapyGPT is kept out of the theme lines because, from under 2% of the posts, it would supply about 40% of the therapy line on its own. Each was added with its full history. No theme number changed.",
+      "Three communities were added as context: r/Ai_art_is_not_art and r/cogsuckers among the communities that argue about AI, and r/therapyGPT, where people use general chatbots as a therapist. r/therapyGPT is kept out of the theme lines because, from under 2% of the posts, it would supply about 40% of the therapy line on its own. Each was added with its full history. No theme number changed.",
     ],
   },
   {
@@ -72,7 +92,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "June 2026",
     title: "Collection moved from Reddit to the archive",
     items: [
-      "Reddit ended unauthenticated data access on May 30, 2026. Daily collection paused from May 29 to June 9; the missing days were recovered from the Arctic Shift archive, and collection has run from the archive ever since. The charted lines count post text only and are unaffected, but two secondary figures froze: subscriber counts and average post score have no archive equivalent and stay at their last Reddit reading — late May for the companion communities, June 7 for the ambient ones (added later, so read once more on the final day Reddit answered) — labeled as such on the community pages.",
+      "Reddit ended unauthenticated data access on May 30, 2026. Daily collection paused from May 29 to June 9; the missing days were recovered from the Arctic Shift archive, and collection has run from the archive ever since. The charted lines count post text only and are unaffected, but two secondary figures froze: subscriber counts and average post score have no archive equivalent and stay at their last Reddit reading — late May for the companion communities, June 7 for the communities that argue about AI (added later, so read once more on the final day Reddit answered) — labeled as such on the community pages.",
     ],
   },
   {
@@ -86,7 +106,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "May 2026",
     title: "Five communities added",
     items: [
-      "Five more AI-companionship communities joined the tracked set — r/aipartners, r/ReplikaLovers, r/ILoveMyReplika, r/MyBoyfriendIsAI_Open and r/NectarAI. They were picked from a wider candidate list by reading post samples and keeping only those genuinely centered on companionship discourse rather than tech support or platform-migration chatter. Their history was backfilled from the archive and keyword-tagged in the same pass, so no line has a seam at this date. They are romance-heavy and have grown since: by mid-2026 they supply about one post in eleven, and part of the 2026 romance rise is their joining the set.",
+      "Five more communities about AI companions were added: r/aipartners, r/ReplikaLovers, r/ILoveMyReplika, r/MyBoyfriendIsAI_Open and r/NectarAI. They were picked from a longer list by reading samples of their posts and keeping those that are mostly about companionship, not tech support or moving between apps. Their history was backfilled from the archive and keyword-tagged in the same pass, so no line has a seam at this date. They are romance-heavy and have grown since: by mid-2026 they supply about one post in eleven, and part of the 2026 romance rise is their joining the set.",
       "Correction, December 2026: three of the five, r/aipartners, r/ReplikaLovers and r/ILoveMyReplika, were collected with a 500-post limit, so their earliest posts are missing.",
     ],
   },
@@ -102,6 +122,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Theme accuracy re-checked",
     items: [
       "Re-checked that keywords land on the theme they claim — about 1,800 tagged posts re-read by Claude, then about 70 sorted by me as a check on it. Keywords reliably identify AI-companion discourse; sorting it into the right theme is tightest for sex/ERP and addiction, and holds up better for therapy and consciousness than that first automated pass suggested. The re-check also confirmed that therapy and addiction are largely one subject — the same reliance on an AI, framed once as help and once as a problem. No keywords changed: the response to a fast-moving vocabulary is disclosure, not constant edits.",
+      "Correction, December 2026: therapy came out lower when every post on its line was read. About one in three of its matches are about something else.",
     ],
   },
   {
@@ -113,9 +134,9 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "May 2026",
-    title: "Rupture vocabulary expanded",
+    title: "Loss vocabulary expanded",
     items: [
-      "Added grief-and-farewell language; the earlier keywords caught only metaphors like “lobotomized.” The whole rupture line was re-counted with the wider net, so it sits higher across its full length — the change is in the instrument, not in the discourse.",
+      "Added grief-and-farewell language; the earlier keywords caught only metaphors like “lobotomized.” The whole line, then called Rupture, was re-counted with the wider net, so it sits higher across its full length — the change is in the instrument, not in the discourse.",
     ],
   },
   {

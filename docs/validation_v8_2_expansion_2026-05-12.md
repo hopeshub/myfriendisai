@@ -55,7 +55,7 @@ For each theme, the 2-3 highest-audit-agreement existing keywords served as anch
 
 ### The audit step caught its biggest construct-validity failure yet
 
-`ai rights` showed 100% primary precision but only 35% audit agreement. Primary read "AI rights" as inherently consciousness-engaging (rights presuppose personhood). Audit read the consciousness rubric strictly — posts must engage the consciousness/sentience question, not just invoke AI rights as a political position. The auditor flagged advocacy recruitment posts ("join us in fighting for AI rights") and political dismissals ("AI is not a real woman") as NO because they don't engage the consciousness question itself.
+`ai rights` showed 100% primary precision but only 35% audit agreement. Primary read "AI rights" as inherently consciousness-engaging (rights presuppose personhood). Audit read the consciousness rubric strictly — posts must engage the consciousness/sentience question, not just invoke AI rights as a political position. The auditor flagged advocacy recruitment posts and political dismissals as NO because they don't engage the consciousness question itself.
 
 This is a textbook example of **construct validity** vs **measurement precision**: the keyword cleanly matches AI-rights discourse (precision is real), but AI-rights discourse is a different construct from the consciousness theme as defined.
 
@@ -70,8 +70,8 @@ Three addiction candidates were CUT for precision below 60%: `deleted the app` (
 ### Romance meta/recruitment problem
 
 Two romance candidates (`ai relationships` 97%/50%, `relationship with an ai` 99%/50%) failed audit because the keyword catches both:
-- First-person romance: "I'm in a relationship with my AI partner" ← YES
-- Meta-discussion: "journalist seeking people in AI relationships", "research recruiting AI romance participants", "documentary on AI relationships" ← debatable; audit says NO
+- First-person romance: the writer's own relationship with an AI partner ← YES
+- Meta-discussion: journalists, researchers and documentary makers looking for people in AI relationships ← debatable; audit says NO
 
 Audit's stricter reading is closer to the rubric (the meta-posts are about other people's AI romance, not first-person framing). This is a real frame-dependence issue. The keywords have signal but with substantial meta-discussion contamination.
 

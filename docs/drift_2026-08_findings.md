@@ -48,8 +48,8 @@ No theme moved alarmingly; therapy remains the weak theme (known; v9 queue).
 
 ## Cross-theme false-positive families (systematic, keyword-independent)
 
-1. **Researcher / journalist recruitment posts** — "looking for people in a relationship
-   with an AI for my thesis/documentary" — hit romance, therapy, and sexual_erp
+1. **Researcher / journalist recruitment posts** — calls for people in a relationship
+   with an AI, for a thesis or documentary — hit romance, therapy, and sexual_erp
    keywords hard. The single largest cross-theme FP source.
 2. **Negation / self-exclusion** — "I do NOT do nsfw", "I'm not in a relationship with
    it" — structural to frame-carrying phrases; not fixable by keyword surgery.
@@ -64,7 +64,7 @@ No theme moved alarmingly; therapy remains the weak theme (known; v9 queue).
 5. **Product-novelty metaphor** — `honeymoon phase/period` (58% comment) meaning
    model-novelty wear-off; mechanically separable by phrase.
 6. **Human-referent polysemy** — real-world grief (`mourn`/`grieving`), human romance
-   (`dating my`, `wedding`), human profession ("I worked as a therapist").
+   (`dating my`, `wedding`), human profession (people who work or worked as therapists).
 
 ## Judgment-call notes (for cross-cycle comparability)
 

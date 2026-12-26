@@ -54,8 +54,8 @@ Two independent failure modes, both now evidenced fresh:
    that turned `therapeutic` into an insult. The vocabulary doesn't hold still.
 
 The mining agents also documented the structural recall gap: most real
-AI-as-therapy posts describe the behaviour naturalistically ("I talked to it
-when things got bad and it helped") with *no* therapy vocabulary at all — they
+AI-as-therapy posts describe the behaviour naturalistically (talking to it in
+a bad time, and being helped) with *no* therapy vocabulary at all — they
 cannot be caught by any keyword without also catching all of romance and
 companionship.
 

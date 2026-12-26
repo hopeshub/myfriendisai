@@ -1,3 +1,5 @@
+Correction, December 2026: where this says a sample was read by hand, Claude, an AI model, read it.
+
 # v9 therapy-keyword review — QUEUED
 
 **Status:** queued, not actioned. A keyword change is a versioned v8 → v9 step
@@ -60,7 +62,7 @@ Per-keyword post-level precision, July cycle (June in parens):
 
 Classifier notes attribute much of the June→July decline to **post-4o-sunset
 "therapy-speak" discourse**: complaints about models' therapeutic *tone*
-("pseudo-therapeutic crap", anti-therapy prompt instructions), pasted AI output, and
+(including anti-therapy prompt instructions), pasted AI output, and
 prompt-engineering threads — ambient language drifting onto the keywords rather than
 theme content changing. This is precisely the meaning-drift the instrument exists to
 catch. Four keywords now sit at or below ~52%, well under the 60% CUT threshold the

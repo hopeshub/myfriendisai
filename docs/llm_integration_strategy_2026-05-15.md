@@ -1,3 +1,5 @@
+Correction, December 2026: where this says a sample was read by hand, Claude, an AI model, read it.
+
 > **Filed 2026-05-15** by Claude Code, as provided by the project owner, during the
 > LLM-verification post-mortem. Stored verbatim below as a strategy / decision document —
 > it is not an implementation plan (see its own §1).

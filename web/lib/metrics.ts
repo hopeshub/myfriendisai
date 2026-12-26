@@ -52,7 +52,7 @@ export function fromFirstActiveMonth(values: number[]): (number | null)[] {
   return values.map((v, i) => (i < first ? null : v));
 }
 
-/** "2026-05" → "May 2026", for a chart caption. */
+/** "2026-05" → "May 2026", for chart axes and table cells. In a sentence, use monthLong. */
 export function monthLabel(month: string): string {
   return `${MONTH_NAMES[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
 }
@@ -61,6 +61,11 @@ const FULL_MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June", "July",
   "August", "September", "October", "November", "December",
 ];
+
+/** "2026-11" or "2026-11-01" → "November 2026", for sentences. */
+export function monthLong(month: string): string {
+  return `${FULL_MONTH_NAMES[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
+}
 
 /** "2026-12-17" → "December 17, 2026". */
 export function dayLabel(day: string): string {

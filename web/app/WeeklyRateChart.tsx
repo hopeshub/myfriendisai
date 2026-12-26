@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment } from "react";
 import { useWidth } from "@/lib/useWidth";
+import { ChartTip, Numbers, useSpot } from "./chartParts";
 import { textColor } from "./styles";
 
 // ── Weekly rate around one event ─────────────────────────────────────────────
@@ -20,6 +21,11 @@ export type WeekRow = {
 };
 export type LineSpec = { label: string; color: string };
 export type Marker = { date: string; label: string; side: "left" | "right" };
+/** A small before-and-after table above the plot. */
+export type RateSummary = {
+  columns: [string, string];
+  rows: { label: string; color: string; values: [string, string] }[];
+};
 
 const MONTHS = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -51,6 +57,7 @@ export default function WeeklyRateChart({
   rows,
   lines,
   markers,
+  summary,
   height = 260,
 }: {
   title: string;
@@ -60,16 +67,20 @@ export default function WeeklyRateChart({
   rows: WeekRow[];
   lines: LineSpec[];
   markers: Marker[];
+  summary?: RateSummary;
   height?: number;
 }) {
   const [ref, width] = useWidth();
-  const [hover, setHover] = useState<number | null>(null);
+  const { spot, handlers } = useSpot();
+  const hover = spot?.i ?? null;
 
   const n = rows.length;
   const wide = width >= 640;
   // Lines are named at their right ends when there is room, in a key above
   // the plot when there isn't.
   const endLabels = wide && lines.length > 1;
+  // The summary's colour dots already name the lines.
+  const named = summary && lines.every((l) => summary.rows.some((r) => r.color === l.color));
   const right = endLabels ? 164 : 10;
   const plotW = Math.max(0, width - LEFT - right);
   const plotH = height - TOP - BOTTOM;
@@ -83,10 +94,11 @@ export default function WeeklyRateChart({
   const x = (i: number) => LEFT + ((i + 0.5) / n) * plotW;
   const y = (v: number) => TOP + (1 - v / top) * plotH;
 
-  const pick = (clientX: number, el: Element) => {
+  const pick = (clientX: number, _y: number, el: Element) => {
+    if (plotW <= 0) return null;
     const box = el.getBoundingClientRect();
     const i = Math.floor(((clientX - box.left - LEFT) / plotW) * n);
-    setHover(Math.min(n - 1, Math.max(0, i)));
+    return { i: Math.min(n - 1, Math.max(0, i)), row: 0 };
   };
 
   // End labels, pushed apart if the lines finish close together.
@@ -116,7 +128,52 @@ export default function WeeklyRateChart({
         {caption}
       </figcaption>
 
-      {lines.length > 1 && !endLabels && (
+      {summary && (
+        <table
+          className="tabular-nums text-[14px]"
+          style={{ width: "100%", maxWidth: 580, marginTop: 10, borderCollapse: "collapse", lineHeight: 1.4 }}
+        >
+          <thead>
+            <tr style={{ verticalAlign: "bottom", color: textColor.caption }}>
+              <td />
+              {summary.columns.map((c) => (
+                <th
+                  key={c}
+                  scope="col"
+                  style={{ padding: "0 0 5px 14px", minWidth: 70, fontWeight: 400, textAlign: "right", whiteSpace: wide ? "nowrap" : undefined }}
+                >
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {summary.rows.map((r) => (
+              <tr key={r.label} style={{ borderTop: `1px solid ${RULE}`, verticalAlign: "baseline" }}>
+                <th scope="row" style={{ width: "100%", padding: "6px 0", fontWeight: 400, textAlign: "left", color: textColor.body }}>
+                  <span className="flex items-baseline" style={{ gap: 8 }}>
+                    <span
+                      aria-hidden
+                      style={{ width: 8, height: 8, borderRadius: 999, backgroundColor: r.color, flexShrink: 0 }}
+                    />
+                    <span>{r.label}</span>
+                  </span>
+                </th>
+                <td style={{ padding: "6px 0 6px 14px", textAlign: "right", whiteSpace: "nowrap", color: textColor.lead }}>
+                  {r.values[0]}
+                </td>
+                <td
+                  style={{ padding: "6px 0 6px 14px", textAlign: "right", whiteSpace: "nowrap", fontWeight: 600, color: textColor.heading }}
+                >
+                  {r.values[1]}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {lines.length > 1 && !endLabels && !named && (
         <ul
           className="flex flex-wrap gap-x-4 gap-y-1"
           style={{ listStyleType: "none", padding: 0, margin: "8px 0 0", fontSize: 14 }}
@@ -134,10 +191,9 @@ export default function WeeklyRateChart({
         ref={ref}
         role="img"
         aria-label={description}
-        style={{ position: "relative", height, marginTop: 8, touchAction: "pan-y" }}
-        onPointerMove={(e) => plotW > 0 && pick(e.clientX, e.currentTarget)}
-        onPointerDown={(e) => plotW > 0 && pick(e.clientX, e.currentTarget)}
-        onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}
+        data-chart
+        style={{ position: "relative", height, marginTop: 8, WebkitTapHighlightColor: "transparent" }}
+        {...handlers(pick)}
       >
         {width > 0 && (
           <svg width={width} height={height} aria-hidden style={{ display: "block", overflow: "visible" }}>
@@ -159,8 +215,9 @@ export default function WeeklyRateChart({
               i % 4 === 0 ? (
                 <g key={r.week}>
                   <line x1={xOfTime(time(r.week))} x2={xOfTime(time(r.week))} y1={TOP + plotH} y2={TOP + plotH + 4} stroke={RULE} />
-                  <text x={xOfTime(time(r.week))} y={TOP + plotH + 16} textAnchor={i === 0 ? "start" : "middle"} fontSize={11} fill={textColor.caption}>
-                    {short(r.week)}
+                  <text x={xOfTime(time(r.week))} y={TOP + plotH + 16} textAnchor="middle" fontSize={11} fill={textColor.caption}>
+                    {/* The first date carries its year. */}
+                    {i === 0 ? `${short(r.week)}, ${r.week.slice(0, 4)}` : short(r.week)}
                   </text>
                 </g>
               ) : null,
@@ -227,24 +284,7 @@ export default function WeeklyRateChart({
           ))}
 
         {hover != null && width > 0 && (
-          <div
-            style={{
-              position: "absolute",
-              top: TOP + 4,
-              ...(x(hover) > LEFT + plotW / 2
-                ? { right: width - x(hover) + 10 }
-                : { left: x(hover) + 10 }),
-              backgroundColor: BG,
-              border: `1px solid ${RULE}`,
-              borderRadius: 6,
-              padding: "6px 10px",
-              fontSize: wide ? 12 : 13,
-              lineHeight: 1.5,
-              pointerEvents: "none",
-              zIndex: 10,
-              maxWidth: 230,
-            }}
-          >
+          <ChartTip x={x(hover)} width={width} top={TOP + 4} fontSize={wide ? 12 : 14}>
             <div style={{ color: textColor.lead }}>{weekLabel(rows[hover].week)}</div>
             {lines.map((l, k) => {
               const v = rows[hover].values[k];
@@ -261,44 +301,43 @@ export default function WeeklyRateChart({
                 </div>
               );
             })}
-          </div>
+          </ChartTip>
         )}
       </div>
 
-      <details className="text-[14px] md:text-[12px]" style={{ color: textColor.caption, marginTop: 6 }}>
-        <summary className="cursor-pointer py-2.5 md:py-1 hover:text-[#C8D0DC]">
-          The numbers, week by week
-        </summary>
-        <div style={{ overflowX: "auto" }}>
-          <table className="tabular-nums" style={{ marginTop: 6, borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ textAlign: "left", verticalAlign: "bottom" }}>
-                <th scope="col" style={{ padding: "2px 16px 4px 0", fontWeight: 500 }}>Week</th>
-                {lines.map((l) => (
-                  <th key={l.label} scope="col" style={{ padding: "2px 16px 4px 0", fontWeight: 500, maxWidth: 190 }}>
-                    {l.label}
-                  </th>
+      <Numbers title="The numbers, week by week">
+        <table className="tabular-nums" style={{ borderCollapse: "collapse" }}>
+          <thead>
+            <tr style={{ textAlign: "right", verticalAlign: "bottom" }}>
+              <th scope="col" style={{ padding: "2px 0 4px", fontWeight: 500, textAlign: "left" }}>Week</th>
+              {lines.map((l) => (
+                <th key={l.label} scope="col" colSpan={2} style={{ padding: "2px 0 4px 20px", fontWeight: 500, minWidth: 170, maxWidth: 220 }}>
+                  {l.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.week} style={{ borderTop: `1px solid ${RULE}` }}>
+                <th scope="row" style={{ padding: "3px 0", fontWeight: 400, textAlign: "left", whiteSpace: "nowrap" }}>
+                  {weekLabel(r.week)}
+                </th>
+                {r.values.map((v, k) => (
+                  <Fragment key={k}>
+                    <td style={{ padding: "3px 0 3px 20px", textAlign: "right", color: textColor.body }}>
+                      {v.rate.toFixed(1)}
+                    </td>
+                    <td style={{ padding: "3px 0 3px 8px", textAlign: "right", whiteSpace: "nowrap" }}>
+                      {v.posts} of {v.of.toLocaleString("en-US")}
+                    </td>
+                  </Fragment>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.week} style={{ borderTop: `1px solid ${RULE}` }}>
-                  <th scope="row" style={{ padding: "3px 16px 3px 0", fontWeight: 400, textAlign: "left", whiteSpace: "nowrap" }}>
-                    {weekLabel(r.week)}
-                  </th>
-                  {r.values.map((v, k) => (
-                    <td key={k} style={{ padding: "3px 16px 3px 0", whiteSpace: "nowrap" }}>
-                      <span style={{ color: textColor.body }}>{v.rate}</span> ({v.posts} of{" "}
-                      {v.of.toLocaleString("en-US")})
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+            ))}
+          </tbody>
+        </table>
+      </Numbers>
     </figure>
   );
 }

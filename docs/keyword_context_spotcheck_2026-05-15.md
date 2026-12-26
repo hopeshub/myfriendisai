@@ -1,3 +1,5 @@
+Correction, December 2026: where this says a sample was read by hand, Claude, an AI model, read it.
+
 # Keyword context spot-check audit — 2026-05-15
 
 A from-scratch audit of the project's core measurement assumption: **that the
@@ -261,8 +263,8 @@ adversarial audit's earlier read).
 160 untagged posts from companion subs, era-stratified. Of these, themes that
 keyword matching *missed*: **rupture 37, romance 9, consciousness 3,
 sexual_erp 3, addiction 1, therapy 1.** Rupture is by far the most
-under-captured — it is frequently expressed in plain language ("site is down",
-"what happened to my bot") that no keyword catches. This re-confirms the
+under-captured — it is frequently expressed in plain language (the site being
+down, a bot that has changed) that no keyword catches. This re-confirms the
 documented precision-first / recall-floor trade-off; the chart is a floor.
 
 ### Event-spike integrity
@@ -288,7 +290,7 @@ validation docs (`husbando` 95%→35%, `emotional support` 100%→40%) are real:
 admission samples were small, drawn at a point in time, and the volume-weighted
 view exposes that a theme's biggest keywords are often its weakest. (A manual
 read of 20 `husbando` posts during this audit confirmed it: on r/CharacterAI it
-is mostly fandom vocabulary — "best husbando?", "favorite waifu/husbando" — not
+is mostly fandom vocabulary — polls about favourite characters — not
 the author's own AI romance.) An independent parallel review (Codex,
 2026-05-16) reached the same directional conclusions: sexual_erp cleanest,
 consciousness weakest, therapy soft, `goodbye`/`honeymoon`/`hours a day`

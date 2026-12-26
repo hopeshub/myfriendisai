@@ -120,7 +120,7 @@ Format: keyword — baseline → current (delta) — status
 ## Cut rationale
 
 ### `sentient` (consciousness) — 83% → 55%
-CharacterAI meme-culture dilution. Title-only posts like "becomes sentient" (joke), RP character traits ("sentient kite" as character descriptor), dismissive comments ("obviously not sentient"), and product marketing like "emotionally sentient forms" now dominate matches. The theme retains strong alternatives: personhood (97%), subjective experience (97%), selfhood (99%), all validated with consciousness framing.
+CharacterAI meme-culture dilution. Title-only joke posts, roleplay character traits, dismissive one-line comments, and product marketing now dominate matches. The theme retains strong alternatives: personhood (97%), subjective experience (97%), selfhood (99%), all validated with consciousness framing.
 
 ### `self-aware` (consciousness) — 78% → 54%
 Same meme-dilution dynamic as sentient. Already was REVIEW in v8 config; drift pushed it into CUT territory.
@@ -129,13 +129,13 @@ Same meme-dilution dynamic as sentient. Already was REVIEW in v8 config; drift p
 The recovery subs (ChatbotAddiction, AI_Addiction) now carry substantial meta-content: journalist recruitment posts, researcher solicitation, subreddit moderation announcements, and third-party articles — all of which match the keyword but don't represent first-person dependency. The addiction theme still has robust recovery-language keywords that score 90%+ (relapsed, trying to quit, cold turkey, clean for, relapse).
 
 ### `kink` (sexual_erp) — 84% → 55%
-Bot-directory promotional content and genre-tag listings ("TW: degradation kink", "cucking kink as trait") dominate matches. The previous March cleanup validation was measured against a corpus with less promotional volume.
+Bot-directory promotional content and genre-tag listings dominate matches. The previous March cleanup validation was measured against a corpus with less promotional volume.
 
 ### `fetish` (sexual_erp) — 92% → 51%
 Same dynamic as kink, plus real-world human fetish references unrelated to AI.
 
 ### `nsfw bot` (sexual_erp) — 93% → 53%
-Structural problem: "nsfw bot" is literally bot-type terminology. Matches are overwhelmingly promotional listings ("Looking for NSFW bot recs") and policy/feature complaints. The keyword's genre-identifier nature means it will continue drifting toward meta-content as the corpus grows.
+Structural problem: "nsfw bot" is literally bot-type terminology. Matches are overwhelmingly promotional listings, requests for recommendations, and policy/feature complaints. The keyword's genre-identifier nature means it will continue drifting toward meta-content as the corpus grows.
 
 ---
 

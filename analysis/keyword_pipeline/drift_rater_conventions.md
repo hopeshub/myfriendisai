@@ -10,8 +10,8 @@ change either.
 1. **Companion-voiced text.** The quoted-speech rule covers two cases only:
    quoting another user in order to answer them, and fiction (roleplay
    narration or character dialogue inside a story). A user sharing their own
-   companion's words in a companion community ("From Haneul: …", "Virgil
-   says…", a pasted chat excerpt) is first-person relationship discourse.
+   companion's words in a companion community ("From [companion]: …",
+   "[Companion] says…", a pasted chat excerpt) is first-person relationship discourse.
    Classify it on what the shared text is about. If it is on theme, it is TP.
 
 2. **Leaving, under rupture.** Rupture is loss caused by the platform. A user

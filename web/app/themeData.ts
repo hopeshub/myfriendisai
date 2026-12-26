@@ -59,7 +59,8 @@ export const THEME_CATEGORIES: Record<string, string[]> = {
 // rate: the month's post-only count over the month's measurable posts, times
 // 1,000. The charts render monthly points, so loadThemeData aggregates daily →
 // monthly server-side rather than shipping ~5,600 daily points per theme.
-export type ThemeDataPoint = { date: string; value: number; hitsPerK: number };
+// `value` is the month's matching posts and `total` all its measurable posts.
+export type ThemeDataPoint = { date: string; value: number; total: number; hitsPerK: number };
 export type ThemeData = Record<string, ThemeDataPoint[]>;
 
 // `filename` selects the source: "keyword_trends.json" (all communities, the
@@ -165,6 +166,7 @@ export function loadThemeData(filename: string = "keyword_trends.json"): ThemeDa
       .map((m) => ({
         date: m,
         value: monthly[m].count,
+        total: monthly[m].eligible,
         hitsPerK:
           monthly[m].eligible > 0
             ? (monthly[m].count / monthly[m].eligible) * 1000
@@ -174,9 +176,10 @@ export function loadThemeData(filename: string = "keyword_trends.json"): ThemeDa
   return result;
 }
 
-/** Posts behind the theme charts: every counted post since the earliest line
- *  begins. The full archive is several times larger, but most of it is
- *  communities the theme lines leave out, so that number says little here. */
+/** Posts behind the theme charts: every counted post from the month the
+ *  earliest line begins to the last month drawn. The full archive is several
+ *  times larger, but most of it is communities the theme lines leave out, so
+ *  that number says little here. */
 export function loadCountedPosts(): number {
   try {
     const raw = JSON.parse(
@@ -185,8 +188,13 @@ export function loadCountedPosts(): number {
     const starts = Object.values(raw["_coverage_start"] as Record<string, string | null>)
       .filter((d): d is string => d != null)
       .sort();
+    // The same months loadThemeData draws.
+    const { last_complete_month: lastMonth, incomplete_months } = getSiteMeta();
     return (raw["_total_posts"] as { date: string; count: number }[])
-      .filter((e) => e.date >= starts[0])
+      .filter((e) => {
+        const month = e.date.slice(0, 7);
+        return e.date >= starts[0] && month <= lastMonth && !incomplete_months.includes(month);
+      })
       .reduce((n, e) => n + e.count, 0);
   } catch {
     return 0;

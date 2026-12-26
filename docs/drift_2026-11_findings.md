@@ -64,7 +64,7 @@ The alternative is to treat conventions 8–12 as too strict and loosen them. I'
 |---|---|---|---|---|
 | `as a therapist` | therapy | 54% (50) | 82% | Rubric. R1 82 → R2 62 on October's own entries: the 5.x "acts like a therapist" voice (conv. 9), roleplay roles and human therapists |
 | `we broke up` | romance | 56% (32) | 84% | October was generous: R1 gives 56% on October's own entries. Mostly human-partner breakups |
-| `I was hooked` | addiction | 52% (50) | 60% | Enthusiasm sense ("I tried it and I was hooked"); was borderline in October |
+| `I was hooked` | addiction | 52% (50) | 60% | Enthusiasm sense (liking a new app at once); was borderline in October |
 | `goodbye` | rupture | 52% (50) | 66% | Convention 2: leaving for your own reasons; also fiction and real-world grief |
 | `tulpa` | consciousness | 59% (29) | 79% | Human in-head sense, mostly in r/Character_AI_Recovery; one author writes a third of the posts |
 | `ai therapy` *(already chipped)* | therapy | 46% (35) | 51% | Research citations, recruitment, news headlines |
@@ -111,7 +111,7 @@ These are rater precision on random matches, not the May census precision quoted
 **Character.AI's bankruptcy** is producing rupture true positives: `saying goodbye`, `taken away` and `farewell`, clustered from mid-October. The other sources are the 4o, Sonnet 4.5 and Opus 4 retirements.
 
 **App promotion has spread beyond r/CharacterAIrunaways.** Developers replying to "any alternatives?" threads with their own apps are now in most NSFW comment files: CharaVerse, Lucidbook, PlumHour, HereHaven, Immersey, LoreMate, Oudream and others. Two accounts look like astroturf rather than open developer posts:
-- **DarLink AI**: plugs with the same selling points ("so addictive", "fully uncensored", "insane rp + memory") turned up in at least six different keyword files, in r/aipartners, r/SoulmateAI and r/AICompanions among others.
+- **DarLink AI**: plugs with the same selling points turned up in at least six different keyword files, in r/aipartners, r/SoulmateAI and r/AICompanions among others.
 - **riako.ai**: same-day near-identical comments in different threads (also seen in October).
 
 These are mostly comments, so they don't touch the published post-only line. They belong with the seeding-ring check (handoff D13).
@@ -123,13 +123,13 @@ These are mostly comments, so they don't touch the published post-only line. The
 
 **Spam.** The "$1,800 a month side hustle" copypasta appears 12 times across the `gutted` and `lobotomy` comment files. It is all in r/ChatGPTcomplaints on 22–23 June 2026, and all FP. There is also porn spam in r/NomiAI and r/Paradot (`lewd`), and an escort-style ad in r/SoulmateAI.
 
-**Machine text.** A `farewell` comment in r/replika is leaked LLM-agent output ("SKIP: this is a goodbye/leaving post, and the prompt's own rule says…"). Raters also flagged LLM-voiced comments in r/CharacterAI threads, and companion-app developers posting philosophy-of-memory essays (Throughline, Vesper). This connects to the handoff's note that AI-written text is entering the rooms.
+**Machine text.** A `farewell` comment in r/replika is leaked LLM-agent output: an automated account's note to itself about its own prompt, posted as a comment. Raters also flagged LLM-voiced comments in r/CharacterAI threads, and companion-app developers posting philosophy-of-memory essays (Throughline, Vesper). This connects to the handoff's note that AI-written text is entering the rooms.
 
 ## Edges the raters split on (candidate convention 13)
 
 These came up repeatedly and weren't decided the same way across raters. Each is worth a ruling before December:
 1. **Advocacy recruitment with a stake** (the Signal Front post). It is on-theme argument, but it is also templated recruitment. The November rater called it FP; both calibration raters called it TP. It moves `personhood` post by about 10 points.
-2. **Community-written satire** ("AI Marriage Guidelines"). One rater called four copies TP, another called one copy FP.
+2. **Community-written satire** (a mock set of rules for marrying an AI). One rater called four copies TP, another called one copy FP.
 3. **Long sceptic arguments posted inside companion subs.** These sit between convention 8 (outsider, FP) and convention 10 (engages at length, TP). Most raters called them TP when the argument engaged the question and FP for one-line dismissals.
 4. **Members promoting their own tool or app** (a free script, a self-hosted setup, a podcast) versus a "try X" plug. Raters called these TP when the post carried the member's own stake.
 5. **Under rupture: a bot deleted by its creator**, not by the platform. One rater called it FP under convention 2.

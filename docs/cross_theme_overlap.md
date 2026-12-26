@@ -54,21 +54,6 @@ companion subreddits (22 communities).
 
 **63 posts** match 3 or more themes simultaneously.
 
-### Examples (up to 10)
-
-| Post ID | Subreddit | Themes matched |
-|---------|-----------|----------------|
-| 10ltyir | CharacterAI | romance, sexual_erp, rupture |
-| 10ybk8g | replika | romance, sexual_erp, rupture |
-| 10zsojf | replika | therapy, romance, sexual_erp, rupture |
-| 1117jxd | replika | therapy, sexual_erp, rupture |
-| 115hhgp | replika | therapy, consciousness, rupture |
-| 11ex6kh | replika | romance, sexual_erp, rupture |
-| 11pflxy | replika | therapy, sexual_erp, rupture |
-| 12u8mlx | replika | romance, sexual_erp, rupture |
-| 13dxvi1 | replika | therapy, romance, sexual_erp |
-| 14620zu | replika | therapy, sexual_erp, rupture |
-
 ## Theme exclusivity
 
 A theme is exclusive when a post matches that theme and no other.

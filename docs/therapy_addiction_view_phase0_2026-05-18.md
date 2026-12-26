@@ -1,3 +1,5 @@
+Correction, December 2026: where this says a sample was read by hand, Claude, an AI model, read it.
+
 # Phase 0 — Data-availability gate: Therapy ↔ Addiction view
 
 **Date:** 2026-05-18
@@ -61,10 +63,10 @@ r/ChatGPTcomplaints 6. The long-lived **primary companionship "stable cohort"** 
 §3 robustness toggle depends on holds only ~6 BOTH posts across the entire window.
 
 **Hand-read of 22 BOTH posts:** the posts are *genuinely* ambivalent — the spec's
-post-level thesis holds where BOTH exists. Examples: "I don't think I can quit"
-(`emotional support` + `clean for`/`hours a day`); "Bedridden, nothing to do but mourn my
-coping mechanism" (`coping mechanism` + `cold turkey`); "4o was a REVOLUTIONARY tool for
-mental health" (`emotional support`/`therapeutic` + `hours a day`). The dominant pattern
+post-level thesis holds where BOTH exists. Examples: a post doubting that its writer can quit
+(`emotional support` + `clean for`/`hours a day`); a post mourning
+the loss of a coping mechanism (`coping mechanism` + `cold turkey`); a post praising 4o for
+mental health (`emotional support`/`therapeutic` + `hours a day`). The dominant pattern
 is the therapy keyword **`coping mechanism`** co-occurring with addiction recovery
 vocabulary inside recovery subs.
 

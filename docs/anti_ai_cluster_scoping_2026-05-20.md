@@ -22,7 +22,7 @@ Should the tracker add the anti-AI Reddit cluster — r/antiAI and friends — t
 
 The first scoping pass used a loose "anti-AI register" criterion and admitted r/ControlProblem (alignment research, not advocacy) and r/AcceleratingAI (an arxiv paper feed). A same-day sharpening tightened to the charter test, which fixed those — but the charter test alone still admitted r/PauseAI (legitimate advocacy charter, but the sub *is* the volunteer-coordination space for an international-treaty org — infrastructure, not expression) and r/eacc / r/accelerate (the e/acc movement with named-figure intellectual lineage, not expression).
 
-Adding stage 2 catches both kinds of mistake **symmetrically** — it disqualifies movement subs on both sides. The founder's instinct was originally phrased as "not the Yudkowsky / Berkeley Lighthaven crowd," which is the demographic gloss; the principled version is "not movement-coordination infrastructure on either side." Applied symmetrically by design.
+Adding stage 2 catches both kinds of mistake **symmetrically** — it disqualifies movement subs on both sides. The principle is "not movement-coordination infrastructure on either side." Applied symmetrically by design.
 
 ### What T4 is not
 
@@ -132,7 +132,7 @@ T3 is *inside-looking-out*: ex-users of AI companions doing peer support / AA-NA
 
 ## r/EthicalAI — a separate decision, not bundled
 
-r/EthicalAI was the only sub in the entire scoping pass with non-trivial companionship-discourse density (20%, ~45 posts/year). The discourse is a real mix of outside-looking-in companion-platform critique (Nomi self-harm, Glimpse manipulation, "The Illusion of AI Companionship") and first-person relational framing. It's structurally interesting but does not belong in T4 — it's not culture-war discourse. If ever tracked it would be either T3-adjacent or its own tier, and would need the same exclude-from-keywords treatment for the same category-error reason. Deferred.
+r/EthicalAI was the only sub in the entire scoping pass with non-trivial companionship-discourse density (20%, ~45 posts/year). The discourse is a real mix of outside-looking-in companion-platform critique (self-harm and manipulation on companion apps) and first-person relational framing. It's structurally interesting but does not belong in T4 — it's not culture-war discourse. If ever tracked it would be either T3-adjacent or its own tier, and would need the same exclude-from-keywords treatment for the same category-error reason. Deferred.
 
 ## Related artifacts
 

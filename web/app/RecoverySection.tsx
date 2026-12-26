@@ -30,15 +30,15 @@ export default function RecoverySection({ data }: { data: RecoveryVolumePoint[] 
 }
 
 /** Where to find a person to talk to. Plain text on purpose: no box, no icon. */
-export function HelpLine({ where = "In both communities" }: { where?: string }) {
+export function HelpLine({ where = "In r/Character_AI_Recovery and r/ChatbotAddiction" }: { where?: string }) {
   return (
-    <p className="text-[14px]" style={{ color: "#C8D0DC", lineHeight: 1.6, maxWidth: measure }}>
+    <p style={{ fontSize: 16, color: "#C8D0DC", lineHeight: 1.7, maxWidth: measure }}>
       If this is about you, or someone you&rsquo;re worried about,{" "}
       <a
         href="https://findahelpline.com"
         target="_blank"
         rel="noopener noreferrer"
-        className="underline underline-offset-2 hover:text-[#F8FAFC]"
+        className="inline-block py-2.5 -my-2.5 underline underline-offset-2 hover:text-[#F8FAFC]"
       >
         findahelpline.com
       </a>{" "}

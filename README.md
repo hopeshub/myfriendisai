@@ -1,79 +1,89 @@
 # My Friend Is AI
 
-An independent, one-person research project about how people in Reddit's AI-companion communities talk. It counts six themes in 22 communities (of 42 it follows) by matching fixed keyword lists, per 1,000 posts. No AI takes part in the counting. Claude, an AI model made by Anthropic, helped choose the keywords, build the site and draft its text.
+One person's project that counts how people in Reddit's AI-companion communities talk, month by month. It follows 42 communities and counts the posts of 22 of them, using fixed keyword lists for six themes. Each theme is charted per 1,000 posts. No AI takes part in the counting.
 
-**Live site:** [myfriendisai.com](https://myfriendisai.com)
+**Site:** [myfriendisai.com](https://myfriendisai.com) · **Full method:** [docs/METHODOLOGY.md](docs/METHODOLOGY.md) · **Data:** [myfriendisai.com/dataset/v1](https://myfriendisai.com/dataset/v1)
+
+New data has been paused since December 17, 2026, when the archive this project reads from stopped updating. The charts end at November 2026.
 
 ## What this is
 
-This project tracks the **language** people use when discussing AI companions — not the phenomenon itself. It measures how often validated keyword patterns appear in Reddit posts, normalized per 1,000 posts to account for community growth.
+This project tracks the **language** people use when they talk about AI companions, not the phenomenon itself. It measures how often each theme's keywords appear in Reddit posts, per 1,000 posts, so that a growing community doesn't look like a growing theme.
 
-It does **not** measure sentiment, prevalence, or how many people are actually in relationships with AI. A rising trend line means more people are using that theme's distinctive vocabulary, not that the underlying behavior is necessarily increasing.
+It does **not** measure sentiment, how common AI companions are, or how many people are in relationships with one. A rising line means a larger share of posts use that theme's words, not that the behavior behind them is increasing.
 
-## What it tracks
+## What's on the site
 
-- **44 subreddits** across 5 tiers: general AI (T0), primary companionship (T1), platform-specific (T2), recovery/dependency (T3), and ambient discourse climate (T4, context only) — 42 currently live
-- **6 keyword themes** — Romance, Sex/ERP, Consciousness, Therapy, Addiction, Rupture — matched against the 22 T1–T3 companion subreddits only (the 5 general-AI subs, the 11 ambient T4 subs, r/therapyGPT and 3 NSFW subs that fell outside the companionship gate are followed for context and left out of the theme lines — see `docs/METHODOLOGY.md` §2.3)
-- **~4.7M posts** since 2017, about 827,000 of them behind the theme charts. New data is paused: the archive this project reads from stopped updating on 2026-12-17
-- **Keyword validation** — Claude read up to 100 matching posts per keyword against written definitions; keywords at 80%+ precision are accepted, those at 60–79% are decided by the researcher, and the rest are dropped
+- **The homepage** opens with what is changing now: two communities where people are trying to quit AI chatbots, and count their days. Then it tells the four times a company changed or closed an AI that people were attached to, and charts the six themes.
+- **A page for each theme**, with its line, its keywords and the communities its posts come from.
+- **A page for each community**, with its posts per month.
+- **[About](https://myfriendisai.com/about)**, which says what the numbers can't tell you.
+
+## What it counts
+
+- **Six themes, 92 keywords:** romance, sex, consciousness, therapy, addiction, and losing an AI. The site calls the last one Loss. In the code and the data its name is `rupture`.
+- **22 communities.** Most are about AI companions, and some are for people trying to quit them. The other 20 are followed for context and left out of the theme lines: general AI communities, communities that argue for or against AI, two that are mostly spam or bot listings, one about writing erotica, and r/therapyGPT, which would supply about 40% of the therapy line by itself. [Section 2.3](docs/METHODOLOGY.md#23-communities-left-out-of-the-theme-lines) of the method gives the reasons.
+- **About 4.7 million posts** since 2017, about 823,000 of them behind the theme charts, which run through November 2026.
+
+## How the keywords were chosen
+
+Claude, an AI model made by Anthropic, read up to 100 posts containing each candidate keyword and judged whether they were about the theme, against written definitions. At 80% or more the keyword was kept. Between 60% and 80%, I decided. Below 60% it was dropped. A few that are too rare to score are kept and marked on the site. As a check on the model, I sorted about 70 posts on therapy and consciousness without seeing its answers, and we agreed on 56 of 69.
+
+A new sample of each keyword's matches is read the same way most months, to catch words whose meaning has shifted. That check marks keywords for review. It never changes a number.
+
+Claude also helped build the site and draft its text.
 
 ## How the data works
 
-Posts and comments are collected daily from the Arctic Shift community archive (Reddit shut off public `.json` access in May 2026). Each post is tagged against validated keyword lists using regex matching with word-boundary constraints. The published chart is built from deterministic keyword counts — there is no AI classification in it. (An LLM verification layer was built and evaluated in May 2026; it is not used in the chart, because it corrects precision while the project's larger accuracy gap is recall — see the [About page](https://myfriendisai.com/about) for the full reasoning.) Trends are normalized to tagged posts per 1,000 posts.
+Posts up to early 2026 come from two public archives, PullPush and Arctic Shift. From March to May 2026 they were collected from Reddit directly. Reddit closed that route at the end of May, and since then everything has come from Arctic Shift. Daily collection will resume if the archive does.
 
-Historical data (2017 – early 2026) was backfilled from public Reddit archives (PullPush and Arctic Shift). Forward-looking comment collection began March 2026.
+A post counts toward a theme if its title or text contains one of the theme's keywords, matched as whole words. The published figure is the month's matching posts divided by all the month's counted posts, times 1,000. The same posts always give the same number.
 
-**Important limitations:**
-- Keyword matching captures distinctive vocabulary, not all discussion of a topic. Themes expressed through everyday language (e.g., romance) are undercounted relative to themes with clinical vocabulary (e.g., addiction).
-- Mention rates are **not comparable across themes** — they reflect vocabulary distinctiveness, not phenomenon size.
-- Data comes from Reddit only and represents the subset of people who post publicly.
+Three things to know before using the numbers:
 
-Full methodology: [myfriendisai.com/about](https://myfriendisai.com/about)
+- **Every line runs low.** In a reading of 600 posts drawn at random, the keywords had caught between 5% and 37% of the posts on each theme.
+- **Themes can't be compared by height.** "Relapse" is easy to count and "I love him" isn't, so one line can sit above another even when its theme is less common.
+- **It is Reddit only,** and only the people who post.
 
-## Tech stack
-
-| Layer | Technology |
-|-------|-----------|
-| Data collection | Python with `requests` |
-| Database | SQLite (~4.7M posts) |
-| Keyword matching | Regex with word-boundary matching |
-| Keyword drift check | Monthly LLM-assisted sample review — monitoring only, not in the chart |
-| Frontend | Next.js 16 + TypeScript + Tailwind CSS |
-| Charts | Recharts |
-| Hosting | Vercel |
-
-## Project structure
+## What's in the repository
 
 ```
-├── config/              # Tracked communities + keyword theme definitions
-├── src/                 # Python collection + keyword-matching pipeline
-├── scripts/             # Daily collection, tagging, backfill, JSON export
-├── migrations/          # SQLite schema migrations
-├── tests/               # Pytest suite for the pipeline
-├── data/                # SQLite DB (gitignored) + JSON exports
-├── analysis/            # Keyword-validation tooling (scripts + configs)
-├── docs/                # Methodology, validation, and data-accuracy reports
-└── web/                 # Next.js frontend
+├── config/              # The communities and the keyword lists
+├── src/                 # Collection and keyword matching (Python)
+├── scripts/             # The daily run, backfill, exports, and the figures quoted on the homepage
+├── migrations/          # Database migrations
+├── tests/               # Tests for the pipeline
+├── data/                # JSON exports (the database itself is not published)
+├── analysis/            # Tools used to test the keywords
+├── docs/                # The method, and dated records of individual checks
+└── web/                 # The site (Next.js)
     ├── app/             # Pages and components
-    └── data/            # JSON data for static site generation
+    ├── data/            # JSON the site is built from
+    └── public/dataset/  # The downloadable dataset
 ```
 
-## Running locally
+Python with `requests` and SQLite for collection; Next.js, TypeScript, Tailwind CSS and Recharts for the site; hosted on Vercel.
 
-**Data pipeline:** (Python 3.9+; the collection host runs 3.9.6)
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python scripts/collect_daily.py
-```
+## Running it locally
 
-**Frontend:**
+**The site** builds from the JSON files in `web/data/`, so it runs without the database:
+
 ```bash
 cd web
 npm install
 npm run dev
 ```
 
+**The data pipeline** (Python 3.11, the version the tests run on):
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/collect_daily.py
+```
+
+The collector reads from Arctic Shift, so it has nothing new to fetch while the archive is down.
+
 ## License
 
-MIT
+Code: MIT ([LICENSE](LICENSE)). Data exports: CC BY 4.0 ([LICENSE-DATA](LICENSE-DATA)).

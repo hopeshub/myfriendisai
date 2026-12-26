@@ -1,9 +1,13 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { SubredditSummary, CommunityActivity } from "@/lib/types";
 import type { CommunityMetrics } from "@/lib/data";
+import { mostlyRemoved } from "@/lib/communityCharts";
+import { dayLabel, monthLong } from "@/lib/metrics";
+import CommunityName from "./CommunityName";
+import { GROUPS, kindOf, type Group } from "./kinds";
 import Sparkline from "./Sparkline";
 
 type SortKey = "postsPerDay" | "posters" | "avgComments" | "subscribers";
@@ -14,21 +18,14 @@ type Row = {
   posters: number | null;
   avgComments: number | null;
   subscribers: number | null;
+  /** Most of the latest week's posts were removed, so the first two disagree. */
+  removed: boolean;
 };
 
 function fmt(n: number | null, decimals = 0): string {
   if (n == null) return "—";
-  return n.toLocaleString("en-US", { maximumFractionDigits: decimals });
+  return n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
-
-const TIER_LABELS: Record<number, string> = {
-  1: "Companion",
-  2: "Companion apps",
-  3: "Quitting",
-  0: "General AI",
-  4: "For and against AI",
-};
-const TIER_ORDER = [1, 2, 3, 0, 4];
 
 function SortHeader({
   label,
@@ -37,7 +34,7 @@ function SortHeader({
   onSort,
   className = "",
 }: {
-  label: string;
+  label: ReactNode;
   sortKey: SortKey;
   current: { key: SortKey; asc: boolean };
   onSort: (key: SortKey) => void;
@@ -52,11 +49,12 @@ function SortHeader({
     >
       <button
         onClick={() => onSort(sortKey)}
-        className={`inline-flex items-center justify-end gap-1 text-right py-2 min-h-11 md:min-h-0 text-sm md:text-xs hover:text-[#C8D0DC] transition-colors ${active ? "text-[#F8FAFC]" : "text-[#7E8B9E]"}`}
+        className={`inline-flex items-center justify-end gap-1 text-right py-2 min-h-11 md:min-h-0 whitespace-nowrap sm:whitespace-normal text-sm md:text-xs hover:text-[#C8D0DC] transition-colors ${active ? "text-[#F8FAFC]" : "text-[#7E8B9E]"}`}
       >
-        {label}
-        <span aria-hidden className="text-sm md:text-[11px]">
-          {active ? (current.asc ? "↑" : "↓") : "↕"}
+        <span>{label}</span>
+        {/* Only ↑ and ↓ are in the site's font; a phone may draw ↕ as an emoji. */}
+        <span aria-hidden className={`text-sm md:text-[11px] ${active ? "" : "opacity-40"}`}>
+          {active && current.asc ? "↑" : "↓"}
         </span>
       </button>
     </th>
@@ -77,10 +75,13 @@ export default function CommunitiesTable({
   subreddits,
   activity,
   metrics,
+  peopleWeek,
 }: {
   subreddits: SubredditSummary[];
   activity: CommunityActivity;
   metrics: CommunityMetrics;
+  /** Last day of the week "People posting" covers, e.g. "Dec 17". */
+  peopleWeek: string;
 }) {
   // Posts per day, not subscribers: Reddit's subscriber counts have been frozen
   // since mid-2026 and put the general-AI communities, which the theme lines
@@ -89,7 +90,7 @@ export default function CommunitiesTable({
     key: "postsPerDay",
     asc: false,
   });
-  const [tier, setTier] = useState<number | null>(null);
+  const [group, setGroup] = useState<Group | null>(null);
 
   function handleSort(key: SortKey) {
     setSort((prev) => prev.key === key ? { key, asc: !prev.asc } : { key, asc: false });
@@ -97,37 +98,43 @@ export default function CommunitiesTable({
 
   const rows: Row[] = useMemo(
     () =>
-      subreddits.map((sub) => ({
-        sub,
-        postsPerDay: metrics.postsPerDay7d[sub.subreddit] ?? null,
-        posters: sub.unique_post_authors_7d,
-        avgComments: metrics.avgComments28d[sub.subreddit] ?? null,
-        subscribers: sub.subscribers,
-      })),
+      subreddits.map((sub) => {
+        const postsPerDay = metrics.postsPerDay7d[sub.subreddit] ?? null;
+        return {
+          sub,
+          postsPerDay,
+          posters: sub.unique_post_authors_7d,
+          avgComments: metrics.avgComments28d[sub.subreddit] ?? null,
+          subscribers: sub.subscribers,
+          removed: mostlyRemoved(sub.unique_post_authors_7d, postsPerDay),
+        };
+      }),
     [subreddits, metrics],
   );
 
-  const shown = rows.filter((r) => tier === null || r.sub.tier === tier);
-  const groups = [
+  const shown = rows.filter(
+    (r) => group === null || kindOf(r.sub.subreddit, r.sub.tier)?.group === group,
+  );
+  const sections = [
     { id: "counted", title: "Counted in the theme lines", rows: shown.filter((r) => r.sub.counted) },
-    { id: "context", title: "Tracked for context only", rows: shown.filter((r) => !r.sub.counted) },
+    { id: "context", title: "Followed for context, not counted", rows: shown.filter((r) => !r.sub.counted) },
   ].filter((g) => g.rows.length > 0);
 
   return (
     <div>
       <div role="group" aria-label="Filter by kind of community" className="flex gap-2 flex-wrap mb-6">
-        {[null, ...TIER_ORDER].map((t) => (
+        {[{ id: null, label: "All" }, ...GROUPS].map((g) => (
           <button
-            key={t ?? "all"}
-            onClick={() => setTier(t)}
-            aria-pressed={tier === t}
+            key={g.id ?? "all"}
+            onClick={() => setGroup(g.id)}
+            aria-pressed={group === g.id}
             className={`text-sm md:text-xs px-3 py-2 md:py-1 min-h-11 md:min-h-0 rounded-full border transition-colors ${
-              tier === t
+              group === g.id
                 ? "bg-[#1A1D27] text-[#F8FAFC] border-[#475569]"
                 : "border-[#2A2D3A] text-[#9AA7B8] hover:border-[#475569]"
             }`}
           >
-            {t === null ? "All" : TIER_LABELS[t]}
+            {g.label}
           </button>
         ))}
       </div>
@@ -142,10 +149,16 @@ export default function CommunitiesTable({
               <span className="inline-flex items-center py-2 min-h-11 md:min-h-0 whitespace-nowrap">Since 2023</span>
             </th>
             <SortHeader label="Posts a day" sortKey="postsPerDay" current={sort} onSort={handleSort} />
-            <SortHeader label="People posting, week" sortKey="posters" current={sort} onSort={handleSort} className="hidden sm:table-cell" />
+            <SortHeader label={<>People posting, <span className="whitespace-nowrap">week to {peopleWeek}</span></>} sortKey="posters" current={sort} onSort={handleSort} className="hidden sm:table-cell" />
             <SortHeader label="Comments per post" sortKey="avgComments" current={sort} onSort={handleSort} className="hidden md:table-cell" />
             <SortHeader
-              label={metrics.subscribersRange ? `Subscribers, ${metrics.subscribersRange}` : "Subscribers"}
+              label={
+                metrics.subscribersRange ? (
+                  <>Subscribers, <span className="whitespace-nowrap">{metrics.subscribersRange}</span></>
+                ) : (
+                  "Subscribers"
+                )
+              }
               sortKey="subscribers"
               current={sort}
               onSort={handleSort}
@@ -153,13 +166,13 @@ export default function CommunitiesTable({
             />
           </tr>
         </thead>
-        {groups.map((g) => (
+        {sections.map((g, i) => (
           <tbody key={g.id}>
             <tr className="border-t border-[#2A2D3A]">
               <th
                 scope="colgroup"
                 colSpan={6}
-                className="pt-6 pb-2 text-sm font-semibold text-[#F8FAFC]"
+                className={`${i === 0 ? "pt-6" : "pt-10"} pb-2 text-base font-semibold text-[#F8FAFC]`}
               >
                 {g.title}{" "}
                 <span className="font-normal text-[#7E8B9E]">({g.rows.length})</span>
@@ -167,32 +180,31 @@ export default function CommunitiesTable({
             </tr>
             {[...g.rows].sort((a, b) => compare(a, b, sort)).map((r) => (
               <tr key={r.sub.subreddit} className="border-t border-[#2A2D3A] hover:bg-[#1A1D27] transition-colors">
-                <td className="py-3">
-                  <Link
-                    href={`/communities/${r.sub.subreddit}`}
-                    className="font-medium text-sm text-[#F8FAFC] hover:underline [overflow-wrap:anywhere]"
-                  >
-                    r/
-                    {r.sub.subreddit.split("_").map((part, i) => (
-                      <Fragment key={i}>
-                        {i > 0 && <>_<wbr /></>}
-                        {part}
-                      </Fragment>
-                    ))}
+                {/* The link fills its cell, so the whole name is a target on a phone. */}
+                <td className="p-0">
+                  <Link href={`/communities/${r.sub.subreddit}`} className="group block py-3">
+                    <span className="block font-medium text-sm text-[#F8FAFC] group-hover:underline [overflow-wrap:anywhere]">
+                      <CommunityName name={r.sub.subreddit} />
+                    </span>
+                    <span className="block text-sm md:text-xs text-[#7E8B9E] mt-0.5">
+                      {kindOf(r.sub.subreddit, r.sub.tier)?.tag}
+                    </span>
                   </Link>
-                  {r.sub.tier != null && (
-                    <div className="text-sm md:text-xs text-[#7E8B9E] mt-0.5">{TIER_LABELS[r.sub.tier]}</div>
-                  )}
                 </td>
                 <td className="py-3 pl-4">
                   <Sparkline values={activity.activity[r.sub.subreddit] ?? []} />
                 </td>
-                <td className="py-3 pl-4 text-sm tabular-nums text-right text-[#C8D0DC]">{fmt(r.postsPerDay, 1)}</td>
+                <td className="py-3 pl-4 text-sm tabular-nums text-right text-[#C8D0DC]">
+                  <span className="relative">
+                    {fmt(r.postsPerDay, 1)}
+                    {r.removed && <span className="absolute left-full">*</span>}
+                  </span>
+                </td>
                 <td className="py-3 pl-4 text-sm tabular-nums text-right text-[#C8D0DC] hidden sm:table-cell">{fmt(r.posters)}</td>
                 <td className="py-3 pl-4 text-sm tabular-nums text-right text-[#C8D0DC] hidden md:table-cell">{fmt(r.avgComments, 1)}</td>
                 <td
                   className="py-3 pl-4 text-sm tabular-nums text-right text-[#C8D0DC] hidden md:table-cell"
-                  title={metrics.subscribersAsOf[r.sub.subreddit] ? `Last collected ${metrics.subscribersAsOf[r.sub.subreddit]}` : undefined}
+                  title={metrics.subscribersAsOf[r.sub.subreddit] ? `Last collected ${dayLabel(metrics.subscribersAsOf[r.sub.subreddit]!)}` : undefined}
                 >
                   {fmt(r.subscribers)}
                 </td>
@@ -202,23 +214,41 @@ export default function CommunitiesTable({
         ))}
       </table>
 
-      <div className="mt-8 text-sm md:text-xs text-[#7E8B9E] max-w-[680px] space-y-2" style={{ lineHeight: 1.6 }}>
+      <div className="mt-8 text-[14px] md:text-[13px] text-[#9AA7B8] max-w-[680px] space-y-2" style={{ lineHeight: 1.6 }}>
+        {shown.some((r) => r.removed) && (
+          <p>
+            * Most posts here were removed before the archive could read them,
+            so they aren&rsquo;t counted.
+            <span className="hidden sm:inline">
+              {" "}
+              People posting still includes the people who wrote them.
+            </span>
+          </p>
+        )}
         <p>
-          <strong>Since 2023</strong> is posts per month from January 2023 to
-          the last complete month. Every row covers the same months; each has
-          its own height, so compare shapes, not sizes.
+          <strong>Since 2023</strong> is posts a month from January 2023 to{" "}
+          {monthLong(activity.months[activity.months.length - 1])}. Every row
+          covers the same months, but each has its own height, so compare
+          shapes, not sizes.
         </p>
         <p>
           <strong>Posts a day</strong> is the average of the last seven
-          complete days. <strong>People posting</strong> counts accounts that
-          posted in the last seven, including those whose posts were removed;
-          removed posts are left out of posts a day. <strong>Comments per post</strong> averages
-          the last 28 days measured; a dash means this project doesn&rsquo;t
-          collect that community&rsquo;s comments.
+          complete days collected. Removed posts are left out.
+          <span className="hidden sm:inline">
+            {" "}
+            <strong>People posting</strong> counts everyone who posted in the
+            week, including people whose posts were removed.
+          </span>
         </p>
-        <p>
+        <p className="hidden md:block">
+          <strong>Comments per post</strong> averages the last 28 days
+          measured. A dash means I don&rsquo;t collect that community&rsquo;s
+          comments.
+        </p>
+        <p className="hidden md:block">
           <strong>Subscribers</strong> are the last figures Reddit gave out
-          before it closed the access this project used, in mid-2026.
+          before it closed the access this project used, in mid-2026. A dash
+          means I began following the community after that.
         </p>
       </div>
     </div>

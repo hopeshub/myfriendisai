@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { Fragment, useMemo, type KeyboardEvent } from "react";
 import Link from "next/link";
 import type { ThemeData } from "./themeData";
-import { THEMES, EVENTS, type ThemeEvent, type ThemeId, type ThemeMeta } from "./themes";
+import { THEMES, EVENTS, type ThemeEvent, type ThemeMeta } from "./themes";
+import { ChartTip, EventKey, Numbers, useSpot, type Spot } from "./chartParts";
 import { textColor } from "./styles";
-import { monthSpan } from "@/lib/metrics";
+import { monthLabel, monthSpan } from "@/lib/metrics";
 import { useWidth } from "@/lib/useWidth";
 
 // ── Trend Atlas: six channels ────────────────────────────────────────────────
@@ -22,22 +23,26 @@ import { useWidth } from "@/lib/useWidth";
 // THEMES order is fixed and intentional — strips are never sorted by value
 // (sorting by value would itself imply the cross-theme ranking we forbid).
 //
+// Reading a month: pointing at a strip, tapping one, or moving along the time
+// axis with the arrow keys marks that month on all six and shows every
+// theme's figures for it. A theme's name links to its page (/theme/[id]).
+//
 // Hand-built SVG, not Recharts: every strip, the event band and the axis are
 // drawn in the same grid column from one measured width and one x-scale, so
-// x positions agree to the pixel at every viewport width. Each strip is a
-// link to that theme's own page (/theme/[id]).
+// x positions agree to the pixel at every viewport width.
 
 type TimeRange = "6M" | "1Y" | "2Y" | "ALL";
 type NumberedEvent = ThemeEvent & { num: number; idx: number };
-type Tick = { idx: number; label: string; major: boolean };
-type Hover = { idx: number; theme: ThemeId } | null;
+/** `year` is set on a month that needs one: the first tick of the view. */
+type Tick = { idx: number; label: string; year?: string; major: boolean };
 
 // ── Geometry (px) ────────────────────────────────────────────────────────────
 const GUTTER = 224; // desktop left gutter: theme name, definition, full scale
-const VALUE_COL = 72; // desktop right column: the month's value
+const VALUE_COL = 108; // desktop right column: the month's figures
 const ROW_H = 92; // desktop strip row, including its 1px top rule
 const STRIP_H_MOBILE = 60; // mobile strip, under its own header line
 const AXIS_H = 26;
+const AXIS_H_MOBILE = 36; // the first label takes two lines
 const PAD_X = 6; // first/last month sit this far in from the plot edges
 const PAD_TOP = 8; // headroom above full scale, so a peak is never clipped
 const PAD_BOTTOM = 1.5; // zero sits on the rule that closes the strip
@@ -48,49 +53,11 @@ const GUIDE = "#1C1F28"; // very light chart-paper guides
 const EVENT = "#C2974D";
 const CURSOR = "#475569";
 const BG = "#0F1117";
-// A strip's own background (it lightens on hover), for halos that must
-// match whatever is behind them. Set on each strip link below.
-const ROW_BG = "var(--strip-bg, #0F1117)";
-const ROW_CLASS =
-  "group [--strip-bg:#0F1117] hover:[--strip-bg:#15171E] bg-[var(--strip-bg)] transition-colors";
 
 const MONTH_NAMES = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
-
-function fmtMonth(d: string): string {
-  const dt = new Date(d + "T00:00:00Z");
-  return `${MONTH_NAMES[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
-}
-
-function fmtMonthShort(d: string): string {
-  const dt = new Date(d + "T00:00:00Z");
-  return `${MONTH_NAMES[dt.getUTCMonth()]} '${String(dt.getUTCFullYear()).slice(2)}`;
-}
-
-/** Bucket the series by month. loadThemeData already emits one pooled point
- *  per month, so this is a pass-through; it stays so the component still
- *  behaves if it is ever handed a daily series. */
-function monthlySeries(
-  points: { date: string; hitsPerK: number; value: number }[],
-): { date: string; value: number; posts: number }[] {
-  const buckets: Record<string, { sum: number; n: number; posts: number }> = {};
-  for (const p of points) {
-    const m = p.date.slice(0, 7) + "-01";
-    if (!buckets[m]) buckets[m] = { sum: 0, n: 0, posts: 0 };
-    buckets[m].sum += p.hitsPerK;
-    buckets[m].n += 1;
-    buckets[m].posts += p.value;
-  }
-  return Object.keys(buckets)
-    .sort()
-    .map((m) => ({
-      date: m,
-      value: buckets[m].sum / buckets[m].n,
-      posts: buckets[m].posts,
-    }));
-}
 
 // Full scale is the visible maximum rounded up to a round number, so the
 // gutter reads "top of scale: 9", not "8.37".
@@ -118,74 +85,25 @@ function textWidth(s: string, px: number): number {
 }
 
 /** Axis ticks for the view: years for ALL, quarters for 2Y/1Y, months for
- *  6M. A January tick is labelled with its year; the first tick of a view
- *  that does not start in January carries its year too. */
+ *  6M. A January tick is labelled with its year. The first tick carries its
+ *  year too when it isn't a January, and ALL labels its first month, which is
+ *  where the earliest line starts. */
 function buildTicks(months: string[], range: TimeRange): Tick[] {
   const every = range === "ALL" ? 12 : range === "6M" ? 1 : 3;
   const out: Tick[] = [];
   months.forEach((m, idx) => {
     const mm = Number(m.slice(5, 7));
-    if ((mm - 1) % every !== 0) return;
+    if ((mm - 1) % every !== 0 && !(range === "ALL" && idx === 0)) return;
     const major = mm === 1;
-    const name = MONTH_NAMES[mm - 1];
-    const label = major ? m.slice(0, 4) : out.length === 0 ? `${name} ${m.slice(0, 4)}` : name;
-    out.push({ idx, label, major });
+    const year = m.slice(0, 4);
+    out.push({
+      idx,
+      label: major ? year : MONTH_NAMES[mm - 1],
+      year: !major && out.length === 0 ? year : undefined,
+      major,
+    });
   });
   return out;
-}
-
-// ── Event legend ─────────────────────────────────────────────────────────────
-// Events visible in the selected range are numbered 1..n in chronological
-// order, so the legend never shows a gap (e.g. "3, 4, 5"). Numbers re-index
-// when the range changes — the legend and the marker band update together.
-function EventLegend({
-  events,
-  mobile,
-  style,
-}: {
-  events: NumberedEvent[];
-  mobile: boolean;
-  style?: React.CSSProperties;
-}) {
-  // ≤768px: 14px mobile font floor.
-  const fs = mobile ? 14 : 12;
-  const smallFs = mobile ? 14 : 11;
-  return (
-    <div style={style}>
-      <div
-        style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", alignItems: "center" }}
-      >
-        <span style={{ fontSize: smallFs, color: textColor.caption }}>Events</span>
-        {events.map((e) => (
-          <span
-            key={e.date}
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: fs }}
-          >
-            <span
-              aria-hidden
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: mobile ? 20 : 16,
-                height: mobile ? 20 : 16,
-                borderRadius: 999,
-                fontSize: smallFs === 14 ? 12 : 11,
-                fontWeight: 700,
-                flexShrink: 0,
-                color: BG,
-                backgroundColor: EVENT,
-              }}
-            >
-              {e.num}
-            </span>
-            <span style={{ color: textColor.body }}>{e.label}</span>
-            <span style={{ color: textColor.caption }}>{fmtMonthShort(e.date)}</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 // ── Event marker band ────────────────────────────────────────────────────────
@@ -268,31 +186,32 @@ function TimeAxis({
   ticks,
   xOf,
   plotW,
-  overhang,
+  mobile,
 }: {
   ticks: Tick[];
   xOf: (i: number) => number;
   plotW: number;
-  /** How far a label may run past the plot's right edge (into the empty
-   *  value column on desktop; none on mobile). */
-  overhang: number;
+  /** Puts the first label's year on a second line, to leave room beside it. */
+  mobile: boolean;
 }) {
   if (!plotW) return null;
   const fs = 11;
-  // Labels start just right of their tick; one that would run off the right
-  // end is set to end at its tick instead. Then drop labels that would
-  // collide, letting a year win over a month.
+  // Every label is centred on its tick, except a first one with a year close
+  // behind it ("Aug" beside "2023" would read as one date), which goes whole on
+  // the second line. Then drop any that would collide, letting a year win over
+  // a month.
   const laid = ticks.map((t) => {
     const x = Math.round(xOf(t.idx)) + 0.5;
-    const w = textWidth(t.label, fs);
-    const fitsRight = x + 3 + w <= plotW + overhang;
-    const anchor: "start" | "end" = fitsRight ? "start" : "end";
-    return { ...t, x, w, left: fitsRight ? x + 3 : x - 3 - w, anchor };
+    const full = t.year ? `${t.label} ${t.year}` : t.label;
+    const below = mobile && !!t.year && ticks.length > 1 && xOf(ticks[1].idx) - xOf(t.idx) < 45;
+    const lines = below ? ["", full] : mobile && t.year ? [t.label, t.year] : [full];
+    const half = textWidth(lines[0], fs) / 2; // the second line has no neighbours
+    return { ...t, x, lines, below, left: x - half, right: x + half };
   });
   const shown: typeof laid = [];
   for (const t of laid) {
     const prev = shown[shown.length - 1];
-    if (prev && t.left < prev.left + prev.w + 8) {
+    if (prev && t.left < prev.right + 5) {
       if (t.major && !prev.major) shown[shown.length - 1] = t;
       continue;
     }
@@ -301,25 +220,27 @@ function TimeAxis({
   return (
     <svg
       width={plotW}
-      height={AXIS_H}
+      height={mobile ? AXIS_H_MOBILE : AXIS_H}
       style={{ display: "block", overflow: "visible" }}
       aria-hidden
     >
       {laid.map((t) => (
         <line key={t.idx} x1={t.x} x2={t.x} y1={0} y2={4} stroke={RULE} />
       ))}
-      {shown.map((t) => (
-        <text
-          key={t.idx}
-          x={t.anchor === "start" ? t.x + 3 : t.x - 3}
-          y={16}
-          textAnchor={t.anchor}
-          fontSize={fs}
-          fill={textColor.caption}
-        >
-          {t.label}
-        </text>
-      ))}
+      {shown.map((t) =>
+        t.lines.map((line, k) => (
+          <text
+            key={`${t.idx}-${k}`}
+            x={t.below ? t.x - PAD_X : t.x}
+            y={16 + k * 13}
+            textAnchor={t.below ? "start" : "middle"}
+            fontSize={fs}
+            fill={textColor.caption}
+          >
+            {line}
+          </text>
+        )),
+      )}
     </svg>
   );
 }
@@ -330,6 +251,8 @@ type StripModel = {
   values: (number | null)[];
   /** Posts behind each month's rate, aligned with `values`. */
   posts: number[];
+  /** Every post counted that month, aligned with `values`. */
+  totals: number[];
   /** First month index the theme is measurable in this view (n if none). */
   startIdx: number;
   fullScale: number;
@@ -343,9 +266,8 @@ function StripPlot({
   xOf,
   plotW,
   height,
-  hover,
-  onHover,
-  mobile,
+  read,
+  tip,
 }: {
   model: StripModel;
   months: string[];
@@ -354,11 +276,12 @@ function StripPlot({
   xOf: (i: number) => number;
   plotW: number;
   height: number;
-  hover: Hover;
-  onHover: (h: Hover) => void;
-  mobile: boolean;
+  /** The month being read, marked on every strip, or null. */
+  read: number | null;
+  /** Whether to show the box beside the point: on the strip under the mouse. */
+  tip: boolean;
 }) {
-  const { theme, values, posts, startIdx, fullScale } = model;
+  const { theme, values, posts, totals, startIdx, fullScale } = model;
   const n = months.length;
   const yOf = (v: number) =>
     PAD_TOP + (1 - v / fullScale) * (height - PAD_TOP - PAD_BOTTOM);
@@ -396,8 +319,8 @@ function StripPlot({
   if (startIdx > 0 && startIdx < n) {
     const room = startX - PAD_X - 8;
     for (const s of [
-      `measurable from ${fmtMonth(months[startIdx])}`,
-      `from ${fmtMonthShort(months[startIdx])}`,
+      `measurable from ${monthLabel(months[startIdx])}`,
+      `from ${monthLabel(months[startIdx])}`,
     ]) {
       if (textWidth(s, 11) <= room) {
         blankLabel = s;
@@ -406,70 +329,12 @@ function StripPlot({
     }
   }
 
-  const hi = hover?.idx ?? null;
-  const hv = hi != null ? values[hi] : null;
-  const isHovered = hover?.theme === theme.id;
-
-  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "touch" || n === 0) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) * plotW) / rect.width;
-    const step = n > 1 ? (plotW - 2 * PAD_X) / (n - 1) : 1;
-    const idx = Math.min(n - 1, Math.max(0, Math.round((x - PAD_X) / step)));
-    if (hover?.idx !== idx || hover?.theme !== theme.id) onHover({ idx, theme: theme.id });
-  };
-
-  // Tooltip: month + value + units, beside the cursor, flipped to the cursor's
-  // left past mid-strip, and above/below the point so it never sits on it.
-  let tooltip: React.ReactNode = null;
-  if (isHovered && hi != null) {
-    const x = xOf(hi);
-    const flip = x > plotW * 0.6;
-    const pointHigh = hv != null && yOf(hv) < height / 2;
-    tooltip = (
-      <div
-        style={{
-          position: "absolute",
-          left: x,
-          top: pointHigh ? undefined : 2,
-          bottom: pointHigh ? 2 : undefined,
-          transform: flip ? "translateX(calc(-100% - 10px))" : "translateX(10px)",
-          backgroundColor: BG,
-          border: `1px solid ${RULE}`,
-          borderRadius: 6,
-          padding: "3px 8px",
-          fontSize: mobile ? 14 : 12,
-          whiteSpace: "nowrap",
-          pointerEvents: "none",
-          zIndex: 10,
-        }}
-      >
-        <span style={{ color: textColor.lead }}>{fmtMonth(months[hi])}</span>
-        <span style={{ color: textColor.lead }}>{"  ·  "}</span>
-        {hv != null ? (
-          <>
-            <span style={{ color: textColor.heading, fontWeight: 600 }}>
-              {hv.toFixed(1)}
-            </span>
-            <span style={{ color: textColor.lead }}>
-              {" "}per 1,000 ({posts[hi].toLocaleString("en-US")} posts)
-            </span>
-          </>
-        ) : (
-          <span style={{ color: textColor.lead }}>
-            {hi < startIdx ? "not yet measurable" : "no record this month"}
-          </span>
-        )}
-      </div>
-    );
-  }
+  const hv = read != null ? values[read] : null;
+  // Above or below the point, so the box never sits on it.
+  const pointHigh = hv != null && yOf(hv) < height / 2;
 
   return (
-    <div
-      style={{ position: "relative", height }}
-      onPointerMove={handleMove}
-      onPointerLeave={() => onHover(null)}
-    >
+    <div style={{ position: "relative", height }}>
       <svg
         width={plotW}
         height={height}
@@ -536,15 +401,15 @@ function StripPlot({
             strokeWidth={4}
             strokeLinejoin="round"
             paintOrder="stroke"
-            style={{ stroke: ROW_BG }}
+            stroke={BG}
           >
             {blankLabel}
           </text>
         )}
-        {hi != null && (
+        {read != null && (
           <line
-            x1={snap(xOf(hi))}
-            x2={snap(xOf(hi))}
+            x1={snap(xOf(read))}
+            x2={snap(xOf(read))}
             y1={0}
             y2={height}
             stroke={CURSOR}
@@ -561,20 +426,47 @@ function StripPlot({
         {dots.map(([x, y]) => (
           <circle key={x} cx={x} cy={y} r={1.75} fill={theme.color} />
         ))}
-        {hi != null && hv != null && (
+        {read != null && hv != null && (
           <circle
-            cx={xOf(hi)}
+            cx={xOf(read)}
             cy={yOf(hv)}
             r={3.5}
             fill={theme.color}
             strokeWidth={1.5}
-            style={{ stroke: ROW_BG }}
+            stroke={BG}
           />
         )}
       </svg>
-      {tooltip}
+      {tip && read != null && (
+        <ChartTip
+          x={xOf(read)}
+          width={plotW}
+          top={pointHigh ? undefined : 2}
+          bottom={pointHigh ? 2 : undefined}
+          fontSize={12}
+        >
+          <span style={{ color: textColor.lead }}>{monthLabel(months[read])}: </span>
+          {hv != null ? (
+            <>
+              <span style={{ color: textColor.heading, fontWeight: 600 }}>{hv.toFixed(1)}</span>
+              <span style={{ color: textColor.lead }}>
+                {" "}per 1,000 ({countOf(posts[read], totals[read])})
+              </span>
+            </>
+          ) : (
+            <span style={{ color: textColor.lead }}>
+              {read < startIdx ? "not yet measurable" : "no record this month"}
+            </span>
+          )}
+        </ChartTip>
+      )}
     </div>
   );
+}
+
+/** "236 of 28,812 posts" */
+function countOf(posts: number, total: number): string {
+  return `${posts.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} posts`;
 }
 
 export default function TrendAtlas({
@@ -587,32 +479,15 @@ export default function TrendAtlas({
   /** ≤768px — gutter stacks above each strip; 14px mobile font floor. */
   isMobileStrip: boolean;
 }) {
-  // The hovered month, tagged with the month domain it was set in (below).
-  const [hoverState, setHoverState] = useState<{ hover: Hover; domain: string }>({
-    hover: null,
-    domain: "",
-  });
   const [measureRef, plotW] = useWidth();
 
-  // Each theme's monthly series and the shared month domain for the view.
-  const { perTheme, months } = useMemo(() => {
-    const series: Record<string, ReturnType<typeof monthlySeries>> = {};
-    const monthSet = new Set<string>();
-    for (const t of THEMES) {
-      const s = monthlySeries(themeData[t.id] ?? []);
-      series[t.id] = s;
-      for (const r of s) monthSet.add(r.date);
-    }
-    // Every month in the span, so one left out for missing days shows as a gap.
-    let domain = monthSpan([...monthSet].sort());
-    if (timeRange !== "ALL" && domain.length) {
-      const back = timeRange === "2Y" ? 24 : timeRange === "1Y" ? 12 : 6;
-      const last = new Date(domain[domain.length - 1] + "T00:00:00Z");
-      last.setUTCMonth(last.getUTCMonth() - back);
-      const cutoff = last.toISOString().slice(0, 10);
-      domain = domain.filter((m) => m >= cutoff);
-    }
-    return { perTheme: series, months: domain };
+  // The shared month domain for the view: the last 6, 12 or 24 months drawn,
+  // or all of them. It holds every month in the span, so one left out for
+  // missing days shows as a gap.
+  const months = useMemo(() => {
+    const dates = new Set(THEMES.flatMap((t) => (themeData[t.id] ?? []).map((p) => p.date)));
+    const all = monthSpan([...dates].sort());
+    return timeRange === "ALL" ? all : all.slice(-{ "6M": 6, "1Y": 12, "2Y": 24 }[timeRange]);
   }, [themeData, timeRange]);
 
   const n = months.length;
@@ -622,210 +497,141 @@ export default function TrendAtlas({
   const strips: StripModel[] = useMemo(
     () =>
       THEMES.map((theme) => {
-        const series = perTheme[theme.id] ?? [];
-        const byDate: Record<string, number> = {};
-        const postsByDate: Record<string, number> = {};
-        for (const r of series) {
-          byDate[r.date] = r.value;
-          postsByDate[r.date] = r.posts;
-        }
-        const themeStart = series[0]?.date;
-        const startIdx = themeStart ? months.findIndex((m) => m >= themeStart) : -1;
-        const values = months.map((m) =>
-          themeStart && m >= themeStart ? (byDate[m] ?? null) : null,
-        );
-        const max = Math.max(0, ...values.map((v) => v ?? 0));
+        const series = themeData[theme.id] ?? [];
+        const byDate = new Map(series.map((p) => [p.date, p]));
+        const startIdx = series.length ? months.findIndex((m) => m >= series[0].date) : -1;
+        const values = months.map((m) => byDate.get(m)?.hitsPerK ?? null);
         return {
           theme,
           values,
-          posts: months.map((m) => postsByDate[m] ?? 0),
+          posts: months.map((m) => byDate.get(m)?.value ?? 0),
+          totals: months.map((m) => byDate.get(m)?.total ?? 0),
           startIdx: startIdx < 0 ? n : startIdx,
-          fullScale: niceCeil(max),
+          fullScale: niceCeil(Math.max(0, ...values.map((v) => v ?? 0))),
         };
       }),
-    [perTheme, months, n],
+    [themeData, months, n],
   );
 
-  // Events inside the visible window, numbered 1..n in order. Compare at
-  // month granularity: the axis holds "YYYY-MM-01" values, so a full-date
-  // compare drops any event after the 1st of the latest month.
-  const events: NumberedEvent[] = useMemo(() => {
-    if (!n) return [];
-    const first = months[0].slice(0, 7);
-    const last = months[n - 1].slice(0, 7);
-    return EVENTS.filter((e) => e.date.slice(0, 7) >= first && e.date.slice(0, 7) <= last)
-      .map((e) => ({ e, idx: months.indexOf(`${e.date.slice(0, 7)}-01`) }))
-      .filter(({ idx }) => idx >= 0)
-      .map(({ e, idx }, i) => ({ ...e, num: i + 1, idx }));
-  }, [months, n]);
+  // Events inside the visible window. An event's number is its position in
+  // EVENTS, the same in every view and on every chart that numbers events.
+  // Matched by month, because the axis holds "YYYY-MM-01" values.
+  const events: NumberedEvent[] = useMemo(
+    () =>
+      EVENTS.map((e, i) => ({
+        ...e,
+        num: i + 1,
+        idx: months.indexOf(`${e.date.slice(0, 7)}-01`),
+      })).filter((e) => e.idx >= 0),
+    [months],
+  );
 
   const ticks = useMemo(() => buildTicks(months, timeRange), [months, timeRange]);
 
   const xOf = xScale(n, plotW);
 
-  // A hover index only means something in the month domain it was set in.
-  // Changing the time range or scope reshapes `months` without moving the
-  // mouse, and a stale index pointed past the end of the shorter domain
-  // (months[readIdx] was undefined and the homepage fell to the error
-  // boundary). So a hover is tagged with its domain and ignored once the
-  // domain changes; the next pointer move sets a fresh one.
+  // The month being read. Changing the range or the communities changes the
+  // domain, which drops it. It stays through a scroll, because on a phone the
+  // six strips are taller than the screen and the figures cover nothing.
   const domain = n ? `${months[0]}|${months[n - 1]}|${n}` : "";
-  const setHover = useCallback(
-    (h: Hover) => setHoverState({ hover: h, domain }),
-    [domain],
-  );
-  const liveHover: Hover =
-    hoverState.domain === domain && hoverState.hover && hoverState.hover.idx < n
-      ? hoverState.hover
-      : null;
+  const { spot, setSpot, handlers } = useSpot({ domain, keepOnScroll: true });
+  const pick = (row: number) => (clientX: number, _y: number, el: Element): Spot | null => {
+    if (!n || !plotW) return null;
+    const step = n > 1 ? (plotW - 2 * PAD_X) / (n - 1) : 1;
+    const i = Math.round((clientX - el.getBoundingClientRect().left - PAD_X) / step);
+    return { i: Math.min(n - 1, Math.max(0, i)), row };
+  };
 
-  // The right-hand figures follow the cursor: the hovered month's values
-  // across all six strips, or the latest month when nothing is hovered.
-  const readIdx = liveHover?.idx ?? n - 1;
-  const readMonth = n ? fmtMonth(months[readIdx]) : "";
+  // Every theme's figures are for the month being read, or the latest one.
+  const readIdx = spot?.i ?? n - 1;
+  const readMonth = n ? monthLabel(months[readIdx]) : "";
+  const readColor = spot ? textColor.body : textColor.caption;
   const fmtValue = (v: number | null) => (v == null ? "–" : v.toFixed(1));
 
-  const describe = (s: StripModel) => {
-    const from = s.startIdx < n ? fmtMonth(months[s.startIdx]) : null;
-    const latest = s.values[n - 1];
-    return from
-      ? `${s.theme.label}, ${s.theme.definition}: posts using this theme's words per 1,000 posts, by month, ${from} to ${fmtMonth(months[n - 1])}, on its own scale (full scale ${fmtScale(s.fullScale)} per 1,000). ${fmtMonth(months[n - 1])}: ${latest == null ? "no record" : latest.toFixed(1)}.`
-      : `${s.theme.label}: not yet measurable in this time range.`;
+  const onKey = (e: KeyboardEvent) => {
+    const to: Record<string, number> = {
+      ArrowRight: readIdx + 1,
+      ArrowUp: readIdx + 1,
+      ArrowLeft: readIdx - 1,
+      ArrowDown: readIdx - 1,
+      PageUp: readIdx + 12,
+      PageDown: readIdx - 12,
+      Home: 0,
+      End: n - 1,
+    };
+    if (e.key === "Escape") setSpot(null);
+    if (!(e.key in to)) return;
+    e.preventDefault();
+    setSpot({ i: Math.min(n - 1, Math.max(0, to[e.key])), row: -1 });
   };
+
+  const describe = (s: StripModel) => {
+    if (s.startIdx >= n) return `${s.theme.definition}. Not measurable in this time range.`;
+    const latest = s.values[n - 1];
+    return (
+      `${s.theme.definition}. Posts using these words in every 1,000, by month, ` +
+      `${monthLabel(months[s.startIdx])} to ${monthLabel(months[n - 1])}, on a scale of 0 to ${fmtScale(s.fullScale)}. ` +
+      `${monthLabel(months[n - 1])}: ${latest == null ? "no record" : latest.toFixed(1)}.`
+    );
+  };
+
+  const themeHref = (id: string) =>
+    timeRange === "ALL" ? `/theme/${id}` : `/theme/${id}?range=${timeRange}`;
 
   const grid = `${GUTTER}px minmax(0, 1fr) ${VALUE_COL}px`;
 
   return (
     <div>
-      {!mobile && events.length > 0 && (
-        <EventLegend events={events} mobile={false} style={{ marginBottom: 14 }} />
-      )}
+      <div data-chart style={{ WebkitTapHighlightColor: "transparent" }}>
+        {!mobile && events.length > 0 && <EventKey events={events} className="mb-3.5" />}
 
-      {/* Marker band: event numbers once, above the stack. On desktop the
-          right column heads the figures below it with their month. */}
-      <div
-        style={
-          mobile
-            ? undefined
-            : { display: "grid", gridTemplateColumns: grid, alignItems: "end" }
-        }
-      >
-        {!mobile && <div />}
-        <div>
-          <EventBand events={events} xOf={xOf} plotW={plotW} mobile={mobile} />
-        </div>
-        {!mobile && (
-          <div
-            style={{
-              paddingLeft: 12,
-              paddingBottom: 4,
-              fontSize: 12,
-              lineHeight: "16px",
-              color: liveHover ? textColor.body : textColor.caption,
-              whiteSpace: "nowrap",
-            }}
-          >
-            {readMonth}
+        {/* Marker band: event numbers once, above the stack. On desktop the
+            right column heads the figures below it with their month. */}
+        <div
+          style={
+            mobile
+              ? undefined
+              : { display: "grid", gridTemplateColumns: grid, alignItems: "end" }
+          }
+        >
+          {!mobile && <div />}
+          <div>
+            <EventBand events={events} xOf={xOf} plotW={plotW} mobile={mobile} />
           </div>
-        )}
-      </div>
-
-      {strips.map((s) => {
-        const value = s.values[readIdx] ?? null;
-        const scaleText =
-          s.startIdx < n
-            ? `top of scale: ${fmtScale(s.fullScale)} in 1,000`
-            : "not measurable in this range";
-        const plot = (
-          <StripPlot
-            model={s}
-            months={months}
-            events={events}
-            ticks={ticks}
-            xOf={xOf}
-            plotW={plotW}
-            height={mobile ? STRIP_H_MOBILE : ROW_H - 1}
-            hover={liveHover}
-            onHover={setHover}
-            mobile={mobile}
-          />
-        );
-        const descId = `atlas-strip-${s.theme.id}`;
-        const common = {
-          href: `/theme/${s.theme.id}`,
-          "aria-label": `${s.theme.label} — open theme page`,
-          "aria-describedby": descId,
-        };
-        const desc = (
-          <span id={descId} className="sr-only">
-            {describe(s)}
-          </span>
-        );
-
-        if (mobile) {
-          return (
-            <Link
-              key={s.theme.id}
-              {...common}
-              className={`${ROW_CLASS} block`}
-              style={{ borderTop: `1px solid ${RULE}` }}
+          {!mobile && (
+            <div
+              style={{
+                paddingLeft: 14,
+                paddingBottom: 4,
+                fontSize: 12,
+                lineHeight: "16px",
+                color: readColor,
+                whiteSpace: "nowrap",
+              }}
             >
-              {desc}
-              <div
-                className="flex items-baseline"
-                style={{ gap: 8, paddingTop: 6, paddingBottom: 2, minHeight: 26 }}
-              >
-                <span style={{ fontSize: 15, fontWeight: 600, color: s.theme.color }}>
-                  {s.theme.label}
-                  <span aria-hidden style={{ marginLeft: 6, fontWeight: 400, color: textColor.caption }}>
-                    &rarr;
-                  </span>
-                </span>
-                <span className="ml-auto" style={{ whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 12, color: textColor.caption }}>
-                    {n ? MONTH_NAMES[Number(months[readIdx].slice(5, 7)) - 1] : ""}{" "}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 500,
-                      color: textColor.heading,
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    {fmtValue(value)}
-                  </span>
-                </span>
-              </div>
-              <div style={{ fontSize: 14, lineHeight: 1.4, color: textColor.lead }}>
-                {s.theme.definition}
-              </div>
-              <div style={{ fontSize: 12, lineHeight: 1.5, color: textColor.caption }}>
-                {scaleText}
-              </div>
-              {plot}
-            </Link>
-          );
-        }
+              {readMonth}
+            </div>
+          )}
+        </div>
 
-        return (
-          <Link
-            key={s.theme.id}
-            {...common}
-            className={`${ROW_CLASS} grid`}
-            style={{
-              gridTemplateColumns: grid,
-              height: ROW_H,
-              borderTop: `1px solid ${RULE}`,
-            }}
-          >
-            {desc}
-            <div style={{ padding: "10px 16px 0 8px", minWidth: 0 }}>
-              <div
+        {strips.map((s, row) => {
+          const value = s.values[readIdx] ?? null;
+          const counts = value == null ? "" : countOf(s.posts[readIdx], s.totals[readIdx]);
+          const scaleText =
+            s.startIdx < n
+              ? `top of scale: ${fmtScale(s.fullScale)} in 1,000`
+              : "not measurable in this range";
+          const descId = `atlas-strip-${s.theme.id}`;
+          const name = (
+            <>
+              <Link
+                href={themeHref(s.theme.id)}
+                aria-describedby={descId}
+                className="group relative inline-block hover:underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 md:before:inset-y-0"
                 style={{
                   fontSize: 16,
                   fontWeight: 600,
-                  lineHeight: "20px",
+                  lineHeight: "24px",
                   color: s.theme.color,
                   whiteSpace: "nowrap",
                 }}
@@ -834,67 +640,169 @@ export default function TrendAtlas({
                 <span
                   aria-hidden
                   className="transition-colors group-hover:text-[#C8D0DC]"
-                  style={{ marginLeft: 6, fontSize: 13, fontWeight: 400, color: textColor.caption }}
+                  style={{ display: "inline-block", marginLeft: 6, fontSize: 14, fontWeight: 400, color: textColor.caption }}
                 >
                   &rarr;
                 </span>
-              </div>
-              <div style={{ marginTop: 2, fontSize: 12, lineHeight: "16px", color: textColor.lead }}>
-                {s.theme.definition}
-              </div>
-              <div
-                style={{
-                  marginTop: 2,
-                  fontSize: 12,
-                  lineHeight: "16px",
-                  color: textColor.caption,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {scaleText}
-              </div>
+              </Link>
+              <span id={descId} className="sr-only">
+                {describe(s)}
+              </span>
+            </>
+          );
+          const plot = (
+            <div {...handlers(pick(row))}>
+              <StripPlot
+                model={s}
+                months={months}
+                events={events}
+                ticks={ticks}
+                xOf={xOf}
+                plotW={plotW}
+                height={mobile ? STRIP_H_MOBILE : ROW_H - 1}
+                read={spot?.i ?? null}
+                tip={!mobile && spot?.row === row}
+              />
             </div>
-            {plot}
+          );
+
+          if (mobile) {
+            return (
+              <div key={s.theme.id} style={{ borderTop: `1px solid ${RULE}`, fontSize: 14, lineHeight: "20px" }}>
+                <div
+                  className="flex items-baseline justify-between"
+                  style={{ gap: 8, paddingTop: 6 }}
+                >
+                  {name}
+                  <span className="tabular-nums" style={{ whiteSpace: "nowrap", color: readColor }}>
+                    {readMonth}{" "}
+                    <span style={{ fontWeight: 600, color: textColor.heading }}>{fmtValue(value)}</span>
+                  </span>
+                </div>
+                <div style={{ color: textColor.lead }}>{s.theme.definition}</div>
+                <div
+                  className="tabular-nums flex justify-between"
+                  style={{ gap: 8, color: textColor.caption, whiteSpace: "nowrap" }}
+                >
+                  <span>{scaleText}</span>
+                  <span style={{ color: readColor }}>
+                    {plotW < 325 ? counts.replace(" posts", "") : counts}
+                  </span>
+                </div>
+                {plot}
+              </div>
+            );
+          }
+
+          return (
             <div
+              key={s.theme.id}
+              className="grid"
               style={{
-                paddingLeft: 12,
-                paddingTop: 10,
-                fontSize: 16,
-                lineHeight: "20px",
-                fontWeight: 500,
-                color: textColor.heading,
-                fontVariantNumeric: "tabular-nums",
+                gridTemplateColumns: grid,
+                height: ROW_H,
+                borderTop: `1px solid ${RULE}`,
               }}
             >
-              {fmtValue(value)}
+              <div style={{ padding: "8px 16px 0 0", minWidth: 0, fontSize: 12, lineHeight: "16px" }}>
+                {name}
+                <div style={{ color: textColor.lead }}>{s.theme.definition}</div>
+                <div style={{ marginTop: 2, color: textColor.caption, whiteSpace: "nowrap" }}>
+                  {scaleText}
+                </div>
+              </div>
+              {plot}
+              <div
+                className="tabular-nums"
+                style={{ paddingLeft: 14, paddingTop: 10, fontSize: 12, lineHeight: "16px", color: readColor }}
+              >
+                <div style={{ fontSize: 16, lineHeight: "20px", fontWeight: 500, color: textColor.heading }}>
+                  {fmtValue(value)}
+                </div>
+                {counts}
+              </div>
             </div>
-          </Link>
-        );
-      })}
+          );
+        })}
 
-      {/* Shared time axis, drawn once. Its plot cell is the one measured: it
-          sits in the same column as every strip, so they share its width. */}
-      <div
-        style={{
-          borderTop: `1px solid ${RULE}`,
-          ...(mobile ? {} : { display: "grid", gridTemplateColumns: grid }),
-        }}
-      >
-        {!mobile && <div />}
-        <div ref={measureRef} style={{ height: AXIS_H, minWidth: 0 }}>
-          <TimeAxis
-            ticks={ticks}
-            xOf={xOf}
-            plotW={plotW}
-            overhang={mobile ? 0 : VALUE_COL - 8}
-          />
+        {/* Shared time axis, drawn once. Its plot cell is the one measured: it
+            sits in the same column as every strip, so they share its width.
+            It is also the keyboard's way to read a month. */}
+        <div
+          style={{
+            borderTop: `1px solid ${RULE}`,
+            ...(mobile ? {} : { display: "grid", gridTemplateColumns: grid }),
+          }}
+        >
+          {!mobile && <div />}
+          <div
+            ref={measureRef}
+            role="slider"
+            tabIndex={0}
+            aria-label="Month to read"
+            aria-valuemin={0}
+            aria-valuemax={Math.max(0, n - 1)}
+            aria-valuenow={Math.max(0, readIdx)}
+            aria-valuetext={`${readMonth}. ${strips.map((s) => `${s.theme.label}: ${s.values[readIdx] == null ? "no figure" : `${fmtValue(s.values[readIdx])} per 1,000`}`).join(", ")}`}
+            className="focus-visible:outline-2 focus-visible:outline-[#F8FAFC] focus-visible:outline-offset-4"
+            style={{ height: mobile ? AXIS_H_MOBILE : AXIS_H, minWidth: 0, borderRadius: 2 }}
+            onKeyDown={onKey}
+            onFocus={(e) => {
+              if (e.currentTarget.matches(":focus-visible")) setSpot({ i: readIdx, row: -1 });
+            }}
+            onBlur={() => setSpot(null)}
+            {...handlers(pick(-1))}
+          >
+            <TimeAxis ticks={ticks} xOf={xOf} plotW={plotW} mobile={mobile} />
+          </div>
+          {!mobile && <div />}
         </div>
-        {!mobile && <div />}
+
+        {mobile && events.length > 0 && <EventKey events={events} className="mt-3.5" />}
       </div>
 
-      {mobile && events.length > 0 && (
-        <EventLegend events={events} mobile style={{ marginTop: 14 }} />
-      )}
+      <Numbers
+        title="The numbers, month by month"
+        note="For each theme, posts in every 1,000, then the number of posts."
+      >
+        <table className="tabular-nums" style={{ borderCollapse: "collapse", whiteSpace: "nowrap" }}>
+          <thead>
+            <tr style={{ textAlign: "right" }}>
+              <th scope="col" style={{ padding: "2px 0 4px", fontWeight: 500, textAlign: "left" }}>Month</th>
+              <th scope="col" style={{ padding: "2px 0 4px 20px", fontWeight: 500 }}>All posts</th>
+              {strips.map((s) => (
+                <th key={s.theme.id} scope="col" colSpan={2} style={{ padding: "2px 0 4px 24px", fontWeight: 500, color: s.theme.color }}>
+                  {s.theme.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {months.map((m, i) => (
+              <tr key={m} style={{ borderTop: `1px solid ${RULE}`, textAlign: "right" }}>
+                <th scope="row" style={{ padding: "3px 0", fontWeight: 400, textAlign: "left" }}>
+                  {monthLabel(m)}
+                </th>
+                <td style={{ padding: "3px 0 3px 20px" }}>
+                  {Math.max(...strips.map((s) => s.totals[i])).toLocaleString("en-US").replace(/^0$/, "–")}
+                </td>
+                {strips.map((s) =>
+                  s.values[i] == null ? (
+                    <td key={s.theme.id} colSpan={2} style={{ padding: "3px 0 3px 24px" }}>
+                      –
+                    </td>
+                  ) : (
+                    <Fragment key={s.theme.id}>
+                      <td style={{ padding: "3px 0 3px 24px", color: textColor.body }}>{fmtValue(s.values[i])}</td>
+                      <td style={{ padding: "3px 0 3px 8px" }}>{s.posts[i].toLocaleString("en-US")}</td>
+                    </Fragment>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Numbers>
     </div>
   );
 }

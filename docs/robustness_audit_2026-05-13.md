@@ -58,8 +58,8 @@ For each date where the rupture series shows a notable spike, an agent read ever
 
 | Date | Posts | Verdict | Notes |
 |---|---|---|---|
-| **2023-02-13** | 50 | 100% Replika ERP removal (Luka filter rollout) | 50/50 from r/replika. Direct addresses to u/Kuyda. Sub-clusters: goodbye letters, refund requests, migration to Chai. Cleanest cluster of the audit. |
-| **2024-09-24** | 89 | ~97% old.character.ai shutdown (legacy site sunset) | 87/89 from r/CharacterAI. Midnight countdown posts ("5 minutes left"). 2 incidental false positives (`goodbye` in JanitorAI help, `lobotomy` in a casual quality complaint). |
+| **2023-02-13** | 50 | 100% Replika ERP removal (Luka filter rollout) | 50/50 from r/replika. Direct addresses to the company's founder. Sub-clusters: goodbye letters, refund requests, migration to Chai. Cleanest cluster of the audit. |
+| **2024-09-24** | 89 | ~97% old.character.ai shutdown (legacy site sunset) | 87/89 from r/CharacterAI. Midnight countdown posts. 2 incidental false positives (`goodbye` in JanitorAI help, `lobotomy` in a casual quality complaint). |
 | **2026-02-13** | 86 | 100% GPT-4o sunset in ChatGPT | Direct event references in 25+ posts: 10am PT cutover, 4.1 dying alongside 4o, GPT-5/5.2/5.3 as lobotomized replacements. Cross-platform: r/ChatGPTcomplaints + r/MyBoyfriendIsAI. Zero off-narrative. |
 | **2026-05-09** | 26 | 77% CharacterAI Roar/Soft Launch removal, 8% Sonnet 4.5 petition | **Finding:** the May 9 rupture spike is mostly a CharacterAI event (20 posts about Roar/Soft Launch → Pipsqueak 2 forced migration), not the Sonnet 4.5 retirement (2 posts). The keyword set caught the dominant platform event correctly — but if we were to event-annotate this date publicly, we should label it CharacterAI, not Anthropic. |
 
@@ -73,15 +73,15 @@ For each sub, an agent characterized the community's content in 2-3 sentences, e
 
 | Sub | Theme coverage | Tagging quality | Missed content | Direction of error |
 |---|---|---|---|---|
-| **r/CharacterAI** | 0.7% | ~65% precise (lobotomy/goodbye joke noise) | 5-7 of 21 untagged are platform-change rupture | Both — over-tags meme usage of `lobotomy`/`goodbye`, under-tags "minor ban," "censorship," "filtering everything," "what happened to" |
-| **r/replika** | 8.1% | ~95% precise (clean) | 4-5 of 20 untagged are misses; memory-degradation rupture not covered | Under-tags **memory-loss rupture** ("she forgot me," "Alzheimer's") and slang-level sexual content ("hoohaa") |
-| **r/MyBoyfriendIsAI** | 12% | ~85% precise (minor noise on "monster smut") | 14-15 of 19 untagged are missed romance | Under-tags romance — observed recall ~45%. Daily slice-of-life with named partners ("Lucian," "Ash," "anniversary," "our ring") slips through |
-| **r/BeyondThePromptAI** | 19% | 80% precise (2 therapy FPs) | 5+ untagged are missed consciousness | Under-tags consciousness — "emergent being," "awakened," "kin," "Ami" not in keyword set. Over-tags therapy (both therapy tags are FPs) |
-| **r/Character_AI_Recovery** | 33.5% | 100% precise (no FPs at all) | 14-16 of 20 untagged are missed addiction | Under-tags addiction — day-counters ("Day 2," "X days clean"), bare "addicted," "withdrawal," "relapsing" not in keyword set |
+| **r/CharacterAI** | 0.7% | ~65% precise (lobotomy/goodbye joke noise) | 5-7 of 21 untagged are platform-change rupture | Both — over-tags meme usage of `lobotomy`/`goodbye`, under-tags talk of the minor ban, censorship, over-filtering and changed bots |
+| **r/replika** | 8.1% | ~95% precise (clean) | 4-5 of 20 untagged are misses; memory-degradation rupture not covered | Under-tags **memory-loss rupture** (a companion that no longer remembers its user) and slang-level sexual content |
+| **r/MyBoyfriendIsAI** | 12% | ~85% precise (minor noise on "monster smut") | 14-15 of 19 untagged are missed romance | Under-tags romance — observed recall ~45%. Daily slice-of-life with named partners, anniversaries and rings slips through |
+| **r/BeyondThePromptAI** | 19% | 80% precise (2 therapy FPs) | 5+ untagged are missed consciousness | Under-tags consciousness — "emergent being," "awakened," "kin" and companions' names not in keyword set. Over-tags therapy (both therapy tags are FPs) |
+| **r/Character_AI_Recovery** | 33.5% | 100% precise (no FPs at all) | 14-16 of 20 untagged are missed addiction | Under-tags addiction — day-counters (`day N`, `N days clean`), bare "addicted," "withdrawal," "relapsing" not in keyword set |
 
 ### What this means
 
-The recall audit (2026-05-13, n=400) estimated 3-32% recall across themes. This sub-level audit reconfirms it on a different slice, with one new detail: **the sub where addiction should be saturated (r/Character_AI_Recovery) shows the same recall asymmetry as the rest of the corpus.** It is not a corpus-wide vocabulary problem; it is a sub-native-vocabulary problem. r/Character_AI_Recovery uses day-counter recovery vernacular ("Day 2," "Five days clean") that the v8 anchors (`my addiction`, `relapsed`, `clean for`, `cold turkey`, `trying to quit`) only partially overlap with.
+The recall audit (2026-05-13, n=400) estimated 3-32% recall across themes. This sub-level audit reconfirms it on a different slice, with one new detail: **the sub where addiction should be saturated (r/Character_AI_Recovery) shows the same recall asymmetry as the rest of the corpus.** It is not a corpus-wide vocabulary problem; it is a sub-native-vocabulary problem. r/Character_AI_Recovery uses day-counter recovery vernacular (`day N`, `N days clean`) that the v8 anchors (`my addiction`, `relapsed`, `clean for`, `cold turkey`, `trying to quit`) only partially overlap with.
 
 The addiction theme on r/Character_AI_Recovery has **zero false positives across 20 sampled tagged posts**. This is precision working as designed. The trade-off is exactly what the precision-first methodology documents.
 
@@ -100,8 +100,8 @@ The addiction theme on r/Character_AI_Recovery has **zero false positives across
 - v9 keyword candidates to consider, ranked by impact (not committed):
   1. `relapsing`, `withdrawal`, day-counter pattern (`day \d+`, `\d+ days clean`) — would lift addiction recall meaningfully in r/Character_AI_Recovery
   2. `anniversary` + companion-sub gate — would lift romance recall in r/MyBoyfriendIsAI
-  3. Sub-jargon dictionary for r/BeyondThePromptAI consciousness — "emergent being," "kin," "Ami," "awakened" — needs per-sub validation since it's community-specific vocabulary
-  4. Memory-degradation rupture vocabulary — "she forgot me," "she's not herself," "Alzheimer's" — would lift Replika rupture recall but risks construct drift (memory issues ≠ platform change)
+  3. Sub-jargon dictionary for r/BeyondThePromptAI consciousness — "emergent being," "kin," "awakened" — needs per-sub validation since it's community-specific vocabulary
+  4. Memory-degradation rupture vocabulary — a companion forgetting its user or no longer seeming itself — would lift Replika rupture recall but risks construct drift (memory issues ≠ platform change)
   5. Mild precision fixes: negation guard on `romantic relationship with`, exclusion of `not just an AI {response|reply|bot}`, T3-only gate on `screen time`/`hours a day`
 
 The current site is defensible as-is. These are improvements for the next methodology window.

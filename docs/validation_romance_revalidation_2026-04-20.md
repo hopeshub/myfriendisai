@@ -3,8 +3,8 @@
 Full 19-keyword re-validation of the romance theme following a precision
 smoke test (`docs/precision_audit_2026-04-20.md`) that scored romance at
 **50%** on a last-30-day post sample, far below the ~93% baseline. Run
-via four parallel agents (Groups A–D). Per-group results are preserved
-in `validation_romance_revalidation_2026-04-20_group{A,B,C,D}.md`.
+via four parallel agents (Groups A–D). The scores from all four groups are
+in the results table below.
 
 ## Methodology
 
@@ -110,8 +110,7 @@ didn't exist at baseline:
 - Third-person reporter-style posts citing BBC / press coverage of the
   4o-retention campaign.
 - Rhetorical / ironic use of romance phrases by companion-sub users
-  pushing back on critics' mockery ("it's not because 'my AI boyfriend
-  is gone'").
+  pushing back on critics' mockery.
 
 This is a structural FP pattern — first-person romance vocabulary
 appearing inside third-person meta-commentary — not a keyword-by-keyword
@@ -147,9 +146,5 @@ detecting third-person framing).
 
 ## Group reports
 
-Detailed per-keyword classifications with example FP/YES posts:
-
-- `validation_romance_revalidation_2026-04-20_groupA.md`
-- `validation_romance_revalidation_2026-04-20_groupB.md`
-- `validation_romance_revalidation_2026-04-20_groupC.md`
-- `validation_romance_revalidation_2026-04-20_groupD.md`
+The four per-group reports are no longer kept in this repository. Their
+scores are in the results table above.

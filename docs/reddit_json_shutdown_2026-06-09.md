@@ -52,15 +52,14 @@ This is the second unannounced sourcing break (PullPush died 2025).
 
 ## Update 2026-06-11 — OAuth blocked by new approval gate
 
-The planned script-app registration (`docs/oauth_setup_guide.md`) is not currently
+The planned script-app registration is not currently
 possible: Reddit retired self-serve app creation (~March 2026). `prefs/apps`
 redirects to the Responsible Builder Policy, whose first rule is "Approval is
 required" — access must be requested via a support ticket and explicitly granted
 before any API use. The academic Reddit-for-Researchers track is ineligible for
 this project (university affiliation + IRB required; data-retention rules
 incompatible with a longitudinal tracker), so the request goes through the
-non-commercial developer track. Ticket text + full procedure:
-`docs/reddit_api_access_request_guide.md`. Until approval, the pipeline stays on
+non-commercial developer track. Until approval, the pipeline stays on
 the Arctic Shift fallback (theme trends current; snapshots + comments paused) —
 exactly the failure mode the fallback was built for.
 

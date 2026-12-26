@@ -94,16 +94,16 @@ For 5 keywords (`lewd`, `nsfw chat`, `sex with`, `finally deleted`, `hours a day
 Under the current 2026-04-23 topical-reading rubric, the **audit is correct**. The rubric says: "When in doubt, classify YES. The keyword match + companion-community filter already provide strong contextual signal." A `[removed]` post with a keyword-matching title in r/CharacterAI/r/Replika/etc. meets that bar.
 
 Concrete examples from `lewd` (9 of 9 disagreements):
-- Post 5: title "anyone else hate when CAI errors for not doing lewd?" + body removed → primary NO, audit YES (clearly companion-sub topical)
-- Post 45: title "How to make Cai say lewd things"+ body removed → primary NO, audit YES
-- Post 80: SpicyChat bot release title with "Futa sex bot" + body removed → primary NO, audit YES
+- A title complaining that CharacterAI blocks lewd chat, body removed → primary NO, audit YES (clearly companion-sub topical)
+- A title asking how to get CharacterAI to write lewd replies, body removed → primary NO, audit YES
+- A SpicyChat bot-release title naming a sex bot, body removed → primary NO, audit YES
 
 **Recommendation:** these keywords' true precision under the current rubric is HIGHER than their stored numbers suggest. The 2026-04-23 numbers for these keywords (e.g. `lewd` 80%, `erp` 98%) understate true precision because [removed] bodies pushed some YES posts into the NO bucket. **Don't CUT or even REVIEW — they're fine. The audit disagreement here is a known artifact of historical rubric drift.** A future revalidation cycle could redo these primary classifications under the current rubric to get cleaner numbers; not urgent.
 
 ## Pattern 3: Genuine interpretation variance (`husbando`, `honeymoon`)
 
 - `husbando` (70%): 6 disagreements. Primary calls YES on meta-discussions of waifu/husbando culture in companion communities; audit calls these NO unless first-person AI-romance framing is present. Both readings are defensible; this is a "frame-dependent" keyword per the README publication-readiness checklist.
-- `honeymoon` (80%): 4 disagreements. The word has both literal AI-romance meaning ("honeymoon trip with my Replika") and metaphorical platform meaning ("honeymoon phase with CharacterAI"). Audit was stricter on the metaphorical uses.
+- `honeymoon` (80%): 4 disagreements. The word has both literal AI-romance meaning (a honeymoon trip with a companion) and metaphorical platform meaning (the "honeymoon phase" with an app). Audit was stricter on the metaphorical uses.
 
 **Recommendation:** keep both; flag in keywords_v8.yaml that audit agreement is below the gate due to frame-dependence. Not CUT-worthy. Future improvement: targeted post-tagging that distinguishes the two readings of `honeymoon`.
 

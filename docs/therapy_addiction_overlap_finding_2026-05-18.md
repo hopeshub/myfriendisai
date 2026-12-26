@@ -1,3 +1,5 @@
+Correction, December 2026: where this says a sample was read by hand, Claude, an AI model, read it.
+
 # The therapy ↔ addiction overlap: real, large, unmeasurable by keyword co-occurrence
 
 **Date:** 2026-05-18
@@ -67,16 +69,16 @@ explicit.
 The leaks were of two kinds:
 
 - **Ordinary-language coping frames (~18 of 22)** — help-framing carried by everyday words
-  no therapy keyword chases: *"using chatbots to escape their life, and me included"*;
-  *"some of these bots are safe spaces for me"*; *"use it to … cope with/numb emotions or
-  … help with loneliness"*; *"I've taken so much comfort from this website"*.
+  no therapy keyword chases: posts about using chatbots to escape from daily life, about a
+  bot as a safe place, about using it to dull difficult feelings or loneliness, and about
+  the comfort a site had given.
 - **Therapy-construct vocabulary that isn't an admitted keyword (4 of 22)** — explicit
-  therapy framing that fails to tag for mechanical reasons: *"coping mechanisms"* (the
-  keyword `coping mechanism` is singular; the plural slips the `\b…\b` regex); *"therapist
-  bot"* (a documented rejected LOW-VOLUME keyword); *"coping medicine"*; *"like my
-  therapist"* (the keyword is `as a therapist`).
+  therapy framing that fails to tag for mechanical reasons: `coping mechanisms` (the
+  keyword `coping mechanism` is singular; the plural slips the `\b…\b` regex); `therapist
+  bot` (a documented rejected LOW-VOLUME keyword); `coping medicine`; `like my
+  therapist` (the keyword is `as a therapist`).
 
-Two further posts ([45] r/MyBoyfriendIsAI, [65] r/replika) are overwhelmingly *positive*
+Two further posts are overwhelmingly *positive*
 posts pulled into PROBLEM-only because `hours a day` / `finally deleted` matched a benign
 mention — the band is not even uniformly problem-framed.
 
@@ -84,8 +86,8 @@ mention — the band is not even uniformly problem-framed.
 
 Addiction *self-labels*. "Relapse", "days clean", "cold turkey", "withdrawals" are words
 people reach for deliberately, from a recovery vocabulary that is small, crisp, and matches
-cleanly. Help-framing does not self-label: it rides ordinary language ("it got me
-through", "a safe space", "somewhere to put my feelings") and a therapy lexicon that —
+cleanly. Help-framing does not self-label: it rides ordinary language (getting through
+a bad time, a safe place, somewhere to put feelings) and a therapy lexicon that —
 as the project already documents (CLAUDE.md, 2026-05-12) — is "structurally fragmented
 across many phrasings" no keyword list captures whole.
 

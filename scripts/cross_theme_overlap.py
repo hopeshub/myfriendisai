@@ -156,14 +156,16 @@ def main():
     lines.append(f"\n## Triple+ overlap\n")
     lines.append(f"**{triple_total:,} posts** match 3 or more themes simultaneously.\n")
     if triple_examples:
+        # Post ids are left out on purpose: this report is public, and an id
+        # leads to the person who wrote the post.
         lines.append("### Examples (up to 10)\n")
-        lines.append("| Post ID | Subreddit | Themes matched |")
-        lines.append("|---------|-----------|----------------|")
+        lines.append("| Subreddit | Themes matched |")
+        lines.append("|-----------|----------------|")
         for row in triple_examples:
-            post_id, subreddit = row[0], row[1]
+            subreddit = row[1]
             flags = row[2:]
             matched = [THEME_NAMES[i] for i, f in enumerate(flags) if f == 1]
-            lines.append(f"| {post_id} | {subreddit} | {', '.join(matched)} |")
+            lines.append(f"| {subreddit} | {', '.join(matched)} |")
 
     lines.append("\n## Theme exclusivity\n")
     lines.append("A theme is exclusive when a post matches that theme and no other.\n")

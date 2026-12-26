@@ -131,8 +131,7 @@ communities:
 
   # Added 2026-05-18 — community coverage refresh. An open-coding pass scored 15
   # candidate subs for companionship-discourse density; these 5 cleared the gate
-  # (10 were skipped as operational/noise). Forward-only: no historical backfill,
-  # so their theme lines start from collection onward. See docs/HANDOFF_2026-05-18.md.
+  # (10 were skipped as operational/noise). Their earlier posts were collected too.
   - subreddit: aipartners
     display_name: "r/aipartners"
     tier: 1
@@ -173,10 +172,6 @@ communities:
     is_active: true
     exclude_from_keywords: true
     notes: "10.3K subscribers (Arctic index, Jul 2025). Added 2026-11-20 (November refresh, handoff D2). People using general models (ChatGPT, Gemini, Claude) as confidant or therapist. Open-coding 2026-11 (~100 latest posts): 44% companionship-relevant (30–52% by borderline calls), above the 35% gate. exclude_from_keywords: the therapy keywords are accurate here (precision 91%, Wilson 84–95%, n=100) but its therapy rate is ~279/1k, ~70× the other communities', so it would supply 22–49% of each month's therapy tags (40% overall) from <2% of the denominator and the line would track this one sub's volume. A quarter of matches are moderator guides or AI-therapy-app promotion."
-
-  # TODO: AISoulmates — blocked via .json (403), needs Redlib setup. ~8,200 members, culturally significant.
-  # TODO: 4oforever — private, invite-only. Monitor for public access.
-  # TODO: AIBoyfriends — blocked via .json (403), needs Redlib setup.
 
   # ===== TIER 2 — Platform-Specific Companion Products =====
 
@@ -253,7 +248,7 @@ communities:
     tier: 3
     category: "Recovery & Dependency"
     is_active: true
-    notes: "Founded by 18yo after struggling to quit. AA/NA language. Featured in 404 Media."
+    notes: "Peer support for quitting Character.AI. Uses the language of recovery groups. Covered by 404 Media."
 
   - subreddit: ChatbotAddiction
     display_name: "r/ChatbotAddiction"
@@ -267,7 +262,7 @@ communities:
     tier: 3
     category: "Recovery & Dependency"
     is_active: true
-    notes: "Created by 40yo developer. Smallest, most adult-demographic."
+    notes: "The oldest of the communities for quitting. Has stayed small."
 
   - subreddit: CharacterAIrunaways
     display_name: "r/CharacterAIrunaways"
@@ -311,9 +306,7 @@ communities:
   # stage 2 catches both kinds of mistake symmetrically: it removes PauseAI
   # (anti-side movement infrastructure), eacc (pro-side movement subculture),
   # and accelerate (e/acc identity-marker enclave). Applied symmetrically by
-  # design — the founder's intuition was "not the Yudkowsky / Berkeley Light-
-  # haven crowd," which is the demographic gloss; the principled version is
-  # "not movement-coordination infrastructure on EITHER side."
+  # design: "not movement-coordination infrastructure on EITHER side."
   #
   # ── WHAT THIS IS NOT ──────────────────────────────────────────────────────
   # T4 is NOT a measurement of mainstream AI cultural sentiment. The site does
@@ -325,7 +318,7 @@ communities:
   # categories (Anti-AI, Pro-AI, Debate Arena) but excluded from the theme
   # atlas, the per-1k denominator, composition_trends.json, and every keyword
   # export. All carry exclude_from_keywords: true; load_keyword_communities()
-  # gates them out by tier (in (1,2,3)) as a second fence. Forward-only.
+  # gates them out by tier (in (1,2,3)) as a second fence.
   #
   # ── REJECTED ENTRIES (with rationale, so they don't get re-proposed) ──────
   # Failed stage 1 (technical/non-advocacy):

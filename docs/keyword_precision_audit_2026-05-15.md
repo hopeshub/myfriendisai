@@ -1,3 +1,5 @@
+Correction, December 2026: where this says a sample was read by hand, Claude, an AI model, read it.
+
 # Keyword precision audit — 2026-05-15
 
 A one-time audit of the production keyword set, using the ~14,800 Claude
