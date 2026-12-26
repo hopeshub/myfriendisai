@@ -615,7 +615,7 @@ roleplay memes and stopped marking genuine belief. "Therapeutic" turned within a
 few months from a word for real support into an insult aimed at preachy AI.
 
 So every month a script draws a new random sample of each keyword's matches from
-the whole record, and Claude, a language model, reads the sample. The question
+the whole record, and in most months Claude, a language model, reads the sample. The question
 is "has this keyword's meaning moved?", not "how precise is it today?", so the
 figures are read as change from one check to the next. A bias that stays the
 same from month to month does not affect that.

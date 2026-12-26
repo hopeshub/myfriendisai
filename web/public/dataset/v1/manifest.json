@@ -1,7 +1,7 @@
 {
   "dataset": "myfriendisai-aggregates",
   "version": "v1",
-  "generated_at": "2026-12-26T22:17:49Z",
+  "generated_at": "2026-12-26T22:26:28Z",
   "data_through": "2026-11",
   "license": "CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
@@ -11,8 +11,8 @@
   "files": [
     {
       "name": "METHODOLOGY.md",
-      "bytes": 54257,
-      "sha256": "b76210b2c26a27b05ee5a16fdbf15694368c35da4b0a4615783071bcaa5b574d"
+      "bytes": 54272,
+      "sha256": "f6ce245649791548b8ac21415ae649d185b47812e2daa62529c1b9488823d1c3"
     },
     {
       "name": "README.md",

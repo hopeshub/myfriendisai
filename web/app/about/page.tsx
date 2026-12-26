@@ -169,7 +169,7 @@ export default function About() {
         </p>
         <p>
           Meanings shift, so a new random sample of each word&rsquo;s matches, from
-          the whole record, is read again every month. Words that have slipped are
+          the whole record, is read again most months. Words that have slipped are
           marked &ldquo;drifting&rdquo; on the theme pages, if there were at least
           15 matches to judge by. They keep counting until the
           next full revision, so no line is changed quietly.
@@ -202,7 +202,7 @@ export default function About() {
             ],
             [
               "The mix of communities changes.",
-              "r/CharacterAI wrote about two thirds of the counted posts at the end of 2025 and under half by autumn 2026. That pushed the addiction and romance lines up even where nothing changed inside the communities. If each community had kept its late-2025 share, addiction would have risen about a quarter by spring 2026 and stayed roughly level since.",
+              "r/CharacterAI wrote about two thirds of the counted posts at the end of 2025 and under half by autumn 2026. That pushed the addiction and romance lines up even where nothing changed inside the communities. If each community had kept its late-2025 share, addiction would have risen about a quarter by spring 2026 and eased a little since.",
             ],
             [
               "Older posts carried less text.",
@@ -210,7 +210,7 @@ export default function About() {
             ],
             [
               "Removed posts aren’t counted.",
-              "If a post was removed or deleted before the archive saved its text, there is nothing to match, so it is left out of both the matches and the total. In a few communities, such as r/ChaiApp, that is most posts.",
+              "If a post was removed or deleted before the archive saved its text, there is nothing to match, so it is left out of both the matches and the total. In r/ChaiApp, that is most posts.",
             ],
             [
               "Therapy and addiction overlap more than the chart shows.",

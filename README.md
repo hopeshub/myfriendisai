@@ -29,7 +29,7 @@ It does **not** measure sentiment, how common AI companions are, or how many peo
 
 Claude, an AI model made by Anthropic, read up to 100 posts containing each candidate keyword and judged whether they were about the theme, against written definitions. At 80% or more the keyword was kept. Between 60% and 80%, I decided. Below 60% it was dropped. A few that are too rare to score are kept and marked on the site. As a check on the model, I sorted about 70 posts on therapy and consciousness without seeing its answers, and we agreed on 56 of 69.
 
-A new sample of each keyword's matches is read the same way every month, to catch words whose meaning has shifted. That check marks keywords for review. It never changes a number.
+A new sample of each keyword's matches is read the same way most months, to catch words whose meaning has shifted. That check marks keywords for review. It never changes a number.
 
 Claude also helped build the site and draft its text.
 

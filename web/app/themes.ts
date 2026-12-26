@@ -137,7 +137,7 @@ export const THEMES: ThemeMeta[] = [
     alsoRead: "the 110 posts described above",
     story: [
       "This line has climbed every year since 2023, from about 1 post in 1,000 to about 16, with no single event behind it. Most of the climb is the two communities for quitting AI chatbots, r/Character_AI_Recovery and r/ChatbotAddiction, which wrote three in four of these posts in 2026. [The homepage has what people write there.](/#now)",
-      "The line climbs so steeply because those two are a growing share of all the posts counted. If each community had kept its late-2025 share, the rate would have risen about a quarter by spring 2026 and stayed roughly level since.",
+      "The line climbs so steeply because those two are a growing share of all the posts counted. If each community had kept its late-2025 share, the rate would have risen about a quarter by spring 2026 and eased a little since.",
       "The words have become more common inside r/CharacterAI too. Among posts of similar length, they were between two and three times as common there in 2026 as in 2023. The rate there was highest in the first half of 2026 and has been lower since July. Nearly everyone who wrote such a post there in 2026 wrote only one.",
       "A post counts whatever its tone. r/CharacterAI had 110 addiction posts in May 2026, the month Character.AI retired most of its older chat styles. About half said the app had gotten so bad it cured them, and some of those were joking.",
     ],

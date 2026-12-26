@@ -190,9 +190,10 @@ export default function TrendsExplorer({ themeData, themeDataExclCai, counted }:
           could be about anyone.
         </p>
         <p style={{ marginTop: 8 }}>
-          The words miss most of the posts on each theme, and some matches are
-          wrong. Consciousness, therapy and Sex / ERP rest on few posts a
-          month, so judge those over six months or more.{" "}
+          The word lists are strict, so each line shows when a theme rises or
+          falls, not how big it is: they miss most of the posts on a theme, and
+          some matches are wrong. Consciousness, therapy and Sex / ERP rest on
+          few posts a month, so judge those over six months or more.{" "}
           <a
             href="/about#verification"
             style={{ color: "#C8D0DC", textDecoration: "underline", textUnderlineOffset: 2 }}
