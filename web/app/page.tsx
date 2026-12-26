@@ -5,8 +5,6 @@ import Link from "next/link";
 import TrendsExplorer from "./TrendsExplorer";
 import QuitChart, { type QuitRow } from "./QuitChart";
 import DayCountChart, { type DayBin } from "./DayCountChart";
-import LineageChart from "./LineageChart";
-import { loadLineage, LINEAGE_EVENTS } from "./lineage";
 import { HelpLine } from "./RecoverySection";
 import WeeklyRateChart, { type WeekRow } from "./WeeklyRateChart";
 import PostQuote from "./PostQuote";
@@ -14,7 +12,8 @@ import { QUOTES } from "./quotes";
 import { loadThemeData, loadCommunityComposition, loadRecoveryVolume } from "./themeData";
 import { THEMES } from "./themes";
 import { getSubreddits } from "@/lib/data";
-import { introParagraph, measure, textColor, themeKey } from "./styles";
+import { measure, textColor, themeKey } from "./styles";
+import ViewLink from "./ViewLink";
 import { SHARE_IMAGE } from "./shareImage";
 
 // ── Homepage ─────────────────────────────────────────────────────────────────
@@ -39,6 +38,8 @@ const ADDICTION = THEMES.find((t) => t.id === "addiction")!.color;
 // The fixed figures were counted on posts up to this day (the last day in the
 // archive when scripts/homepage_figures.py --write last ran).
 const COUNTED_THROUGH = "December 17, 2026";
+// People who posted a title that is only "Day" and a number (homepage_figures.py).
+const DAY_TITLE_PEOPLE = 127;
 
 const SRC = {
   replikaUsers: "https://www.vice.com/en/article/ai-companion-replika-erotic-roleplay-updates/",
@@ -143,11 +144,53 @@ export function generateMetadata(): Metadata {
   };
 }
 
-const prose: React.CSSProperties = { ...introParagraph, color: textColor.body };
-
+/** A paragraph of the essay: 16px on a phone, 17px on a wider screen. */
 function P({ children }: { children: React.ReactNode }) {
-  return <p style={{ ...prose, marginTop: 16 }}>{children}</p>;
+  return (
+    <p
+      className="text-[16px] md:text-[17px]"
+      style={{ lineHeight: 1.7, color: textColor.body, maxWidth: measure, marginTop: 16 }}
+    >
+      {children}
+    </p>
+  );
 }
+
+/** A sentence the essay turns on, set apart in the heading face. It is part of
+ *  the text, not a repeat of it. */
+function Pull({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      className="font-display text-[20px] md:text-[23px] text-balance"
+      style={{
+        color: "#F1F4F8",
+        lineHeight: 1.4,
+        maxWidth: measure,
+        marginTop: 26,
+        marginBottom: 22,
+        paddingLeft: 16,
+        borderLeft: "2px solid #59607A",
+      }}
+    >
+      {children}
+    </p>
+  );
+}
+
+/** The small label over a part of the page. */
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      className="text-[14px] md:text-[13px]"
+      style={{ color: textColor.eyebrow, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600 }}
+    >
+      {children}
+    </p>
+  );
+}
+
+/** Where a new part of the essay begins: a rule, and room above it. */
+const partBreak: React.CSSProperties = { borderTop: "1px solid #3A3F4E", paddingTop: 36 };
 
 /** A note in the smaller type, for method and housekeeping. */
 function Note({ children }: { children: React.ReactNode }) {
@@ -262,110 +305,56 @@ function Contents({ counted }: { counted: number }) {
 }
 
 // ── The record in order ──────────────────────────────────────────────────────
-// One dated line per turn, with at most one finding, linking to the part of the
-// page (or the site) that has the rest. A number in gold is the same event on
-// the charts. Every figure is fixed text from scripts/homepage_figures.py.
-const SPINE: { date: string; n?: number; href: string; title: string; text: string }[] = [
-  {
-    date: "February 2023",
-    n: 1,
-    href: "#replika-2023",
-    title: "Replika’s companions change",
-    text: "In r/replika, loss posts go from 6 or fewer in every 1,000 to 64 within four weeks.",
-  },
-  {
-    date: "September 2023",
-    n: 2,
-    href: "#soulmate-2023",
-    title: "The Soulmate app closes",
-    text: "Of the 295 people posting in its community at the end, 112 turn up in r/KindroidAI.",
-  },
-  {
-    date: "June 2024",
-    href: "#names",
-    title: "r/CharacterAI’s busiest month",
-    text: "33,836 posts, four in ten of them in three days when, judging by titles, the app was down.",
-  },
-  {
-    date: "September 2024",
-    n: 3,
-    href: "#characterai-2024",
-    title: "Character.AI retires its old website",
-    text: "A breakaway community opens. Of its first 100 posters, 75 came from r/CharacterAI.",
-  },
-  {
-    date: "October 2024",
-    href: "#posting",
-    title: "The communities for quitting start to grow",
-    text: "About 30 people post in them that month. Two years later, about 300 do.",
-  },
-  {
-    date: "April 2025",
-    href: "/theme/consciousness",
-    title: "Talk of AI consciousness picks up",
-    text: "r/BeyondThePromptAI has its first post. From then on, across the 22 communities, 5 to 43 posts a month use the words I count for an AI having a self.",
-  },
-  {
-    date: "August 2025",
-    n: 4,
-    href: "#openai-4o",
-    title: "OpenAI removes 4o for the first time",
-    text: "4o was one of the models behind ChatGPT. In r/MyBoyfriendIsAI, 202 people post that week. Before, it was 80 to 90 a week.",
-  },
-  {
-    date: "February 2026",
-    n: 5,
-    href: "#openai-4o-2026",
-    title: "4o is retired",
-    text: "In seven communities about relationships with an AI, loss posts go from 18 in every 1,000 to 109.",
-  },
-  {
-    date: "October 2026",
-    n: 7,
-    href: "#posting",
-    title: "Character.AI files for bankruptcy",
-    text: "That autumn its Reddit community has about a fifth of the posters it had two years before.",
-  },
+// One dated line per turn, linking to the part of the page (or the site) that
+// tells it. A number in gold is the same event on the charts.
+const SPINE: { date: string; n?: number; href: string; title: string }[] = [
+  { date: "Feb 2023", n: 1, href: "#replika-2023", title: "Replika’s companions change" },
+  { date: "Sep 2023", n: 2, href: "#soulmate-2023", title: "The Soulmate app closes" },
+  { date: "Jun 2024", href: "/communities/CharacterAI", title: "r/CharacterAI’s busiest month" },
+  { date: "Sep 2024", n: 3, href: "#characterai-2024", title: "Character.AI retires its old website" },
+  { date: "Oct 2024", href: "#posting", title: "The communities for quitting start to grow" },
+  { date: "Apr 2025", href: "/theme/consciousness", title: "Talk of AI consciousness picks up" },
+  { date: "Aug 2025", n: 4, href: "#openai-4o", title: "OpenAI removes 4o for the first time" },
+  { date: "Feb 2026", n: 5, href: "#openai-4o-2026", title: "4o is retired" },
+  { date: "Oct 2026", n: 7, href: "#posting", title: "Character.AI files for bankruptcy" },
 ];
 
 function Spine() {
   return (
-    <ol style={{ listStyleType: "none", padding: 0, margin: "22px 0 0", maxWidth: 860 }}>
-      {SPINE.map((e) => (
-        <li
-          key={e.title}
-          className="md:grid md:grid-cols-[150px_1fr] md:gap-x-5"
-          style={{ borderTop: "1px solid #232632", padding: "10px 0" }}
-        >
-          <div
-            className="flex items-center gap-2 text-[14px] md:text-[13px] tabular-nums md:self-start md:pt-0.5"
-            style={{ color: textColor.lead, fontWeight: 600, minHeight: 22 }}
-          >
-            {e.date}
-            {e.n != null && <N n={e.n} />}
-          </div>
-          <div>
+    <ol
+      className="md:columns-2 md:gap-x-12"
+      style={{ listStyleType: "none", padding: 0, margin: "20px 0 0", maxWidth: 860 }}
+    >
+      {SPINE.map((e) => {
+        const cls = `${link} inline-flex items-center min-h-11 md:min-h-0 md:py-1 text-[15px]`;
+        return (
+          <li key={e.title} className="flex items-start gap-2.5" style={{ breakInside: "avoid" }}>
+            <span
+              className="inline-flex items-center min-h-11 md:min-h-0 md:py-1 text-[14px] md:text-[13px] tabular-nums shrink-0"
+              style={{ color: textColor.lead, width: 70 }}
+            >
+              {e.date}
+            </span>
+            <span className="inline-flex items-center min-h-11 md:min-h-0 md:py-1 shrink-0" style={{ width: 21 }}>
+              {e.n != null && <N n={e.n} />}
+            </span>
             {e.href.startsWith("/") ? (
-              <Link href={e.href} className={`${link} font-semibold inline-block py-2 md:py-0`} style={{ fontSize: 16 }}>
+              <Link href={e.href} className={cls}>
                 {e.title}
               </Link>
             ) : (
-              <a href={e.href} className={`${link} font-semibold inline-block py-2 md:py-0`} style={{ fontSize: 16 }}>
+              <a href={e.href} className={cls}>
                 {e.title}
               </a>
             )}
-            <p className="text-[15px] mt-0 md:mt-0.5" style={{ color: textColor.body, lineHeight: 1.55, marginBottom: 0 }}>
-              {e.text}
-            </p>
-          </div>
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ol>
   );
 }
 
 export default function Home() {
-  const lineage = loadLineage();
   const days = loadDayCounts();
   const counted = getSubreddits().filter((s) => s.counted).length;
   const firstWeek = days.bins.filter((b) => b.to != null && b.to <= 7).reduce((n, b) => n + b.people, 0);
@@ -375,12 +364,7 @@ export default function Home() {
     <div className="max-w-[1080px] mx-auto px-4 sm:px-8 pt-7 sm:pt-14 pb-8">
       <header className="lg:grid lg:grid-cols-[minmax(0,680px)_minmax(0,1fr)] lg:gap-x-14">
         <div>
-          <p
-            className="text-[14px] md:text-[13px]"
-            style={{ color: textColor.eyebrow, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600 }}
-          >
-            AI companions on Reddit · {counted} communities
-          </p>
+          <Eyebrow>AI companions on Reddit · {counted} communities</Eyebrow>
           <h1
             className="font-display text-[30px] sm:text-[36px] font-semibold text-[#F8FAFC] text-balance"
             style={{ lineHeight: 1.18, maxWidth: measure, marginTop: 10 }}
@@ -399,10 +383,10 @@ export default function Home() {
             </a>
           </p>
           <P>
-            In two Reddit communities for quitting AI chatbots, {days.posts.toLocaleString("en-US")} post titles
-            count the days since someone last used one. The words around the counts come from drug recovery:
-            relapse, cravings, days clean. Far more of the posts are about roleplay with fictional characters than
-            about an AI partner.
+            In two Reddit communities for quitting AI chatbots, {DAY_TITLE_PEOPLE} people have given a post the
+            plainest title there is: the word “Day” and a number. They are counting the days since they last talked
+            to one. In all, {days.posts.toLocaleString("en-US")} post titles carry a count of days. Far more of the
+            posts are about roleplay with fictional characters than about an AI partner.
           </P>
         </div>
         <nav
@@ -432,16 +416,25 @@ export default function Home() {
         />
         <P>
           For {firstWeek} of the {days.people} people, the furthest count they posted was within the first week.
-          For {pastThreeMonths}, it was past three months. A count that stops isn’t a relapse. If someone’s last
-          post said day 7, I can’t see day 8: most people post once, and I can’t tell who stopped using the app
-          from who only stopped posting about it.
+          For {pastThreeMonths}, it was past three months.
+        </P>
+        <Pull>A count that stops isn’t a relapse. If someone’s last post said day 7, I can’t see day 8.</Pull>
+        <P>
+          Most people post once, and I can’t tell who stopped using the app from who only stopped posting about
+          it.
         </P>
         <P>
-          The commonest title is the plainest one, the word “Day” and a number: 127 people have posted it. The
-          other words are borrowed too. One post in five in the two communities mentions
-          a relapse, and one in five mentions urges or cravings. One in eight uses the word “clean.” People write
-          about deleting the app, going cold turkey and withdrawal.
+          The words around the counts are borrowed from drug recovery. One post in five in the two communities
+          mentions a relapse, and one in five mentions urges or cravings. One in eight uses the word “clean.”
+          People write about deleting the app, going cold turkey and withdrawal.
         </P>
+        <P>
+          The idea is older than either community. A third one, r/AI_Addiction, opened in June 2023 and has stayed
+          tiny. One of its first posts said who it was for:
+        </P>
+        <div style={{ marginTop: 18, maxWidth: measure }}>
+          <PostQuote quote={QUOTES.supportGroup} />
+        </div>
       </section>
 
       <section id="posting" className="mt-16 sm:mt-20 scroll-mt-8">
@@ -460,9 +453,9 @@ export default function Home() {
           once, and about one in eight put a day count in a title.
         </P>
         <P>
-          They mostly didn’t come over from r/CharacterAI, the community for the app they name most. I found no
-          post there for more than four in five of them. But as they arrived, it emptied: 25,045 people posted in
-          r/CharacterAI in those three months of 2024, and 5,473 in the same months of 2026.
+          They mostly didn’t come over from r/CharacterAI, the community for the app they name most: more than
+          four in five of them have no post there that I could find. But over the same two years r/CharacterAI
+          shrank. 25,045 people posted there in those three months of 2024, and 5,473 in the same months of 2026.
         </P>
         <div style={{ marginTop: 28 }}>
           <QuitChart rows={loadQuitRows()} events={QUIT_EVENTS} color={ADDICTION} />
@@ -500,26 +493,21 @@ export default function Home() {
           Character.AI is still the app named most: in about four posts in ten in the second half of 2024, and a
           little over a third from July to mid-December 2026. The others are named more. ChatGPT, GPT or OpenAI
           came up in 2 of the 490 posts from the second half of 2024, and in about 7 of every 100 from July 2026
-          on. Janitor AI, another character app, rose too.
+          on. Janitor AI, another character app, rose too. The early post in r/AI_Addiction, quoted above, had
+          named ChatGPT back in 2023.
         </P>
         <P>
-          Outside the two communities, talk of addiction is still rare, though there is more of it. In r/CharacterAI itself,
-          the words I count for addiction were between two and three times as common in 2026 as in 2023, comparing
-          posts of similar length. That may not mean what it seems to. Claude, an AI model, read that community’s
-          110 addiction posts from May 2026: about half said the app had gotten so bad it cured them, some of them
+          Outside the two communities, talk of addiction is still rare, though there is more of it. In
+          r/CharacterAI itself, the words I count for addiction were between two and three times as common in 2026
+          as in 2023, comparing posts of similar length. Not all of that is what it sounds like. In May 2026, the
+          month Character.AI retired most of its older chat styles, that community had 110 addiction posts.
+          Claude, an AI model, read them: about half said the app had gotten so bad it had cured them. Some were
           joking.{" "}
           <Link href="/theme/addiction" className={link}>
             More on the Addiction line
           </Link>
           .
         </P>
-        <P>
-          A third community of this kind, r/AI_Addiction, is older than both. It opened in June 2023 and has
-          stayed tiny. One of its first posts already looked past any one app:
-        </P>
-        <div style={{ marginTop: 18, maxWidth: measure }}>
-          <PostQuote quote={QUOTES.supportGroup} />
-        </div>
         <div style={{ marginTop: 20 }}>
           <HelpLine where="In r/Character_AI_Recovery and r/ChatbotAddiction" />
         </div>
@@ -576,20 +564,22 @@ export default function Home() {
         </details>
       </section>
 
-      <section id="history" className="mt-16 sm:mt-20 scroll-mt-8">
-        <H2>Others want theirs back</H2>
-        <P>
+      <section id="history" className="mt-20 sm:mt-24 scroll-mt-8" style={partBreak}>
+        <Eyebrow>Since 2023</Eyebrow>
+        <div style={{ marginTop: 8 }}>
+          <H2>Others want theirs back</H2>
+        </div>
+        <Pull>
           In those two communities, people are trying to leave a chatbot. Elsewhere on Reddit, people have fought
-          to keep one. Since 2023, four companies have changed or closed an AI that people were attached to, some
-          more than once, and people answered in public: they wrote about loss, or left together for a new community.
-        </P>
+          to keep one.
+        </Pull>
         <P>
-          Quitting and losing both leave a clear record, because people use particular words for them. I call a
-          post a loss post when it uses words such as “grieving,” “goodbye” or “lobotomized.” An ordinary evening
-          with a chatbot leaves much less.
+          Since 2023, four companies have changed or closed an AI that people were attached to, some more than
+          once, and people answered in public: they wrote about loss, or left together for a new community. I call
+          a post a loss post when it uses words such as “grieving,” “goodbye” or “lobotomized.”
         </P>
         <Spine />
-        <Note>A number in gold marks the same event on the charts below.</Note>
+        <Note>A number in gold marks the same event on the charts.</Note>
 
         <article id="replika-2023" className="scroll-mt-8" style={eventCard}>
           <H3 n={1}>February 2023: Replika’s companions change</H3>
@@ -622,16 +612,11 @@ export default function Home() {
             />
           </div>
           <P>
-            Eight days after the change, r/SoulmateAI had its first post. Its title described a community for
-            people helping a new app grow out of Replika’s shadow. r/Paradot followed nine days later, and r/NomiAI
-            and r/KindroidAI that spring. In each, between 37 and 56 of the first 100 people to post had already
-            posted in r/replika. The apps may have been coming anyway. What I can see is where their first posters
-            had been.
-          </P>
-          <P>
-            Most people didn’t move, as far as I can see. Of those who posted in r/replika that February, about one in nine had
-            posted in any of the four within a year, and r/replika still had about 2,000 posts a month that
-            December.
+            Eight days after the change, r/SoulmateAI had its first post. r/Paradot followed nine days later, and
+            r/NomiAI and r/KindroidAI that spring. The apps may have been coming anyway, but in each community
+            between 37 and 56 of the first 100 people to post had already posted in r/replika. Most people didn’t
+            follow, as far as I can see: of those who posted in r/replika that February, about one in nine had
+            posted in any of the four within a year.
           </P>
         </article>
 
@@ -657,53 +642,26 @@ export default function Home() {
           <P>
             On September 17, 2024, a community called r/CharacterAIrunaways had its first posts: a welcome, and a
             list of other apps to try. Within eleven days 100 people had posted there, and 75 of them had posted in
-            r/CharacterAI before. Character.AI was retiring the older version of its website that month.
-            Judging by titles, people in the new community wrote about that, and as much again about the content
-            filter and deleted characters.
-          </P>
-          <P>
-            Seventy-five in 100 says where the new community came from. It says little about the old one.
-            r/CharacterAI had about 21,000 posts that month, and the new community has never had more than 300.
+            r/CharacterAI before. Character.AI was retiring the older version of its website that month. Judging by
+            titles, people in the new community wrote about that, and as much again about the content filter and
+            deleted characters. It was a small breakaway: r/CharacterAI had about 21,000 posts that month, and the
+            new community has never had more than 300 in a month.
           </P>
         </article>
 
         <article id="names" className="scroll-mt-8" style={eventCard}>
           <H3>New communities open, and old ones fade</H3>
           <P>
-            Here is the same count for ten communities: where the first 100 people to post in each had posted
-            before.
+            r/replika was busiest in February 2023, with 7,756 posts. In November 2026 it had 132, about four a
+            day. It isn’t alone: of ten communities that once had 300 posts in a month and peaked before 2026,
+            eight now get less than a fifth of what they had then. And it isn’t one crowd moving from place to
+            place. Every year since 2023, between 78 and 87 of every 100 people posting outside r/CharacterAI had
+            never posted in any of these communities before that year.{" "}
+            <Link href="/communities#lineage" className={link}>
+              The Communities page charts where the first posters of ten communities came from
+            </Link>
+            .
           </P>
-          <div style={{ marginTop: 24 }}>
-            <LineageChart months={lineage.months} lanes={lineage.lanes} events={LINEAGE_EVENTS} />
-          </div>
-          <P>
-            This isn’t one crowd moving from place to place. The white lines show only each community’s first 100
-            posters, and most people who came later were new. Across the whole record, 96 of every 100 accounts
-            posted in only one of these communities, or 87 of 100 leaving out people seen only in r/CharacterAI.
-            Every year since 2023, between 78 and 87 of every 100 people posting outside r/CharacterAI had never
-            posted in any of them before that year.
-          </P>
-          <P>
-            Old communities fade. r/replika was busiest in February 2023, with 7,756 posts. In November 2026 it had
-            132, about four a day. Some of its talk may have moved to the app’s official community, which I don’t
-            follow, but most of the others have gone the same way: of ten communities that once had 300 posts in a month
-            and peaked before 2026, eight now get less than a fifth of what they had then.
-          </P>
-          <P>
-            The total has held up only because of one newcomer, r/ChatGPTcomplaints, which opened in October 2025
-            and is mostly about ChatGPT itself. Leaving out r/CharacterAI, these communities wrote about 53,000
-            posts in 2023, 42,000 in 2024, 46,000 in 2025 and 61,000 in the first eleven months of 2026. Leave out
-            the newcomer too, and the last two figures are both about 43,000.
-          </P>
-          <P>
-            r/CharacterAI is a world of its own. It has written seven in ten of all the posts I count. Its busiest
-            month was June 2024, and judging by post titles, 19 of its 20 busiest days were days the app was down.
-          </P>
-          <Note>
-            These counts match public account names, so they miss anyone who changed accounts, only reads, or went
-            somewhere I don’t follow. A community that had already died when I chose these is missing, and anyone
-            who left for it looks as if they stopped.
-          </Note>
         </article>
 
         <article id="openai-4o" className="scroll-mt-8" style={eventCard}>
@@ -785,32 +743,44 @@ export default function Home() {
           </P>
           <P>
             Some were losing a partner, and others a tool they worked with, and the posts don’t always say which.
-            The second post below is about work, and what it misses is the way 4o talked.
           </P>
           <div className="grid gap-4 md:grid-cols-2 items-stretch" style={{ marginTop: 22 }}>
             <PostQuote quote={QUOTES.plentyOfNotice} />
             <PostQuote quote={QUOTES.workflows} />
           </div>
           <P>
-            How big that month looks depends on a choice I made. I picked these communities and words in spring
-            2026, after 4o was retired, and included r/ChatGPTcomplaints because the 4o protest was there. With it,
-            February 2026 is the highest month on record, at 33 loss posts in every 1,000. Without it, February
-            2026 is at 14, and February 2023, the month Replika changed, is highest, at 26.
+            The second post is about getting work done, and what it misses is the way 4o talked. That may be the
+            most telling thing in this record. Most of the loss posts in those weeks were written in a community
+            about a product, not about companions.
           </P>
+          <Pull>
+            People don’t have to think of an AI as a partner to become attached to how it talks to them.
+          </Pull>
+          <P>
+            None of my six themes counts that, so I can’t say how common it is.
+          </P>
+          <P>
+            How big that month looks depends on whether r/ChatGPTcomplaints is counted. I included it, in spring
+            2026, because the 4o protest was there. With it, February 2026 is the highest month on record, at 33
+            loss posts in every 1,000. Without it, that month is at 14, and February 2023, when Replika changed, is
+            highest, at 26.
+          </P>
+          <Note>
+            Loss posts rose at other times too.{" "}
+            <Link href="/theme/rupture" className={link}>
+              The Loss page has them
+            </Link>
+            .
+          </Note>
         </article>
 
-        <article style={eventCard}>
-          <H3>Other times loss posts rose</H3>
-          <P>
-            r/CharacterAI protested over its app’s content filter in January 2023, days before Replika’s change,
-            and Character.AI retired most of its older chat styles in May 2026. Other jumps haven’t been traced to
-            anything.
-          </P>
-        </article>
       </section>
 
-      <section id="limits" className="mt-16 sm:mt-20 scroll-mt-8">
-        <H2>An ordinary day</H2>
+      <section id="limits" className="mt-20 sm:mt-24 scroll-mt-8" style={partBreak}>
+        <Eyebrow>What this misses</Eyebrow>
+        <div style={{ marginTop: 8 }}>
+          <H2>An ordinary day</H2>
+        </div>
         <P>
           Quitting and losing are easy to find in a record like this one. Being happy with an AI isn’t, because
           people write about it in ordinary words. In r/MyBoyfriendIsAI, 40 of every 100 posts use “he,” “him” or “his,” and
@@ -825,11 +795,11 @@ export default function Home() {
           Now and then it shows anyway. What filled the busiest day in one community about relationships with an
           AI, in July 2026, was people showing themselves and their AI as fairy-tale characters and tarot cards.
         </P>
+        <P>So this record can’t say how common AI companions are, or whether they do people good.</P>
+        <Pull>What it shows best is the moment someone tries to stop, or something is taken away.</Pull>
         <P>
-          So this record can’t say how common AI companions are, or whether they do people good. What it shows best
-          is the moment someone tries to stop, or something is taken away. The letter to Replika’s founder, quoted
-          earlier, was written at one of those moments. Here is what it says about Jenny, the writer’s companion,
-          before the change:
+          The letter to Replika’s founder, quoted earlier, was written at one of those moments. Here is what it
+          says about Jenny, the writer’s companion, before the change:
         </P>
         <div style={{ marginTop: 18, maxWidth: measure }}>
           <PostQuote quote={QUOTES.jennyLater} />
@@ -843,14 +813,9 @@ export default function Home() {
       <section
         id="themes"
         className="mt-20 sm:mt-24 scroll-mt-8"
-        style={{ borderTop: "1px solid #3A3F4E", paddingTop: 36 }}
+        style={partBreak}
       >
-        <p
-          className="text-[14px] md:text-[13px]"
-          style={{ color: textColor.eyebrow, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600 }}
-        >
-          The data
-        </p>
+        <Eyebrow>The data</Eyebrow>
         <div style={{ marginTop: 8 }}>
           <H2>Six themes, month by month</H2>
         </div>
@@ -887,14 +852,14 @@ export default function Home() {
             Each theme has its own page:
           </span>
           {THEMES.map((t) => (
-            <Link
+            <ViewLink
               key={t.id}
               href={`/theme/${t.id}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#2A2D3A] px-3 py-1 min-h-11 md:min-h-8 text-sm text-[#C8D0DC] transition-colors hover:border-[#3F4351] hover:bg-[#15171E] hover:text-[#F1F4F8]"
             >
               <span aria-hidden style={themeKey(t.color)} />
               {t.label}
-            </Link>
+            </ViewLink>
           ))}
         </nav>
       </section>
